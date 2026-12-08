@@ -34,7 +34,12 @@ export function resolveApiKey(raw: string | undefined = process.env.DATA_GO_KR_A
   return key;
 }
 
+/** 네트워크 오류·5xx 재시도 대기 */
 const RETRY_DELAYS_MS = [500, 1500];
+/** 429(호출 한도 초과) 재시도 대기: 한도 창이 지나가도록 길게 */
+const RATE_LIMIT_DELAYS_MS = [5_000, 20_000, 60_000];
+/** 한 프로세스 안에서 동시에 보내는 요청 수 */
+const MAX_CONCURRENT = 2;
 
 interface FetchedText {
   text: string;
@@ -42,25 +47,75 @@ interface FetchedText {
   fetchedAt: string;
 }
 
-/** 네트워크 오류·5xx는 최대 2번 재시도한다. 4xx와 API 오류 코드는 재시도하지 않는다. */
+let active = 0;
+const waiting: (() => void)[] = [];
+
+async function withLimit<T>(fn: () => Promise<T>): Promise<T> {
+  if (active >= MAX_CONCURRENT) await new Promise<void>((r) => waiting.push(r));
+  active++;
+  try {
+    return await fn();
+  } finally {
+    active--;
+    waiting.shift()?.();
+  }
+}
+
+class RetryableError extends ApiError {
+  constructor(
+    message: string,
+    code: string,
+    public readonly retryAfterMs: number | null,
+    public readonly rateLimited: boolean,
+  ) {
+    super(message, code);
+  }
+}
+
+function parseRetryAfter(value: string | null): number | null {
+  if (!value) return null;
+  const sec = Number(value);
+  if (Number.isFinite(sec)) return sec * 1000;
+  const at = Date.parse(value);
+  return Number.isNaN(at) ? null : Math.max(0, at - Date.now());
+}
+
+/**
+ * 재시도 규칙:
+ * - 네트워크 오류·5xx: 최대 2번 (0.5s, 1.5s)
+ * - 429: 최대 3번 (Retry-After 또는 5s, 20s, 60s)
+ * - 그 밖의 4xx와 API 오류 코드: 재시도하지 않음
+ */
 async function getText(url: string, opts: ApiOptions): Promise<FetchedText> {
   const f = opts.fetch ?? fetch;
-  for (let attempt = 0; ; attempt++) {
+  const scale = opts.retryDelayScale ?? 1;
+  let errors = 0;
+  let rateLimits = 0;
+  for (;;) {
     try {
-      const res = await f(url, opts.init);
-      if (!res.ok) {
-        const err = new ApiError(`HTTP ${res.status}`, String(res.status));
-        if (res.status < 500) throw Object.assign(err, { noRetry: true });
-        throw err;
-      }
-      const date = res.headers.get("date");
-      const parsed = date ? new Date(date) : null;
-      const fetchedAt = parsed && !Number.isNaN(parsed.getTime()) ? parsed.toISOString() : new Date().toISOString();
-      return { text: await res.text(), fetchedAt };
+      return await withLimit(async () => {
+        const res = await f(url, opts.init);
+        if (!res.ok) {
+          if (res.status === 429 || res.status >= 500) {
+            throw new RetryableError(`HTTP ${res.status}`, String(res.status), parseRetryAfter(res.headers.get("retry-after")), res.status === 429);
+          }
+          throw new ApiError(`HTTP ${res.status}`, String(res.status));
+        }
+        const date = res.headers.get("date");
+        const parsed = date ? new Date(date) : null;
+        const fetchedAt = parsed && !Number.isNaN(parsed.getTime()) ? parsed.toISOString() : new Date().toISOString();
+        return { text: await res.text(), fetchedAt };
+      });
     } catch (e) {
-      const delay = RETRY_DELAYS_MS[attempt];
-      if ((e as { noRetry?: boolean }).noRetry || delay === undefined) throw e;
-      await new Promise((r) => setTimeout(r, opts.retryDelayScale === 0 ? 0 : delay * (opts.retryDelayScale ?? 1)));
+      let delay: number | undefined;
+      if (e instanceof RetryableError && e.rateLimited) {
+        delay = RATE_LIMIT_DELAYS_MS[rateLimits++];
+        if (delay !== undefined && e.retryAfterMs !== null) delay = e.retryAfterMs;
+      } else if (e instanceof RetryableError || e instanceof TypeError) {
+        delay = RETRY_DELAYS_MS[errors++];
+      }
+      if (delay === undefined) throw e instanceof RetryableError ? new ApiError(e.message, e.code) : e;
+      await new Promise((r) => setTimeout(r, delay * scale));
     }
   }
 }

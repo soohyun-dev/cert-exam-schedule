@@ -50,6 +50,40 @@ describe("fetchScheduleItems", () => {
     expect(items).toHaveLength(6);
   });
 
+  it("429는 기다렸다가 재시도한다", async () => {
+    let n = 0;
+    const fetchMock = vi.fn(async () =>
+      n++ < 2 ? new Response("", { status: 429 }) : new Response(fixture("schd-2026-T-jm1150.json")),
+    );
+    const { items } = await fetchScheduleItems({ year: 2026, jmCd: "1150" }, { apiKey: "k", fetch: fetchMock, retryDelayScale: 0 });
+    expect(items).toHaveLength(6);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("429가 계속되면 3번 재시도 후 ApiError(429)", async () => {
+    const fetchMock = vi.fn(async () => new Response("", { status: 429 }));
+    await expect(
+      fetchScheduleItems({ year: 2026 }, { apiKey: "k", fetch: fetchMock, retryDelayScale: 0 }),
+    ).rejects.toMatchObject({ name: "ApiError", code: "429" });
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it("동시 요청은 2개로 제한된다", async () => {
+    let inFlight = 0;
+    let peak = 0;
+    const fetchMock = vi.fn(async () => {
+      inFlight++;
+      peak = Math.max(peak, inFlight);
+      await new Promise((r) => setTimeout(r, 5));
+      inFlight--;
+      return new Response(fixture("schd-2026-T-jm1150.json"));
+    });
+    await Promise.all(
+      Array.from({ length: 6 }, () => fetchScheduleItems({ year: 2026, jmCd: "1150" }, { apiKey: "k", fetch: fetchMock })),
+    );
+    expect(peak).toBe(2);
+  });
+
   it("4xx는 재시도하지 않는다", async () => {
     const fetchMock = vi.fn(async () => new Response("bad", { status: 401 }));
     await expect(fetchScheduleItems({ year: 2026 }, { apiKey: "k", fetch: fetchMock, retryDelayScale: 0 })).rejects.toThrow(ApiError);
