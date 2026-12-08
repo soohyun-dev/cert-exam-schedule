@@ -1,5 +1,7 @@
 import { fetchText, type FetchLike } from "../http/fetchText";
 import { createRateLimiter, type RateLimiter } from "../http/rateLimiter";
+import { parseStatXml } from "../stats/parse";
+import type { ExamKind, YearCounts } from "../stats/types";
 import { ApiError } from "./errors";
 import { parseQualificationListXml } from "./qualifications";
 import { normalizeRounds, parseScheduleJson, type RawScheduleItem } from "./schedule";
@@ -7,6 +9,10 @@ import type { ExamRound, Qualification } from "./types";
 
 const SCHEDULE_URL = "https://apis.data.go.kr/B490007/qualExamSchd/getQualExamSchdList";
 const QUALIFICATION_LIST_URL = "http://openapi.q-net.or.kr/api/service/rest/InquiryListNationalQualifcationSVC/getList";
+const STAT_URLS: Record<ExamKind, string> = {
+  written: "http://openapi.q-net.or.kr/api/service/rest/InquiryStatSVC/getEventYearPiList",
+  practical: "http://openapi.q-net.or.kr/api/service/rest/InquiryStatSVC/getEventYearSiList",
+};
 
 /** 시험일정 API 한 페이지 최대 건수 (넘으면 resultCode 930) */
 const PAGE_SIZE = 50;
@@ -103,6 +109,20 @@ export async function fetchQualifications(options: ApiOptions = {}): Promise<Fet
   const query = new URLSearchParams({ serviceKey: resolveApiKey(options.apiKey) });
   const { text, fetchedAt } = await get(`${QUALIFICATION_LIST_URL}?${query}`, options);
   return { data: parseQualificationListXml(text), fetchedAt };
+}
+
+/** 종목의 필기 또는 실기 연도별 인원 (기준년도부터 5년). 빈 응답이면 null */
+export async function fetchExamStats(
+  params: { kind: ExamKind; jmCd: string; baseYear: number },
+  options: ApiOptions = {},
+): Promise<YearCounts[] | null> {
+  const query = new URLSearchParams({
+    serviceKey: resolveApiKey(options.apiKey),
+    baseYY: String(params.baseYear),
+    jmCd: params.jmCd,
+  });
+  const { text } = await get(`${STAT_URLS[params.kind]}?${query}`, options);
+  return parseStatXml(text, params.baseYear);
 }
 
 export function oldest(isoTimes: string[]): string {
