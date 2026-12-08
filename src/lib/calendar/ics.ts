@@ -86,3 +86,8 @@ export function foldLine(line: string): string {
   parts.push(current);
   return parts.join(`${CRLF} `);
 }
+
+/** 내려받는 .ics 파일 이름. 링크의 download 속성과 응답 헤더가 같은 이름을 쓴다 */
+export function calendarFileName(qualificationName: string): string {
+  return `${qualificationName}-시험일정.ics`;
+}

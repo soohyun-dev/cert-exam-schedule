@@ -4,7 +4,9 @@ import { cache } from "react";
 import { oldest } from "./api";
 import { getEntry, parseSnapshot, type Snapshot } from "./snapshot";
 import { COMMON_ALIASES, type SearchItem } from "../search/searchQualifications";
+import { toCalendarEvents, type CalendarEvent } from "../calendar/events";
 import { buildRoundGroups, type RoundGroup } from "../schedule/roundGroups";
+import { SITE } from "../site";
 import { POPULAR_QUALIFICATIONS } from "./popular";
 import type { ExamRound, Qualification } from "./types";
 
@@ -82,6 +84,20 @@ export function getSearchItems(): SearchItem[] {
       ...(popularity >= 0 && { popularity }),
     };
   });
+}
+
+export function examPagePath(slug: string): string {
+  return `/exam/${encodeURIComponent(slug)}`;
+}
+
+export function calendarFeedPath(slug: string): string {
+  return `/api/ics/${encodeURIComponent(slug)}`;
+}
+
+/** 종목의 올해·내년 일정을 캘린더 일정으로 */
+export function getCalendarEvents(qualification: Qualification, thisYear: number): CalendarEvent[] {
+  const rounds = getExamSchedule(qualification.jmCd, thisYear).years.flatMap((y) => y.rounds);
+  return toCalendarEvents(qualification, rounds, { pageUrl: `${SITE.url}${examPagePath(qualification.slug)}` });
 }
 
 /** URL 파라미터의 한글 slug 복원 (인코딩된 채로 들어올 수 있음) */
