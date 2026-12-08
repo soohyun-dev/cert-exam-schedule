@@ -13,6 +13,8 @@ export interface ApiOptions {
   fetch?: FetchLike;
   /** Next.js fetch 캐시 옵션 등 */
   init?: RequestInit;
+  /** 테스트용: 재시도 대기 배율 (0이면 대기 없음) */
+  retryDelayScale?: number;
 }
 
 /**
@@ -32,20 +34,47 @@ export function resolveApiKey(raw: string | undefined = process.env.DATA_GO_KR_A
   return key;
 }
 
-async function getText(url: string, opts: ApiOptions): Promise<string> {
-  const f = opts.fetch ?? fetch;
-  const res = await f(url, opts.init);
-  if (!res.ok) throw new ApiError(`HTTP ${res.status}`, String(res.status));
-  return res.text();
+const RETRY_DELAYS_MS = [500, 1500];
+
+interface FetchedText {
+  text: string;
+  /** 응답의 Date 헤더(데이터 캐시에서 나와도 원래 받은 시각). 없으면 지금 */
+  fetchedAt: string;
 }
+
+/** 네트워크 오류·5xx는 최대 2번 재시도한다. 4xx와 API 오류 코드는 재시도하지 않는다. */
+async function getText(url: string, opts: ApiOptions): Promise<FetchedText> {
+  const f = opts.fetch ?? fetch;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await f(url, opts.init);
+      if (!res.ok) {
+        const err = new ApiError(`HTTP ${res.status}`, String(res.status));
+        if (res.status < 500) throw Object.assign(err, { noRetry: true });
+        throw err;
+      }
+      const date = res.headers.get("date");
+      const parsed = date ? new Date(date) : null;
+      const fetchedAt = parsed && !Number.isNaN(parsed.getTime()) ? parsed.toISOString() : new Date().toISOString();
+      return { text: await res.text(), fetchedAt };
+    } catch (e) {
+      const delay = RETRY_DELAYS_MS[attempt];
+      if ((e as { noRetry?: boolean }).noRetry || delay === undefined) throw e;
+      await new Promise((r) => setTimeout(r, opts.retryDelayScale === 0 ? 0 : delay * (opts.retryDelayScale ?? 1)));
+    }
+  }
+}
+
+const older = (a: string | null, b: string) => (a === null || b < a ? b : a);
 
 /** 연도(+종목)의 시험일정 원본 행을 모든 페이지에 걸쳐 가져온다. */
 export async function fetchScheduleItems(
   params: { year: number; jmCd?: string; qualgbCd?: string },
   opts: ApiOptions = {},
-): Promise<RawScheduleItem[]> {
+): Promise<{ items: RawScheduleItem[]; fetchedAt: string }> {
   const key = resolveApiKey(opts.apiKey);
   const all: RawScheduleItem[] = [];
+  let fetchedAt: string | null = null;
   for (let pageNo = 1; pageNo <= 40; pageNo++) {
     const q = new URLSearchParams({
       serviceKey: key,
@@ -56,7 +85,9 @@ export async function fetchScheduleItems(
       qualgbCd: params.qualgbCd ?? "T",
     });
     if (params.jmCd) q.set("jmCd", params.jmCd);
-    const text = await getText(`${SCHEDULE_URL}?${q}`, opts);
+    const res = await getText(`${SCHEDULE_URL}?${q}`, opts);
+    const text = res.text;
+    fetchedAt = older(fetchedAt, res.fetchedAt);
     let json: unknown;
     try {
       json = JSON.parse(text);
@@ -67,18 +98,20 @@ export async function fetchScheduleItems(
     all.push(...page.items);
     if (page.items.length === 0 || all.length >= page.totalCount) break;
   }
-  return all;
+  return { items: all, fetchedAt: fetchedAt ?? new Date().toISOString() };
 }
 
 export async function fetchExamRounds(
   params: { year: number; jmCd: string },
   opts: ApiOptions = {},
-): Promise<ExamRound[]> {
-  return normalizeRounds(await fetchScheduleItems(params, opts));
+): Promise<{ rounds: ExamRound[]; fetchedAt: string }> {
+  const { items, fetchedAt } = await fetchScheduleItems(params, opts);
+  return { rounds: normalizeRounds(items), fetchedAt };
 }
 
-export async function fetchQualifications(opts: ApiOptions = {}): Promise<Qualification[]> {
+export async function fetchQualifications(opts: ApiOptions = {}): Promise<{ qualifications: Qualification[]; fetchedAt: string }> {
   const key = resolveApiKey(opts.apiKey);
   const q = new URLSearchParams({ serviceKey: key });
-  return parseQualificationListXml(await getText(`${QUAL_LIST_URL}?${q}`, opts));
+  const { text, fetchedAt } = await getText(`${QUAL_LIST_URL}?${q}`, opts);
+  return { qualifications: parseQualificationListXml(text), fetchedAt };
 }

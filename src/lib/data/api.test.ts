@@ -26,7 +26,7 @@ describe("fetchScheduleItems", () => {
       urls.push(url);
       return new Response(pages[urls.length - 1]);
     });
-    const items = await fetchScheduleItems({ year: 2026 }, { apiKey: "ab%2Fcd%3D%3D", fetch: fetchMock });
+    const { items } = await fetchScheduleItems({ year: 2026 }, { apiKey: "ab%2Fcd%3D%3D", fetch: fetchMock });
     expect(items).toHaveLength(74);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(urls[0]).toContain("serviceKey=ab%2Fcd%3D%3D");
@@ -34,8 +34,31 @@ describe("fetchScheduleItems", () => {
     expect(urls[1]).toContain("pageNo=2");
   });
 
-  it("HTTP 오류는 ApiError", async () => {
+  it("5xx가 계속되면 2번 재시도 후 ApiError", async () => {
     const fetchMock = vi.fn(async () => new Response("err", { status: 500 }));
-    await expect(fetchScheduleItems({ year: 2026 }, { apiKey: "k", fetch: fetchMock })).rejects.toThrow(ApiError);
+    await expect(fetchScheduleItems({ year: 2026 }, { apiKey: "k", fetch: fetchMock, retryDelayScale: 0 })).rejects.toThrow(ApiError);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("일시적 네트워크 오류는 재시도로 회복한다", async () => {
+    let n = 0;
+    const fetchMock = vi.fn(async () => {
+      if (n++ === 0) throw new TypeError("fetch failed");
+      return new Response(fixture("schd-2026-T-jm1150.json"));
+    });
+    const { items } = await fetchScheduleItems({ year: 2026, jmCd: "1150" }, { apiKey: "k", fetch: fetchMock, retryDelayScale: 0 });
+    expect(items).toHaveLength(6);
+  });
+
+  it("4xx는 재시도하지 않는다", async () => {
+    const fetchMock = vi.fn(async () => new Response("bad", { status: 401 }));
+    await expect(fetchScheduleItems({ year: 2026 }, { apiKey: "k", fetch: fetchMock, retryDelayScale: 0 })).rejects.toThrow(ApiError);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("fetchedAt은 응답 Date 헤더를 쓴다", async () => {
+    const fetchMock = vi.fn(async () => new Response(fixture("schd-2026-T-jm1150.json"), { headers: { date: "Tue, 08 Dec 2026 02:00:00 GMT" } }));
+    const { fetchedAt } = await fetchScheduleItems({ year: 2026, jmCd: "1150" }, { apiKey: "k", fetch: fetchMock });
+    expect(fetchedAt).toBe("2026-12-08T02:00:00.000Z");
   });
 });
