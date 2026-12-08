@@ -1,0 +1,50 @@
+import type { ExamRound, Qualification } from "../data/types";
+import { examWindows } from "../schedule/windows";
+
+const SCHEMA_CONTEXT = "https://schema.org";
+const ORGANIZER = { "@type": "Organization", name: "한국산업인력공단", url: "https://www.q-net.or.kr" } as const;
+// 시험장은 수험자가 접수 때 고르므로 일정 데이터에 없다. 국가 단위 장소로 둔다.
+const NATIONWIDE_LOCATION = {
+  "@type": "Place",
+  name: "전국 시험장 (큐넷에서 접수 시 선택)",
+  address: { "@type": "PostalAddress", addressCountry: "KR" },
+} as const;
+
+type JsonLd = Record<string, unknown>;
+
+/** 회차별 필기·실기 시험을 schema.org Event로 */
+export function examEventsJsonLd(qualification: Qualification, rounds: ExamRound[], pageUrl: string): JsonLd[] {
+  return rounds.flatMap((round) =>
+    examWindows(round).map((window) => ({
+      "@context": SCHEMA_CONTEXT,
+      "@type": "Event",
+      name: `${qualification.name} ${round.year}년 제${round.round}회 ${window.kind}`,
+      description: `${round.description}. 큐넷 공고 기준, 참고용 일정입니다.`,
+      startDate: window.period.start,
+      endDate: window.period.end,
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      location: NATIONWIDE_LOCATION,
+      organizer: ORGANIZER,
+      url: pageUrl,
+    })),
+  );
+}
+
+export interface Breadcrumb {
+  name: string;
+  url: string;
+}
+
+export function breadcrumbJsonLd(items: Breadcrumb[]): JsonLd {
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.name, item: item.url })),
+  };
+}
+
+/** <script type="application/ld+json">에 넣을 문자열. '<'를 이스케이프해 스크립트 탈출(XSS)을 막는다 */
+export function serializeJsonLd(data: JsonLd | JsonLd[]): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}

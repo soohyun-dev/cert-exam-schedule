@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { readFixture } from "@/test/fixtures";
+import { normalizeRounds, parseScheduleJson } from "../data/schedule";
+import type { Qualification } from "../data/types";
+import { breadcrumbJsonLd, examEventsJsonLd, serializeJsonLd } from "./jsonLd";
+
+const ELECTRICAL: Qualification = { jmCd: "1150", name: "전기기사", slug: "전기기사", grade: "기사", field: "", subField: "" };
+const rounds = normalizeRounds(parseScheduleJson(readFixture("schd-2026-T-jm1150.json")).items);
+const PAGE = "https://example.com/exam/전기기사";
+
+describe("examEventsJsonLd", () => {
+  const events = examEventsJsonLd(ELECTRICAL, rounds, PAGE);
+
+  it("회차마다 필기·실기 시험 2건 (3회 → 6건)", () => {
+    expect(events).toHaveLength(6);
+  });
+
+  it("Event 필수 속성: 이름·시작·종료·장소", () => {
+    expect(events[0]).toMatchObject({
+      "@type": "Event",
+      name: "전기기사 2026년 제1회 필기시험",
+      startDate: "2026-01-30",
+      endDate: "2026-03-03",
+      location: { "@type": "Place", address: { addressCountry: "KR" } },
+      url: PAGE,
+    });
+  });
+});
+
+describe("breadcrumbJsonLd", () => {
+  it("순서대로 position", () => {
+    const crumbs = breadcrumbJsonLd([
+      { name: "홈", url: "https://example.com" },
+      { name: "전기기사", url: PAGE },
+    ]);
+    expect(crumbs.itemListElement).toEqual([
+      { "@type": "ListItem", position: 1, name: "홈", item: "https://example.com" },
+      { "@type": "ListItem", position: 2, name: "전기기사", item: PAGE },
+    ]);
+  });
+});
+
+describe("serializeJsonLd", () => {
+  it("</script> 탈출을 막는다", () => {
+    const text = serializeJsonLd({ name: "</script><script>alert(1)</script>" });
+    expect(text).not.toContain("<");
+    expect(JSON.parse(text).name).toBe("</script><script>alert(1)</script>");
+  });
+});
