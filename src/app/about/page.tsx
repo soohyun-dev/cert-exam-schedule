@@ -13,6 +13,7 @@ export const metadata = pageMetadata({
 const DATA_SOURCES = [
   { name: "한국산업인력공단_국가자격 시험일정 조회 서비스", url: "https://www.data.go.kr/data/15074408/openapi.do" },
   { name: "한국산업인력공단_국가자격 종목 목록 정보", url: "https://www.data.go.kr/data/15003024/openapi.do" },
+  { name: "한국산업인력공단_산업인력 국가기술자격 통계 정보 (응시자 순위)", url: "https://www.data.go.kr/data/15025329/openapi.do" },
 ];
 
 const REPOSITORY_URL = "https://github.com/soohyun-dev/cert-exam-schedule";
@@ -62,6 +63,10 @@ export default function AboutPage() {
         <p>
           매일 새벽 4시(한국시간)에 일정 변경 여부를 확인하고, 바뀐 내용이 있으면 바로 반영합니다. 변경이 없어도 최소 7일마다 전체
           데이터를 다시 받습니다.
+        </p>
+        <p>
+          응시자 순위와 합격률은 연간 통계라 한 해가 끝나고 집계가 공개되면 반영합니다. 순위는 필기 응시자 기준이며, 필기가 없는
+          종목은 실기 응시자로 셉니다.
         </p>
         <p>
           API 조회에 실패한 경우에는 마지막으로 받은 데이터를 그대로 보여주며, 각 페이지 아래에 마지막 갱신 시각을 표시합니다.

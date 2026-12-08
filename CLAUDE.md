@@ -13,6 +13,7 @@ Next.js 16 (App Router, 전 페이지 정적 생성) + TypeScript + Tailwind v4,
 | `npm run dev` | 개발 서버 |
 | `npm run build` | 프로덕션 빌드 (스냅샷으로 전 종목 생성, API 호출 없음) |
 | `npm run snapshot` | 스냅샷 갱신: 변경 감지 시에만 전체 갱신 (`-- --force`로 강제, **호출 한도 소모**) |
+| `npm run stats` | 응시자 통계 갱신: 새 기준년도일 때만 전 종목, 실행당 900회 상한으로 이어 받기 (**호출 한도 소모**) |
 | `npm test` | Vitest 단위 테스트 (fixtures 사용, 네트워크 없음) |
 | `npm run test:live` | 실제 API 확인 (`.env.local` 필요, 호출 한도 소모) |
 | `npm run test:e2e` | Playwright E2E (먼저 `npm run build`, 모바일·데스크톱) |
@@ -34,6 +35,7 @@ src/lib/data/       API 응답 → 도메인 타입 (types, schedule, qualificat
 src/lib/http/       fetchText(재시도) · rateLimiter(동시성·간격 제한)
 src/lib/schedule/   날짜·상태 배지·D-day·회차 묶음·메인 섹션 순수 로직 (+ useSeoulToday 클라이언트 훅)
 src/lib/search/     한글 초성 검색
+src/lib/stats/      응시자 통계: XML 파싱·이어 받기 갱신·순위 계산
 src/lib/calendar/   캘린더 일정·.ics(RFC 5545)·구글 캘린더 링크
 src/lib/seo/        페이지 메타데이터(OG)·JSON-LD·OG 이미지 렌더러
 src/components/     exam/(상세), home/(메인), calendar/(연간 달력), search/(검색), ads/(광고 자리), common/(공용)
@@ -43,6 +45,7 @@ docs/API.md         API 실제 동작 기록
 ```
 
 - 데이터 흐름(갱신): Actions `refresh-data.yml` → `scripts/refresh-snapshot.ts` → `refresh.ts`(변경 감지·전체 갱신) → `api.ts` → `schedule.ts`/`qualifications.ts`(정규화) → `data/snapshot.json` 커밋 → Vercel 재배포.
+- 데이터 흐름(통계): 같은 Actions에서 `scripts/refresh-stats.ts` → `stats/refresh.ts` → `data/stats.json`. 순위는 `displayYear`(전 종목 수집을 마친 해)만 보여주고, 새 해 수집 중엔 예전 해를 유지함.
 - 데이터 흐름(사이트): `repository.ts`가 스냅샷을 읽음 → 페이지. **사이트 코드에서 API를 직접 부르지 말 것.**
 - 상태 배지·D-day는 **클라이언트에서** 현재 날짜로 계산함(`useSeoulToday`). 페이지는 하루 동안 캐시되므로 서버에서 계산하면 자정 경계가 틀림.
 - 정적 생성: 페이지·`/api/ics/[slug]` 피드·종목별 OG 이미지 모두 `generateStaticParams` + `dynamicParams = false`로 빌드 때 만든다(서버리스 런타임에서 파일을 읽지 않게).
