@@ -1,0 +1,74 @@
+@AGENTS.md
+
+# 국가기술자격 시험일정 사이트
+
+기능사·산업기사·기사·기술사 시험일정(원서접수, 필기, 실기, 합격발표)을 종목별로 보여주는 정적 사이트.
+Next.js 16 (App Router, 기존 ISR 방식) + TypeScript + Tailwind v4, Vercel 무료 플랜.
+
+## 명령어
+
+| 명령 | 용도 |
+|---|---|
+| `npm run dev` | 개발 서버 |
+| `npm run build` | 프로덕션 빌드 (인기 종목 약 30개를 실제 API로 생성, 약 3분) |
+| `npm test` | Vitest 단위 테스트 (fixtures 사용, 네트워크 없음) |
+| `npm run test:live` | 실제 API 확인 (`.env.local` 필요, 호출 한도 소모) |
+| `npm run lint` / `npx tsc --noEmit` | 린트 / 타입 검사 |
+| `npx next typegen` | `PageProps<"/route">` 같은 라우트 타입 생성 |
+
+## 절대 규칙
+
+- 로그인·회원가입·DB·개인정보 수집 없음.
+- 데이터는 공공데이터포털 공식 API만 사용. **큐넷 등 웹페이지 크롤링 금지.**
+- 인증키는 `DATA_GO_KR_API_KEY` 환경변수로만 받음. 코드·fixtures·커밋에 키를 넣지 않음.
+- 모든 날짜는 Asia/Seoul 기준. 날짜는 `'YYYY-MM-DD'` 문자열(`IsoDate`)로 다루고 `Date`는 경계에서만 씀.
+- API 문서에 없는 동작은 추측하지 말고 실제로 호출해 확인한 뒤 `docs/API.md`와 `fixtures/`에 남김.
+
+## 구조
+
+```
+src/lib/data/       API 응답 → 도메인 타입 (types, schedule, qualifications, ymd, errors, api, repository)
+src/lib/http/       fetchText(재시도) · rateLimiter(동시성·간격 제한)
+src/lib/schedule/   날짜·상태 배지·D-day 순수 로직 (+ useSeoulToday 클라이언트 훅)
+src/components/     exam/(상세 페이지 전용), common/(공용)
+src/app/            라우트
+fixtures/           실제 API 응답 원문 (테스트 입력)
+docs/API.md         API 실제 동작 기록
+```
+
+- 데이터 흐름: `api.ts`(호출) → `schedule.ts`/`qualifications.ts`(정규화) → `repository.ts`(캐시) → 페이지.
+- 상태 배지·D-day는 **클라이언트에서** 현재 날짜로 계산함(`useSeoulToday`). 페이지는 하루 동안 캐시되므로 서버에서 계산하면 자정 경계가 틀림.
+- API 실패 시: `repository`는 예외를 그대로 던짐 → ISR이 마지막 성공 페이지를 유지함. 빈 데이터로 덮어쓰지 말 것.
+
+## API 특이사항 (자세한 건 docs/API.md)
+
+- 시험일정 API는 **분당 30회 제한** → `rateLimiter`로 2초 간격, 빌드는 워커 1개.
+- 한 페이지 최대 50건. 일정은 등급 회차 단위이고, `jmCd`로 종목별로 걸러 받음.
+- 같은 회차가 2행으로 옴 → 이른 접수 기간은 정기, 늦은 기간은 추가(빈자리) 접수.
+- 종목 목록의 `seriesnm`은 산업기사도 "기사"로 줌 → 종목명으로 구분.
+
+## 클린코드 컨벤션
+
+- **단일 책임**: 파일·함수는 한 가지 일만 함. 함수가 길어지면 이름 붙은 작은 함수로 나눔.
+- **이름이 설명이 되게**: 축약 금지(`r`, `q`는 짧은 콜백 인자에서만 허용). boolean은 `is/has/should`로 시작. 복잡한 조건은 이름 붙은 변수로 뺌.
+- **매직 넘버·문자열 금지**: 모듈 상단 `UPPER_SNAKE_CASE` 상수로 두고 왜 그 값인지 주석을 닮. 단, Next 라우트의 `export const revalidate`처럼 정적 분석이 필요한 값은 리터럴로 둠.
+- **순수 함수 우선**: 날짜·상태 로직은 `today`를 인자로 받는 순수 함수로 짬(테스트 가능하게). 부작용(fetch, 시계)은 경계에만 둠.
+- **의존성 주입**: `fetch`, `limiter` 등은 옵션으로 주입할 수 있게 해서 테스트에서 바꿀 수 있게 함.
+- **조기 반환**: 중첩 if 대신 guard clause.
+- **주석은 "왜"만**: 무엇을 하는지는 코드로 드러내고, 주석은 API 특이사항이나 결정 이유를 적음. 한국어로 씀.
+- **타입**: `any` 금지. 외부 응답은 `Raw*` 타입으로 받고 정규화 함수에서 도메인 타입으로 바꿈.
+- **컴포넌트**: 서버 컴포넌트가 기본. `"use client"`는 브라우저 상태(현재 시각 등)가 필요한 가장 작은 단위에만.
+- **중복 제거**: 같은 규칙이 두 곳에 생기면 함수나 상수로 추출함(예: `throwIfGatewayError`, `SCHEDULE_COLUMNS`).
+
+## 테스트
+
+- 로직은 Vitest. 테스트 이름은 한국어로, 동작을 설명함.
+- 정규화 테스트는 `fixtures/`의 실제 응답으로 함(`@/test/fixtures`의 `readFixture`).
+- 날짜 경계(접수 마감 당일, 자정, 연말)는 반드시 테스트함.
+- 실제 API를 부르는 테스트는 `scripts/`(`npm run test:live`)에만 둠.
+
+## 작업 방식
+
+- **기능 단위로 커밋**하고 push함. 커밋 메시지는 `feat:`/`fix:`/`refactor:`/`test:`/`docs:`/`chore:` 접두어 + 영어 요약, 본문은 한국어 가능.
+- 커밋 전에 `npx tsc --noEmit && npm run lint && npm test`가 통과해야 함.
+- 기획서의 단계(1~7)를 하나씩 진행하고, 단계마다 보고한 뒤 확인을 받고 다음 단계로 넘어감.
