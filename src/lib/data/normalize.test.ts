@@ -94,6 +94,15 @@ describe("normalizeRounds (실제 응답)", () => {
     expect(r4.writtenRegExtra).toEqual({ start: "2026-09-10", end: "2026-09-11" });
   });
 
+  it("상시검정 종목(한식조리기능사 2026)은 41회차, 회차당 1행", () => {
+    const rounds = normalizeRounds(parseSchedulePage(jsonFixture("schd-2026-T-jm7910.json")).items);
+    expect(rounds).toHaveLength(41);
+    expect(rounds.every((r) => r.writtenRegExtra === null)).toBe(true);
+    const r41 = rounds.find((r) => r.round === 41)!;
+    expect(r41.writtenExam).toEqual({ start: "2026-12-21", end: "2026-12-23" });
+    expect(r41.practicalReg).toBeNull();
+  });
+
   it("추가 접수 행 순서가 뒤바뀌어 와도 이른 기간이 정기 접수다", () => {
     const items = parseSchedulePage(jsonFixture("schd-2026-T-jm1150.json")).items;
     const rounds = normalizeRounds([...items].reverse());
