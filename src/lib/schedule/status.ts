@@ -12,50 +12,76 @@ export interface RoundStatus {
   extra?: boolean;
 }
 
+interface Registration {
+  period: Period;
+  extra: boolean;
+}
+
+/** 필기 또는 실기 한 단계: 원서접수 기간들과 시험 기간 */
 interface StagePlan {
   stage: Stage;
-  regs: { period: Period; extra: boolean }[];
+  registrations: Registration[];
   exam: Period | null;
 }
 
-function stagesOf(r: ExamRound): StagePlan[] {
-  const stages: StagePlan[] = [];
-  const writtenRegs = [
-    ...(r.writtenReg ? [{ period: r.writtenReg, extra: false }] : []),
-    ...(r.writtenRegExtra ? [{ period: r.writtenRegExtra, extra: true }] : []),
-  ];
-  if (writtenRegs.length || r.writtenExam) stages.push({ stage: "필기", regs: writtenRegs, exam: r.writtenExam });
-  if (r.practicalReg || r.practicalExam) {
-    stages.push({ stage: "실기", regs: r.practicalReg ? [{ period: r.practicalReg, extra: false }] : [], exam: r.practicalExam });
-  }
-  return stages;
-}
-
-const within = (p: Period, today: IsoDate) => p.start <= today && today <= p.end;
+const COMPLETED: RoundStatus = { badge: "시험 완료", stage: null };
 
 /**
  * 회차의 현재 상태. 날짜는 모두 서울 기준이며 기간의 시작일·마감일을 포함한다.
  * (마감일 당일까지 "접수 중", 다음 날 0시부터 "마감")
  */
 export function getRoundStatus(round: ExamRound, today: IsoDate): RoundStatus {
-  const stages = stagesOf(round);
+  const stages = toStagePlans(round);
+  return findOpenRegistration(stages, today) ?? findCurrentStage(stages, today) ?? COMPLETED;
+}
 
-  for (const s of stages) {
-    const open = s.regs.find((reg) => within(reg.period, today));
-    if (open) return { badge: "접수 중", stage: s.stage, ...(open.extra ? { extra: true } : {}) };
+function toStagePlans(round: ExamRound): StagePlan[] {
+  const written: StagePlan = {
+    stage: "필기",
+    registrations: [
+      ...(round.writtenReg ? [{ period: round.writtenReg, extra: false }] : []),
+      ...(round.writtenRegExtra ? [{ period: round.writtenRegExtra, extra: true }] : []),
+    ],
+    exam: round.writtenExam,
+  };
+  const practical: StagePlan = {
+    stage: "실기",
+    registrations: round.practicalReg ? [{ period: round.practicalReg, extra: false }] : [],
+    exam: round.practicalExam,
+  };
+  return [written, practical].filter((s) => s.registrations.length > 0 || s.exam !== null);
+}
+
+function findOpenRegistration(stages: StagePlan[], today: IsoDate): RoundStatus | null {
+  for (const { stage, registrations } of stages) {
+    const open = registrations.find((r) => isWithin(r.period, today));
+    if (open) return open.extra ? { badge: "접수 중", stage, extra: true } : { badge: "접수 중", stage };
   }
+  return null;
+}
 
-  for (const s of stages) {
-    const firstRegStart = s.regs.length ? s.regs.reduce((min, r) => (r.period.start < min ? r.period.start : min), s.regs[0].period.start) : null;
-    const lastRegEnd = s.regs.length ? s.regs.reduce((max, r) => (r.period.end > max ? r.period.end : max), s.regs[0].period.end) : null;
-    const stageEnd = s.exam?.end ?? lastRegEnd;
-    if (!stageEnd || today > stageEnd) continue; // 이 단계는 끝났다
+/** 아직 끝나지 않은 첫 단계를 찾아 접수 예정/마감을 정한다. */
+function findCurrentStage(stages: StagePlan[], today: IsoDate): RoundStatus | null {
+  for (const plan of stages) {
+    const stageEnd = plan.exam?.end ?? latestEnd(plan.registrations);
+    const isOver = !stageEnd || today > stageEnd;
+    if (isOver) continue;
 
-    if (firstRegStart && today < firstRegStart) return { badge: "접수 예정", stage: s.stage };
-    return { badge: "마감", stage: s.stage };
+    const firstStart = earliestStart(plan.registrations);
+    const beforeRegistration = firstStart !== null && today < firstStart;
+    return { badge: beforeRegistration ? "접수 예정" : "마감", stage: plan.stage };
   }
+  return null;
+}
 
-  return { badge: "시험 완료", stage: null };
+const isWithin = (period: Period, today: IsoDate) => period.start <= today && today <= period.end;
+
+function earliestStart(registrations: Registration[]): IsoDate | null {
+  return registrations.map((r) => r.period.start).sort()[0] ?? null;
+}
+
+function latestEnd(registrations: Registration[]): IsoDate | null {
+  return registrations.map((r) => r.period.end).sort().at(-1) ?? null;
 }
 
 export interface ScheduleEvent {
@@ -65,31 +91,42 @@ export interface ScheduleEvent {
 }
 
 /** 회차의 주요 날짜를 시간순으로 */
-export function roundEvents(r: ExamRound): ScheduleEvent[] {
-  const ev: ScheduleEvent[] = [];
-  const push = (date: IsoDate | undefined | null, label: string) => {
-    if (date) ev.push({ date, label, round: r });
-  };
-  push(r.writtenReg?.start, "필기 원서접수 시작");
-  push(r.writtenReg?.end, "필기 원서접수 마감");
-  push(r.writtenRegExtra?.start, "필기 추가접수 시작");
-  push(r.writtenRegExtra?.end, "필기 추가접수 마감");
-  push(r.writtenExam?.start, "필기시험 시작");
-  push(r.writtenPass, "필기 합격발표");
-  push(r.practicalReg?.start, "실기 원서접수 시작");
-  push(r.practicalReg?.end, "실기 원서접수 마감");
-  push(r.practicalExam?.start, "실기시험 시작");
-  push(r.finalPass, "최종 합격발표");
-  return ev.sort((a, b) => a.date.localeCompare(b.date));
+export function roundEvents(round: ExamRound): ScheduleEvent[] {
+  const candidates: [IsoDate | null | undefined, string][] = [
+    [round.writtenReg?.start, "필기 원서접수 시작"],
+    [round.writtenReg?.end, "필기 원서접수 마감"],
+    [round.writtenRegExtra?.start, "필기 추가접수 시작"],
+    [round.writtenRegExtra?.end, "필기 추가접수 마감"],
+    [round.writtenExam?.start, "필기시험 시작"],
+    [round.writtenPass, "필기 합격발표"],
+    [round.practicalReg?.start, "실기 원서접수 시작"],
+    [round.practicalReg?.end, "실기 원서접수 마감"],
+    [round.practicalExam?.start, "실기시험 시작"],
+    [round.finalPass, "최종 합격발표"],
+  ];
+  return candidates
+    .filter((c): c is [IsoDate, string] => Boolean(c[0]))
+    .map(([date, label]) => ({ date, label, round }))
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/** 오늘 포함, 가장 가까운 다음 일정과 남은 일수 */
-export function getNextEvent(rounds: ExamRound[], today: IsoDate): (ScheduleEvent & { days: number }) | null {
-  let best: ScheduleEvent | null = null;
-  for (const r of rounds) {
-    for (const e of roundEvents(r)) {
-      if (e.date >= today && (!best || e.date < best.date)) best = e;
-    }
-  }
-  return best ? { ...best, days: daysBetween(today, best.date) } : null;
+export interface UpcomingEvent extends ScheduleEvent {
+  /** 오늘부터 남은 일수 (당일 0) */
+  days: number;
+}
+
+/** 오늘 포함, 가장 가까운 다음 일정 */
+export function getNextEvent(rounds: ExamRound[], today: IsoDate): UpcomingEvent | null {
+  const next = rounds
+    .flatMap(roundEvents)
+    .filter((event) => event.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
+  return next ? { ...next, days: daysBetween(today, next.date) } : null;
+}
+
+/** 배지 문구. 예: "필기 접수 중", "필기 추가접수 중", "시험 완료" */
+export function statusLabel(status: RoundStatus): string {
+  if (!status.stage) return status.badge;
+  if (status.extra) return `${status.stage} 추가접수 중`;
+  return `${status.stage} ${status.badge}`;
 }

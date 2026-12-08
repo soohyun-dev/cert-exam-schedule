@@ -1,13 +1,11 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { normalizeRounds, parseSchedulePage } from "../data/normalize";
+import { readFixture } from "@/test/fixtures";
+import { normalizeRounds, parseScheduleJson } from "../data/schedule";
 import type { ExamRound } from "../data/types";
 import { daysBetween, formatDday, formatShortDate, toSeoulDate } from "./date";
-import { getNextEvent, getRoundStatus } from "./status";
+import { getNextEvent, getRoundStatus, statusLabel } from "./status";
 
-const load = (f: string) =>
-  normalizeRounds(parseSchedulePage(JSON.parse(readFileSync(path.join(__dirname, "../../../fixtures", f), "utf8"))).items);
+const load = (fixture: string) => normalizeRounds(parseScheduleJson(readFixture(fixture)).items);
 
 // 전기기사 2026 1회 (실제 데이터)
 // 필기접수 01.12~01.15 / 추가 01.24~01.25 / 필기시험 01.30~03.03 / 필기발표 03.11
@@ -126,5 +124,13 @@ describe("D-day / 다음 일정", () => {
 
   it("formatShortDate는 요일을 붙인다", () => {
     expect(formatShortDate("2026-01-12")).toBe("1.12(월)");
+  });
+});
+
+describe("statusLabel", () => {
+  it("단계와 배지를 합친다", () => {
+    expect(statusLabel({ badge: "접수 중", stage: "필기" })).toBe("필기 접수 중");
+    expect(statusLabel({ badge: "접수 중", stage: "필기", extra: true })).toBe("필기 추가접수 중");
+    expect(statusLabel({ badge: "시험 완료", stage: null })).toBe("시험 완료");
   });
 });
