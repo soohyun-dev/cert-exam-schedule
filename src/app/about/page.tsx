@@ -1,0 +1,107 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { LastUpdated } from "@/components/common/LastUpdated";
+import { getRefreshedAt } from "@/lib/data/repository";
+import { SITE } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "소개 | 데이터 출처·갱신 주기·면책",
+  description: `${SITE.name}의 데이터 출처(공공데이터포털·한국산업인력공단), 갱신 주기, 면책 안내입니다.`,
+  alternates: { canonical: "/about" },
+};
+
+const DATA_SOURCES = [
+  { name: "한국산업인력공단_국가자격 시험일정 조회 서비스", url: "https://www.data.go.kr/data/15074408/openapi.do" },
+  { name: "한국산업인력공단_국가자격 종목 목록 정보", url: "https://www.data.go.kr/data/15003024/openapi.do" },
+];
+
+const REPOSITORY_URL = "https://github.com/soohyun-dev/cert-exam-schedule";
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="space-y-2">
+      <h2 className="text-lg font-bold">{title}</h2>
+      <div className="space-y-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{children}</div>
+    </section>
+  );
+}
+
+const LINK = "font-medium text-emerald-700 underline dark:text-emerald-400";
+
+export default function AboutPage() {
+  return (
+    <article className="max-w-2xl space-y-8">
+      <header>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">소개</h1>
+        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          {SITE.name}은 기능사·산업기사·기사·기술사 등 국가기술자격 시험일정을 종목별로 한눈에 보여주는 사이트입니다.
+        </p>
+      </header>
+
+      <Section title="데이터 출처">
+        <p>모든 일정은 공공데이터포털이 제공하는 한국산업인력공단 공식 API에서 가져옵니다. 웹페이지를 수집(크롤링)하지 않습니다.</p>
+        <ul className="list-disc space-y-1 pl-5">
+          {DATA_SOURCES.map((source) => (
+            <li key={source.url}>
+              <a href={source.url} target="_blank" rel="noopener noreferrer" className={LINK}>
+                {source.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p>
+          원본 공고는{" "}
+          <a href={SITE.qnetUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
+            큐넷(Q-Net)
+          </a>
+          에서 확인할 수 있습니다.
+        </p>
+      </Section>
+
+      <Section title="갱신 주기">
+        <p>
+          매일 새벽 4시(한국시간)에 일정 변경 여부를 확인하고, 바뀐 내용이 있으면 바로 반영합니다. 변경이 없어도 최소 7일마다 전체
+          데이터를 다시 받습니다.
+        </p>
+        <p>
+          API 조회에 실패한 경우에는 마지막으로 받은 데이터를 그대로 보여주며, 각 페이지 아래에 마지막 갱신 시각을 표시합니다.
+        </p>
+        <p>
+          상태 배지(접수 예정·접수 중·마감·시험 완료)와 D-day는 접속한 순간의 한국시간 기준으로 계산합니다. 원서접수는
+          마감일 당일까지 &lsquo;접수 중&rsquo;으로 표시되며, 실제 마감 시각은 큐넷 공고를 확인하세요.
+        </p>
+      </Section>
+
+      <Section title="면책 안내">
+        <p>
+          이 사이트의 일정은 <strong>큐넷 공고를 바탕으로 한 참고용 정보</strong>입니다. 공단 사정으로 일정이 바뀌거나 API
+          데이터가 늦게 반영될 수 있으며, 원서접수 마감 시각·시험장·응시자격 등은 제공하지 않습니다.
+        </p>
+        <p>
+          시험 응시와 관련된 결정은 반드시 큐넷의 공식 공고로 확인하시기 바랍니다. 이 사이트의 정보를 이용해 생긴 손해에 대해서는
+          책임지지 않습니다.
+        </p>
+        <p>이 사이트는 한국산업인력공단과 관련이 없는 개인 프로젝트입니다.</p>
+      </Section>
+
+      <Section title="개인정보">
+        <p>
+          회원가입이나 로그인이 없으며, 이름·연락처 등 개인정보를 수집하지 않습니다. 현재 쿠키나 방문 분석 도구를 사용하지
+          않습니다. 앞으로 광고 등으로 쿠키를 사용하게 되면 이 페이지에 먼저 안내하겠습니다.
+        </p>
+      </Section>
+
+      <Section title="문의">
+        <p>
+          잘못된 일정이나 개선 의견은{" "}
+          <a href={`${REPOSITORY_URL}/issues`} target="_blank" rel="noopener noreferrer" className={LINK}>
+            GitHub 이슈
+          </a>
+          로 알려 주세요.
+        </p>
+      </Section>
+
+      <LastUpdated at={getRefreshedAt()} />
+    </article>
+  );
+}
