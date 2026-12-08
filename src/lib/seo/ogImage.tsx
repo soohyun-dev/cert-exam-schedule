@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { LOGO_DATA_URI } from "../brand/logo";
 import { SITE } from "../site";
 
 export const OG_SIZE = { width: 1200, height: 630 };
@@ -41,7 +42,7 @@ export async function renderOgCard({ eyebrow, title, subtitle }: OgCardProps): P
           flexDirection: "column",
           justifyContent: "space-between",
           padding: `72px ${HORIZONTAL_PADDING}px`,
-          background: "linear-gradient(135deg, #ecfdf5 0%, #ffffff 60%)",
+          background: "linear-gradient(135deg, #d1fae5 0%, #f0fdfa 45%, #e0f2fe 100%)",
           color: "#18181b",
           fontFamily: "Pretendard",
         }}
@@ -51,8 +52,12 @@ export async function renderOgCard({ eyebrow, title, subtitle }: OgCardProps): P
           <div style={{ display: "flex", flexWrap: "wrap", fontSize: titleFontSize(title), lineHeight: 1.15 }}>{title}</div>
           <div style={{ display: "flex", fontSize: 40, color: "#52525b" }}>{subtitle}</div>
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 30, color: "#71717a" }}>
-          <span>{SITE.name}</span>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 30, color: "#52525b" }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 16, color: "#18181b" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- satori는 img만 그린다 */}
+            <img src={LOGO_DATA_URI} alt="" width={56} height={56} />
+            {SITE.name}
+          </span>
           <span>큐넷 공고 기준 · 참고용</span>
         </div>
       </div>
