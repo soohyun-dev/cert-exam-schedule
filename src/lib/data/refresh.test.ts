@@ -1,0 +1,200 @@
+import { describe, expect, it, vi } from "vitest";
+import { readFixture } from "@/test/fixtures";
+import {
+  announcedGrades,
+  checkYears,
+  digestOf,
+  fullRefreshReason,
+  runFullRefresh,
+  type RefreshFetchers,
+  type YearCheck,
+} from "./refresh";
+import { normalizeRounds, parseScheduleJson, type RawScheduleItem } from "./schedule";
+import { parseSnapshot, serializeSnapshot, type Snapshot } from "./snapshot";
+import type { Qualification } from "./types";
+
+const items2026 = [
+  ...parseScheduleJson(readFixture("schd-2026-T-p1.json")).items,
+  ...parseScheduleJson(readFixture("schd-2026-T-p2.json")).items,
+];
+const items2027 = parseScheduleJson(readFixture("schd-2027-T-p1.json")).items; // 기술사만 공고
+const electricalRounds = normalizeRounds(parseScheduleJson(readFixture("schd-2026-T-jm1150.json")).items);
+
+const ELECTRICAL: Qualification = { jmCd: "1150", name: "전기기사", slug: "전기기사", grade: "기사", field: "전기.전자", subField: "전기" };
+const ELECTRICAL_INDUSTRIAL: Qualification = { ...ELECTRICAL, jmCd: "2140", name: "전기산업기사", slug: "전기산업기사", grade: "산업기사" };
+const GAS_PE: Qualification = { ...ELECTRICAL, jmCd: "0752", name: "가스기술사", slug: "가스기술사", grade: "기술사" };
+const QUALIFICATIONS = [ELECTRICAL, ELECTRICAL_INDUSTRIAL, GAS_PE];
+
+const NOW = new Date("2026-12-08T19:00:00Z");
+
+function fakeFetchers(overrides: Partial<RefreshFetchers> = {}): RefreshFetchers {
+  return {
+    qualifications: vi.fn(async () => QUALIFICATIONS),
+    yearItems: vi.fn(async (year: number) => (year === 2026 ? items2026 : items2027)),
+    examRounds: vi.fn(async () => electricalRounds),
+    ...overrides,
+  };
+}
+
+const check = (year: number, items: RawScheduleItem[] | null): YearCheck => ({
+  year,
+  items,
+  digest: items ? digestOf(items) : null,
+});
+
+const CHECKS = [check(2026, items2026), check(2027, items2027)];
+
+function snapshotOf(overrides: Partial<Snapshot> = {}): Snapshot {
+  return {
+    version: 1,
+    refreshedAt: "2026-12-05T19:00:00.000Z",
+    years: [2026, 2027],
+    yearDigests: { "2026": digestOf(items2026), "2027": digestOf(items2027) },
+    qualifications: QUALIFICATIONS,
+    schedules: { "1150": { "2026": { rounds: electricalRounds }, "2027": { rounds: [] } } },
+    ...overrides,
+  };
+}
+
+describe("digestOf", () => {
+  it("행 순서가 달라도 같은 지문", () => {
+    expect(digestOf([...items2026].reverse())).toBe(digestOf(items2026));
+  });
+
+  it("날짜 하나만 바뀌어도 다른 지문", () => {
+    const changed = items2026.map((item, i) => (i === 0 ? { ...item, pracPassDt: "20261223" } : item));
+    expect(digestOf(changed)).not.toBe(digestOf(items2026));
+  });
+});
+
+describe("checkYears", () => {
+  it("목록 조회에 실패한 연도는 digest가 null", async () => {
+    const fetchers = fakeFetchers({ yearItems: vi.fn(async () => Promise.reject(new Error("429"))) });
+    const [result] = await checkYears([2026], fetchers);
+    expect(result).toEqual({ year: 2026, items: null, digest: null });
+  });
+});
+
+describe("fullRefreshReason", () => {
+  it("스냅샷이 없으면 전체 갱신", () => {
+    expect(fullRefreshReason(null, CHECKS, NOW)).toBe("no-snapshot");
+  });
+
+  it("변경이 없고 7일이 안 지났으면 갱신하지 않는다", () => {
+    expect(fullRefreshReason(snapshotOf(), CHECKS, NOW)).toBeNull();
+  });
+
+  it("연도 목록의 지문이 바뀌면 전체 갱신", () => {
+    const previous = snapshotOf({ yearDigests: { "2026": "old", "2027": digestOf(items2027) } });
+    expect(fullRefreshReason(previous, CHECKS, NOW)).toBe("schedule-changed");
+  });
+
+  it("목록 조회에 실패한 연도는 변경으로 보지 않는다", () => {
+    expect(fullRefreshReason(snapshotOf(), [check(2026, null), check(2027, items2027)], NOW)).toBeNull();
+  });
+
+  it("해가 바뀌면 전체 갱신", () => {
+    expect(fullRefreshReason(snapshotOf(), [check(2027, items2027), check(2028, [])], NOW)).toBe("year-changed");
+  });
+
+  it("마지막 전체 갱신 후 7일이 지나면 전체 갱신", () => {
+    const previous = snapshotOf({ refreshedAt: "2026-12-01T19:00:00.000Z" });
+    expect(fullRefreshReason(previous, CHECKS, NOW)).toBe("interval-elapsed");
+  });
+});
+
+describe("announcedGrades", () => {
+  it("description에서 공고된 등급을 모은다", () => {
+    expect([...announcedGrades(items2027)]).toEqual(["기술사"]);
+    expect(announcedGrades(items2026)).toEqual(new Set(["기능사", "기술사", "기사", "기능장"]));
+  });
+});
+
+describe("runFullRefresh", () => {
+  it("공고된 등급의 종목만 조회한다 (2027년은 기술사만)", async () => {
+    const fetchers = fakeFetchers();
+    const { snapshot, report } = await runFullRefresh({ previous: null, checks: CHECKS, fetchers, now: NOW, maxExamCalls: 100 });
+
+    // 2026: 3종목 모두, 2027: 가스기술사만
+    expect(report.examCalls).toBe(4);
+    expect(fetchers.examRounds).toHaveBeenCalledWith(2027, "0752");
+    expect(fetchers.examRounds).not.toHaveBeenCalledWith(2027, "1150");
+    expect(snapshot.schedules["1150"]["2027"]).toEqual({ rounds: [] });
+    expect(snapshot.schedules["1150"]["2026"].rounds).toEqual(electricalRounds);
+    expect(snapshot.refreshedAt).toBe(NOW.toISOString());
+  });
+
+  it("산업기사는 '기사' 공고로 조회 대상이 된다", async () => {
+    const fetchers = fakeFetchers();
+    await runFullRefresh({ previous: null, checks: CHECKS, fetchers, now: NOW, maxExamCalls: 100 });
+    expect(fetchers.examRounds).toHaveBeenCalledWith(2026, "2140");
+  });
+
+  it("종목 조회가 실패하면 예전 데이터와 그 받은 시각을 유지한다", async () => {
+    const fetchers = fakeFetchers({ examRounds: vi.fn(async () => Promise.reject(new Error("500"))) });
+    const previous = snapshotOf();
+    const { snapshot, report } = await runFullRefresh({ previous, checks: CHECKS, fetchers, now: NOW, maxExamCalls: 100 });
+
+    expect(snapshot.schedules["1150"]["2026"]).toEqual({ rounds: electricalRounds, fetchedAt: previous.refreshedAt });
+    expect(report.failed).toContain("전기기사(1150) 2026");
+  });
+
+  it("조회가 실패했는데 예전 데이터도 없으면 unavailable", async () => {
+    const fetchers = fakeFetchers({ examRounds: vi.fn(async () => Promise.reject(new Error("500"))) });
+    const { snapshot } = await runFullRefresh({ previous: null, checks: CHECKS, fetchers, now: NOW, maxExamCalls: 100 });
+    expect(snapshot.schedules["2140"]["2026"]).toEqual({ rounds: [], unavailable: true });
+  });
+
+  it("호출 한도를 넘으면 우선순위가 낮은 종목은 예전 데이터를 유지한다", async () => {
+    const fetchers = fakeFetchers();
+    const { report } = await runFullRefresh({
+      previous: snapshotOf(),
+      checks: CHECKS,
+      fetchers,
+      now: NOW,
+      maxExamCalls: 1,
+      priorityNames: ["전기산업기사"],
+    });
+    expect(fetchers.examRounds).toHaveBeenCalledTimes(1);
+    expect(fetchers.examRounds).toHaveBeenCalledWith(2026, "2140");
+    expect(report.skippedByBudget).toContain("전기기사(1150) 2026");
+  });
+
+  it("연도 목록 조회에 실패한 연도는 종목 조회 없이 예전 데이터 유지", async () => {
+    const fetchers = fakeFetchers();
+    const previous = snapshotOf();
+    const { snapshot } = await runFullRefresh({
+      previous,
+      checks: [check(2026, null), check(2027, items2027)],
+      fetchers,
+      now: NOW,
+      maxExamCalls: 100,
+    });
+    expect(fetchers.examRounds).not.toHaveBeenCalledWith(2026, expect.anything());
+    expect(snapshot.schedules["1150"]["2026"].rounds).toEqual(electricalRounds);
+    expect(snapshot.yearDigests["2026"]).toBe(previous.yearDigests["2026"]);
+  });
+
+  it("종목 목록 조회가 실패하면 예전 목록을 쓴다", async () => {
+    const fetchers = fakeFetchers({ qualifications: vi.fn(async () => Promise.reject(new Error("down"))) });
+    const { snapshot } = await runFullRefresh({ previous: snapshotOf(), checks: CHECKS, fetchers, now: NOW, maxExamCalls: 100 });
+    expect(snapshot.qualifications).toEqual(QUALIFICATIONS);
+  });
+});
+
+describe("serializeSnapshot", () => {
+  it("직렬화 후 다시 읽으면 같다", () => {
+    const snapshot = snapshotOf({ schedules: { "1150": { "2026": { rounds: electricalRounds, fetchedAt: "x" }, "2027": { rounds: [], unavailable: true } } } });
+    expect(parseSnapshot(serializeSnapshot(snapshot))).toEqual(snapshot);
+  });
+
+  it("회차는 한 줄에 하나씩 쓴다 (작은 diff)", () => {
+    const text = serializeSnapshot(snapshotOf());
+    const roundLines = text.split("\n").filter((line) => line.includes('"description"'));
+    expect(roundLines).toHaveLength(electricalRounds.length);
+  });
+
+  it("다른 버전은 거부한다", () => {
+    expect(() => parseSnapshot('{"version": 99}')).toThrow(/버전/);
+  });
+});
