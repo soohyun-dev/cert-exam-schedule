@@ -30,6 +30,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             <ul className="flex gap-4 text-sm text-zinc-600">
               <li>
+                <Link href="/ranking" className="hover:text-zinc-900">
+                  응시자 순위
+                </Link>
+              </li>
+              <li>
                 <Link href="/calendar" className="hover:text-zinc-900">
                   연간 달력
                 </Link>

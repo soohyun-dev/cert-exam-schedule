@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { cache } from "react";
 import { oldest } from "./api";
@@ -7,6 +7,9 @@ import { COMMON_ALIASES, type SearchItem } from "../search/searchQualifications"
 import { toCalendarEvents, type CalendarEvent } from "../calendar/events";
 import { buildRoundGroups, type RoundGroup } from "../schedule/roundGroups";
 import { SITE } from "../site";
+import { buildRanking, countsFor, rankOf, type RankingEntry } from "../stats/ranking";
+import { parseStatsSnapshot } from "../stats/refresh";
+import type { StatsSnapshot, YearCounts } from "../stats/types";
 import { POPULAR_QUALIFICATIONS } from "./popular";
 import type { ExamRound, Qualification } from "./types";
 
@@ -98,6 +101,53 @@ export function calendarFeedPath(slug: string): string {
 export function getCalendarEvents(qualification: Qualification, thisYear: number): CalendarEvent[] {
   const rounds = getExamSchedule(qualification.jmCd, thisYear).years.flatMap((y) => y.rounds);
   return toCalendarEvents(qualification, rounds, { pageUrl: `${SITE.url}${examPagePath(qualification.slug)}` });
+}
+
+const STATS_PATH = path.join(process.cwd(), "data", "stats.json");
+
+// 통계는 별도 파일. 아직 수집 전이면 없을 수 있다.
+const loadStats = cache((): StatsSnapshot | null =>
+  existsSync(STATS_PATH) ? parseStatsSnapshot(readFileSync(STATS_PATH, "utf8")) : null,
+);
+
+export interface Ranking {
+  year: number;
+  entries: RankingEntry[];
+  refreshedAt: string;
+}
+
+/** 응시자 많은 순 전체 순위. 첫 수집이 끝나기 전이면 null */
+export const getRanking = cache((): Ranking | null => {
+  const stats = loadStats();
+  if (!stats?.displayYear) return null;
+  return { year: stats.displayYear, entries: buildRanking(getQualifications(), stats, stats.displayYear), refreshedAt: stats.refreshedAt };
+});
+
+export interface QualificationStats {
+  year: number;
+  written: YearCounts | null;
+  practical: YearCounts | null;
+  /** 최근 5년 (과거 → 최근) */
+  history: { year: number; written: YearCounts | null; practical: YearCounts | null }[];
+  rank: ReturnType<typeof rankOf>;
+}
+
+/** 종목 상세용 응시 통계. 데이터가 없으면 null */
+export function getQualificationStats(jmCd: string): QualificationStats | null {
+  const stats = loadStats();
+  const ranking = getRanking();
+  const entry = stats?.items[jmCd];
+  if (!ranking || !entry || (!entry.written && !entry.practical)) return null;
+
+  const year = ranking.year;
+  const years = (entry.written ?? entry.practical ?? []).map((s) => s.year).filter((y) => y <= year).sort();
+  return {
+    year,
+    written: countsFor(entry.written, year),
+    practical: countsFor(entry.practical, year),
+    history: years.map((y) => ({ year: y, written: countsFor(entry.written, y), practical: countsFor(entry.practical, y) })),
+    rank: rankOf(ranking.entries, jmCd),
+  };
 }
 
 /** URL 파라미터의 한글 slug 복원 (인코딩된 채로 들어올 수 있음) */

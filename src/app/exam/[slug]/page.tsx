@@ -6,6 +6,7 @@ import { LastUpdated } from "@/components/common/LastUpdated";
 import { CalendarActions } from "@/components/exam/CalendarActions";
 import { ExamHeader } from "@/components/exam/ExamHeader";
 import { NextEventCard } from "@/components/exam/NextEventCard";
+import { StatsSection } from "@/components/exam/StatsSection";
 import { QnetNotice } from "@/components/exam/QnetNotice";
 import { YearSection } from "@/components/exam/YearSection";
 import {
@@ -14,6 +15,7 @@ import {
   examPagePath,
   getCalendarEvents,
   getExamSchedule,
+  getQualificationStats,
   getQualificationBySlug,
   getQualifications,
 } from "@/lib/data/repository";
@@ -59,6 +61,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
   const feedPath = calendarFeedPath(qualification.slug);
   const pageUrl = `${SITE.url}${examPagePath(qualification.slug)}`;
   const rounds = schedule.years.flatMap((y) => y.rounds);
+  const stats = getQualificationStats(qualification.jmCd);
 
   return (
     <article className="space-y-8">
@@ -81,6 +84,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
           renderedOn={renderedOn}
         />
       ))}
+      {stats && <StatsSection name={qualification.name} stats={stats} />}
       <CalendarActions
         qualificationName={qualification.name}
         events={getCalendarEvents(qualification, year)}
