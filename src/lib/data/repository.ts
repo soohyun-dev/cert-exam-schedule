@@ -3,6 +3,9 @@ import path from "node:path";
 import { cache } from "react";
 import { oldest } from "./api";
 import { getEntry, parseSnapshot, type Snapshot } from "./snapshot";
+import { COMMON_ALIASES, type SearchItem } from "../search/searchQualifications";
+import { buildRoundGroups, type RoundGroup } from "../schedule/roundGroups";
+import { POPULAR_QUALIFICATIONS } from "./popular";
 import type { ExamRound, Qualification } from "./types";
 
 /*
@@ -12,6 +15,11 @@ import type { ExamRound, Qualification } from "./types";
 const SNAPSHOT_PATH = path.join(process.cwd(), "data", "snapshot.json");
 
 const loadSnapshot = cache((): Snapshot => parseSnapshot(readFileSync(SNAPSHOT_PATH, "utf8")));
+
+/** 마지막 전체 갱신 시각 (ISO) */
+export function getRefreshedAt(): string {
+  return loadSnapshot().refreshedAt;
+}
 
 export function getQualifications(): Qualification[] {
   return loadSnapshot().qualifications;
@@ -50,6 +58,30 @@ export function getExamSchedule(jmCd: string, thisYear: number): ExamSchedule {
     years: years.map(({ year, rounds, isUnavailable }) => ({ year, rounds, isUnavailable })),
     fetchedAt: oldest(years.map((y) => y.fetchedAt)),
   };
+}
+
+/** 올해·내년의 회차 묶음 (메인 화면용) */
+export function getRoundGroups(thisYear: number): RoundGroup[] {
+  const snapshot = loadSnapshot();
+  const entries = snapshot.qualifications.map((qualification) => ({
+    qualification,
+    rounds: [thisYear, thisYear + 1].flatMap((year) => getEntry(snapshot, qualification.jmCd, year)?.rounds ?? []),
+  }));
+  return buildRoundGroups(entries, POPULAR_QUALIFICATIONS);
+}
+
+/** 검색용 종목 목록 (클라이언트로 보내므로 필요한 필드만) */
+export function getSearchItems(): SearchItem[] {
+  return getQualifications().map(({ name, slug, grade }) => {
+    const popularity = POPULAR_QUALIFICATIONS.indexOf(name);
+    return {
+      name,
+      slug,
+      grade,
+      ...(COMMON_ALIASES[name] && { aliases: COMMON_ALIASES[name] }),
+      ...(popularity >= 0 && { popularity }),
+    };
+  });
 }
 
 /** URL 파라미터의 한글 slug 복원 (인코딩된 채로 들어올 수 있음) */
