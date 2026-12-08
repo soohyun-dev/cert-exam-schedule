@@ -34,7 +34,9 @@ src/lib/data/       API 응답 → 도메인 타입 (types, schedule, qualificat
 src/lib/http/       fetchText(재시도) · rateLimiter(동시성·간격 제한)
 src/lib/schedule/   날짜·상태 배지·D-day·회차 묶음·메인 섹션 순수 로직 (+ useSeoulToday 클라이언트 훅)
 src/lib/search/     한글 초성 검색
-src/components/     exam/(상세), home/(메인), search/(검색), common/(공용)
+src/lib/calendar/   캘린더 일정·.ics(RFC 5545)·구글 캘린더 링크
+src/lib/seo/        페이지 메타데이터(OG)·JSON-LD·OG 이미지 렌더러
+src/components/     exam/(상세), home/(메인), calendar/(연간 달력), search/(검색), ads/(광고 자리), common/(공용)
 src/app/            라우트
 fixtures/           실제 API 응답 원문 (테스트 입력)
 docs/API.md         API 실제 동작 기록
@@ -43,6 +45,9 @@ docs/API.md         API 실제 동작 기록
 - 데이터 흐름(갱신): Actions `refresh-data.yml` → `scripts/refresh-snapshot.ts` → `refresh.ts`(변경 감지·전체 갱신) → `api.ts` → `schedule.ts`/`qualifications.ts`(정규화) → `data/snapshot.json` 커밋 → Vercel 재배포.
 - 데이터 흐름(사이트): `repository.ts`가 스냅샷을 읽음 → 페이지. **사이트 코드에서 API를 직접 부르지 말 것.**
 - 상태 배지·D-day는 **클라이언트에서** 현재 날짜로 계산함(`useSeoulToday`). 페이지는 하루 동안 캐시되므로 서버에서 계산하면 자정 경계가 틀림.
+- 정적 생성: 페이지·`/api/ics/[slug]` 피드·종목별 OG 이미지 모두 `generateStaticParams` + `dynamicParams = false`로 빌드 때 만든다(서버리스 런타임에서 파일을 읽지 않게).
+- 클라이언트에서 그리는 영역(오늘 날짜 필요)은 자리표시를 실제와 같은 크기로 잡아 CLS를 막는다. 다크 모드 회색 글자는 `text-zinc-500 dark:text-zinc-400`(대비 4.5 이상).
+- 광고: `AdSlot`은 `NEXT_PUBLIC_ADS_ENABLED=true`일 때만 빈 칸을 그린다. 켜기 전에 소개 페이지 개인정보 안내를 고칠 것.
 - API 실패 시: 실패한 (종목, 연도)는 예전 스냅샷 데이터와 그 받은 시각(`fetchedAt`)을 유지함. 예전 데이터도 없으면 `unavailable`(화면에서 "미공고"와 구분). 불완전한 항목이 있으면 다음 날 다시 전체 갱신.
 
 ## API 특이사항 (자세한 건 docs/API.md)
