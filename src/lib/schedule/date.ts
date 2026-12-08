@@ -1,0 +1,44 @@
+import type { IsoDate } from "../data/types";
+
+export const TIME_ZONE = "Asia/Seoul";
+
+const ymdFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** 주어진 순간의 서울 기준 날짜 'YYYY-MM-DD' */
+export function toSeoulDate(instant: Date): IsoDate {
+  return ymdFormatter.format(instant);
+}
+
+export function seoulYear(instant: Date): number {
+  return Number(toSeoulDate(instant).slice(0, 4));
+}
+
+function toUtcMs(date: IsoDate): number {
+  const [y, m, d] = date.split("-").map(Number);
+  return Date.UTC(y, m - 1, d);
+}
+
+/** to - from (일). 둘 다 달력 날짜라 시차·서머타임 영향이 없다. */
+export function daysBetween(from: IsoDate, to: IsoDate): number {
+  return Math.round((toUtcMs(to) - toUtcMs(from)) / 86_400_000);
+}
+
+/** D-day 표기: 0 → "D-DAY", 3일 남음 → "D-3", 지남 → "D+2" */
+export function formatDday(days: number): string {
+  if (days === 0) return "D-DAY";
+  return days > 0 ? `D-${days}` : `D+${-days}`;
+}
+
+const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+/** '2026-01-12' → '1.12(월)' */
+export function formatShortDate(date: IsoDate): string {
+  const [, m, d] = date.split("-").map(Number);
+  const wd = WEEKDAYS[new Date(toUtcMs(date)).getUTCDay()];
+  return `${m}.${d}(${wd})`;
+}
