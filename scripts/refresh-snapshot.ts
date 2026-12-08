@@ -18,11 +18,19 @@ import { seoulYear } from "../src/lib/schedule/date";
 const SNAPSHOT_PATH = path.join(process.cwd(), "data", "snapshot.json");
 /** 전체 갱신 때 종목별 조회 상한. 연도 목록 조회와 재시도 여유를 남긴 값 */
 const DEFAULT_MAX_EXAM_CALLS = 800;
+/** 진행 로그 간격 (종목별 조회 N회마다) */
+const PROGRESS_LOG_EVERY = 50;
+
+let examCallCount = 0;
 
 const fetchers: RefreshFetchers = {
   qualifications: async () => (await fetchQualifications()).data,
   yearItems: async (year) => (await fetchScheduleItems({ year })).data,
-  examRounds: async (year, jmCd) => (await fetchExamRounds({ year, jmCd })).data,
+  examRounds: async (year, jmCd) => {
+    examCallCount++;
+    if (examCallCount % PROGRESS_LOG_EVERY === 0) console.log(`[progress] 종목별 조회 ${examCallCount}회`);
+    return (await fetchExamRounds({ year, jmCd })).data;
+  },
 };
 
 function readPreviousSnapshot(): Snapshot | null {
