@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:live": "node --env-file=.env.local node_modules/vitest/vitest.mjs run -c vitest.live.config.mts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "snapshot": "tsx --env-file-if-exists=.env.local scripts/refresh-snapshot.ts"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",
@@ -27,6 +28,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }
