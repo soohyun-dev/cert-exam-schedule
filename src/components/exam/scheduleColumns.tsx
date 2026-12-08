@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { ExamRound } from "@/lib/data/types";
-import { DateText, PeriodText } from "./DateText";
+import { DateText, PeriodText } from "@/components/common/DateText";
 
 export interface ScheduleColumn {
   key: string;
