@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { POPULAR_QUALIFICATIONS } from "@/lib/data/popular";
-import { toSlug } from "@/lib/data/normalize";
+import { toSlug } from "@/lib/data/qualifications";
 
 // 임시 메인: 3단계에서 접수 중·이번 달 시험·검색으로 교체
 export default function Home() {
