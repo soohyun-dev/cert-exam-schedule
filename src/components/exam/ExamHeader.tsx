@@ -7,7 +7,7 @@ export function ExamHeader({ qualification, year }: { qualification: Qualificati
 
   return (
     <header className="space-y-2">
-      <nav aria-label="breadcrumb" className="text-xs text-zinc-500">
+      <nav aria-label="breadcrumb" className="text-xs text-zinc-500 dark:text-zinc-400">
         <Link href="/" className="hover:underline">
           홈
         </Link>

@@ -18,7 +18,8 @@ function examHighlight(daysUntilStart: number, isNotOver: boolean): string {
 /** 오늘 기준 접수 중 / 다가오는 접수 / 이번 달 시험. 현재 날짜가 필요해 브라우저에서 그린다 */
 export function HomeSchedule({ groups }: { groups: RoundGroup[] }) {
   const today = useSeoulToday();
-  if (!today) return <div className="h-64 animate-pulse rounded-2xl bg-zinc-100 dark:bg-zinc-900" aria-hidden />;
+  // 실제 목록은 거의 항상 한 화면보다 길다. 자리표시를 한 화면 높이로 잡아 두면 아래 영역이 화면 밖에 있어 밀려도 CLS가 생기지 않는다.
+  if (!today) return <div className="min-h-screen animate-pulse rounded-2xl bg-zinc-100 dark:bg-zinc-900" aria-hidden />;
 
   const month = Number(today.slice(5, 7));
   const open = openRegistrations(groups, today);

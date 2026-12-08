@@ -20,17 +20,17 @@ export function AgendaList({ items, emptyMessage }: { items: AgendaItem[]; empty
             <div className="min-w-0 space-y-1">
               <p className="text-sm">
                 <span className="font-semibold">{window.kind}</span>
-                <span className="text-zinc-500"> · </span>
+                <span className="text-zinc-500 dark:text-zinc-400"> · </span>
                 <PeriodText period={window.period} />
               </p>
-              <p className="text-xs text-zinc-500">{group.title}</p>
-              <p className="flex flex-wrap gap-x-2 text-xs">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">{group.title}</p>
+              <p className="flex flex-wrap items-center gap-x-2 text-xs">
                 {group.examples.map((example) => (
-                  <Link key={example.slug} href={`/exam/${example.slug}`} className="text-zinc-700 hover:underline dark:text-zinc-300">
+                  <Link key={example.slug} href={`/exam/${example.slug}`} className="inline-block py-1 text-zinc-700 hover:underline dark:text-zinc-300">
                     {example.name}
                   </Link>
                 ))}
-                {others > 0 && <span className="text-zinc-500">외 {others}개</span>}
+                {others > 0 && <span className="text-zinc-500 dark:text-zinc-400">외 {others}개</span>}
               </p>
             </div>
           </li>

@@ -78,14 +78,14 @@ export function QualificationSearch({ items }: { items: SearchItem[] }) {
                 className={`flex items-center justify-between px-4 py-2.5 text-sm ${index === activeIndex ? "bg-zinc-100 dark:bg-zinc-800" : ""}`}
               >
                 <span className="font-medium">{item.name}</span>
-                <span className="text-xs text-zinc-500">{item.grade}</span>
+                <span className="text-xs text-zinc-500 dark:text-zinc-400">{item.grade}</span>
               </Link>
             </li>
           ))}
         </ul>
       )}
       {hasNoResult && (
-        <p className="absolute z-10 mt-1 w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-500 shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
+        <p className="absolute z-10 mt-1 w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-500 dark:text-zinc-400 shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
           &lsquo;{query}&rsquo;에 맞는 종목이 없습니다.
         </p>
       )}

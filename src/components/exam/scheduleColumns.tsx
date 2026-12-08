@@ -13,7 +13,7 @@ function WrittenRegistration({ round }: { round: ExamRound }) {
     <>
       <PeriodText period={round.writtenReg} />
       {round.writtenRegExtra && (
-        <span className="block text-xs text-zinc-500">
+        <span className="block text-xs text-zinc-500 dark:text-zinc-400">
           추가 <PeriodText period={round.writtenRegExtra} />
         </span>
       )}

@@ -15,7 +15,7 @@ export function RoundCards({ rounds }: { rounds: ExamRound[] }) {
           <dl className="grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-1.5 text-sm">
             {SCHEDULE_COLUMNS.map((column) => (
               <div key={column.key} className="contents">
-                <dt className="text-zinc-500">{column.label}</dt>
+                <dt className="text-zinc-500 dark:text-zinc-400">{column.label}</dt>
                 <dd>{column.render(round)}</dd>
               </div>
             ))}

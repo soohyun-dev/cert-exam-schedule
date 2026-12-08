@@ -19,7 +19,7 @@ export function RoundGroupCard({ group, kind, period, highlight, isUrgent = fals
     <li className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800" data-testid="round-group">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs text-zinc-500">{group.title}</p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">{group.title}</p>
           <p className="font-semibold">{kind}</p>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             <PeriodText period={period} />
@@ -46,7 +46,7 @@ export function RoundGroupCard({ group, kind, period, highlight, isUrgent = fals
             </Link>
           </li>
         ))}
-        {others > 0 && <li className="text-zinc-500">외 {others}개 종목</li>}
+        {others > 0 && <li className="text-zinc-500 dark:text-zinc-400">외 {others}개 종목</li>}
       </ul>
     </li>
   );

@@ -27,7 +27,7 @@ export function RoundSchedule({ rounds, renderedOn }: { rounds: ExamRound[]; ren
   const upcoming = rounds.filter((round) => !isPast(round));
   return (
     <div className="space-y-4">
-      {upcoming.length > 0 ? <Rounds rounds={upcoming} /> : <p className="text-sm text-zinc-500">남은 회차가 없습니다.</p>}
+      {upcoming.length > 0 ? <Rounds rounds={upcoming} /> : <p className="text-sm text-zinc-500 dark:text-zinc-400">남은 회차가 없습니다.</p>}
       {past.length > 0 && (
         <details className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
           <summary className="cursor-pointer text-sm font-medium">지난 회차 {past.length}개 보기</summary>

@@ -33,7 +33,7 @@ export function CalendarActions({ qualificationName, events, feedPath, feedUrl, 
       </h2>
 
       <div className="flex flex-wrap gap-2">
-        <a href={webcalUrl} className={`${BUTTON} bg-emerald-600 text-white hover:bg-emerald-700`}>
+        <a href={webcalUrl} className={`${BUTTON} bg-emerald-700 text-white hover:bg-emerald-800`}>
           캘린더 구독
         </a>
         <a
@@ -65,7 +65,7 @@ export function CalendarActions({ qualificationName, events, feedPath, feedUrl, 
               <li key={event.uid} className="flex items-center justify-between gap-3 py-2">
                 <span className="min-w-0">
                   <span className="block truncate">{event.title.replace(`[${qualificationName}] `, "")}</span>
-                  <span className="text-xs text-zinc-500">
+                  <span className="text-xs text-zinc-500 dark:text-zinc-400">
                     {formatShortDate(event.start)}
                     {event.end !== event.start && ` ~ ${formatShortDate(event.end)}`}
                   </span>

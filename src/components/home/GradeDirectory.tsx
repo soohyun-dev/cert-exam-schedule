@@ -16,7 +16,7 @@ export function GradeDirectory({ qualifications }: { qualifications: Qualificati
           return (
             <details key={grade} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
               <summary className="cursor-pointer font-medium">
-                {grade} <span className="text-sm text-zinc-500">{items.length}개</span>
+                {grade} <span className="text-sm text-zinc-500 dark:text-zinc-400">{items.length}개</span>
               </summary>
               <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 text-sm">
                 {items.map((q) => (

@@ -25,7 +25,7 @@ test.describe("연간 달력", () => {
 
   test("날짜를 누르면 그날 일정만, 다시 누르면 전체", async ({ page }) => {
     await openCalendarAt(page, "2026-01-13T10:00:00");
-    const day12 = page.getByRole("button", { name: /^1월 12일/ });
+    const day12 = page.getByRole("button", { name: /^1월 12\s?일/ });
 
     await day12.click();
     await expect(page.getByText(/1월 12일 일정 \d+건/)).toBeVisible();

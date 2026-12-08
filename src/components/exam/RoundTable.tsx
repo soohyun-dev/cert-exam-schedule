@@ -8,7 +8,7 @@ export function RoundTable({ rounds }: { rounds: ExamRound[] }) {
     <div className="hidden overflow-x-auto md:block">
       <table className="w-full min-w-[48rem] border-collapse text-sm">
         <thead>
-          <tr className="border-b border-zinc-200 text-left text-xs text-zinc-500 dark:border-zinc-800">
+          <tr className="border-b border-zinc-200 text-left text-xs text-zinc-500 dark:text-zinc-400 dark:border-zinc-800">
             <th scope="col" className="py-2 pr-3 font-medium">
               회차
             </th>

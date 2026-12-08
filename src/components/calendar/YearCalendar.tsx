@@ -8,7 +8,7 @@ import { useSeoulToday } from "@/lib/schedule/useSeoulToday";
 import { AgendaList } from "./AgendaList";
 import { CATEGORY_DOT, CATEGORY_LABELS } from "./categoryStyles";
 import { GradeFilter } from "./GradeFilter";
-import { MonthGrid } from "./MonthGrid";
+import { MonthGrid, MonthGridSkeleton } from "./MonthGrid";
 
 interface YearCalendarProps {
   groups: RoundGroup[];
@@ -26,7 +26,7 @@ export function YearCalendar({ groups, firstMonth, lastMonth }: YearCalendarProp
   const [grade, setGrade] = useState<Grade | null>(null);
   const [selectedDate, setSelectedDate] = useState<IsoDate | null>(null);
 
-  if (!today) return <div className="h-96 animate-pulse rounded-2xl bg-zinc-100 dark:bg-zinc-900" aria-hidden />;
+  if (!today) return <CalendarSkeleton />;
 
   const month = chosenMonth ?? clampMonth(yearMonthOf(today), firstMonth, lastMonth);
   const agenda = buildMonthAgenda(filterByGrade(groups, grade), month);
@@ -73,6 +73,18 @@ export function YearCalendar({ groups, firstMonth, lastMonth }: YearCalendarProp
   );
 }
 
+/** 실제 달력과 같은 틀로 자리를 잡아 하이드레이션 뒤 레이아웃이 밀리지 않게 한다 */
+function CalendarSkeleton() {
+  return (
+    <div className="space-y-5" aria-busy>
+      <GradeFilter value={null} onChange={() => {}} />
+      <div className="h-11" />
+      <MonthGridSkeleton />
+      <Legend />
+    </div>
+  );
+}
+
 function MonthButton({ label, symbol, disabled, onClick }: { label: string; symbol: string; disabled: boolean; onClick: () => void }) {
   return (
     <button
@@ -89,7 +101,7 @@ function MonthButton({ label, symbol, disabled, onClick }: { label: string; symb
 
 function Legend() {
   return (
-    <ul className="flex gap-4 text-xs text-zinc-500">
+    <ul className="flex gap-4 text-xs text-zinc-500 dark:text-zinc-400">
       {(Object.keys(CATEGORY_LABELS) as (keyof typeof CATEGORY_LABELS)[]).map((category) => (
         <li key={category} className="flex items-center gap-1.5">
           <span className={`h-2 w-2 rounded-full ${CATEGORY_DOT[category]}`} aria-hidden />

@@ -45,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </nav>
         </header>
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
-        <footer className="border-t border-zinc-200 px-4 py-6 text-center text-xs text-zinc-500 dark:border-zinc-800">
+        <footer className="border-t border-zinc-200 px-4 py-6 text-center text-xs text-zinc-500 dark:text-zinc-400 dark:border-zinc-800">
           <p>
             데이터 출처: 공공데이터포털 · 한국산업인력공단. 큐넷 공고 기준이며 참고용입니다.
           </p>

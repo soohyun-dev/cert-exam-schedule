@@ -24,7 +24,7 @@ export function HomeSection({ title, description, emptyMessage, items }: HomeSec
         <h2 className="text-lg font-bold">
           {title} {items.length > 0 && <span className="text-emerald-600 dark:text-emerald-400">{items.length}</span>}
         </h2>
-        <p className="text-sm text-zinc-500">{description}</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">{description}</p>
       </div>
       {items.length === 0 ? (
         <p className="rounded-xl bg-zinc-50 p-4 text-sm text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">{emptyMessage}</p>
