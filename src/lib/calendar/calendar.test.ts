@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import { readFixture } from "@/test/fixtures";
+import { normalizeRounds, parseScheduleJson } from "../data/schedule";
+import type { Qualification } from "../data/types";
+import { toCalendarEvents } from "./events";
+import { googleCalendarUrl } from "./google";
+import { buildIcs, escapeText, foldLine } from "./ics";
+
+const ELECTRICAL: Qualification = { jmCd: "1150", name: "전기기사", slug: "전기기사", grade: "기사", field: "", subField: "" };
+const rounds = normalizeRounds(parseScheduleJson(readFixture("schd-2026-T-jm1150.json")).items);
+const events = toCalendarEvents(ELECTRICAL, rounds, { pageUrl: "https://example.com/exam/전기기사" });
+const GENERATED_AT = "2026-12-08T11:57:20.658Z";
+
+describe("toCalendarEvents", () => {
+  it("회차마다 접수·추가접수·시험·발표 7건 (전기기사 3회 → 21건)", () => {
+    expect(events).toHaveLength(21);
+  });
+
+  it("제목·기간·고정 UID", () => {
+    expect(events[0]).toMatchObject({
+      uid: "1150-2026-1-written-reg@cert-exam-schedule",
+      title: "[전기기사] 2026년 제1회 필기 원서접수",
+      start: "2026-01-12",
+      end: "2026-01-15",
+    });
+  });
+
+  it("발표일은 하루짜리", () => {
+    const pass = events.find((e) => e.uid.startsWith("1150-2026-1-final-pass"))!;
+    expect(pass).toMatchObject({ start: "2026-06-05", end: "2026-06-05" });
+  });
+
+  it("설명에 참고용 안내와 페이지 링크", () => {
+    expect(events[0].description).toContain("큐넷 공고 기준, 참고용");
+    expect(events[0].description).toContain("https://example.com/exam/전기기사");
+  });
+});
+
+describe("buildIcs", () => {
+  const ics = buildIcs(events, { name: "전기기사 시험일정", generatedAt: GENERATED_AT });
+  const unfolded = ics.replace(/\r\n /g, "");
+
+  it("CRLF 줄바꿈과 VCALENDAR 틀", () => {
+    expect(ics.startsWith("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n")).toBe(true);
+    expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
+    expect(ics.replace(/\r\n/g, "")).not.toContain("\n");
+  });
+
+  it("종일 일정: DTEND는 마지막 날 다음 날", () => {
+    expect(unfolded).toContain("DTSTART;VALUE=DATE:20260112\r\nDTEND;VALUE=DATE:20260116");
+  });
+
+  it("같은 데이터면 같은 파일 (DTSTAMP = 데이터 갱신 시각)", () => {
+    expect(unfolded).toContain("DTSTAMP:20261208T115720Z");
+    expect(buildIcs(events, { name: "전기기사 시험일정", generatedAt: GENERATED_AT })).toBe(ics);
+  });
+
+  it("이벤트 수만큼 VEVENT", () => {
+    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(21);
+  });
+
+  it("모든 줄이 75옥텟 이하", () => {
+    const encoder = new TextEncoder();
+    for (const line of ics.split("\r\n")) expect(encoder.encode(line).length).toBeLessThanOrEqual(75);
+  });
+
+  it("구독 앱에 하루 1번 갱신을 알린다", () => {
+    expect(ics).toContain("REFRESH-INTERVAL;VALUE=DURATION:P1D");
+  });
+});
+
+describe("escapeText / foldLine", () => {
+  it("특수문자 이스케이프", () => {
+    expect(escapeText("a,b;c\\d\ne")).toBe("a\\,b\;c\\\\d\\ne");
+  });
+
+  it("한글을 바이트 중간에서 자르지 않고 접는다", () => {
+    const folded = foldLine(`SUMMARY:${"가".repeat(40)}`);
+    const parts = folded.split("\r\n ");
+    expect(parts.length).toBeGreaterThan(1);
+    expect(parts.join("")).toBe(`SUMMARY:${"가".repeat(40)}`);
+    const octets = parts.map((part) => new TextEncoder().encode(part).length);
+    expect(octets[0]).toBeLessThanOrEqual(75);
+    // 이어지는 줄은 앞의 공백 1옥텟을 빼고 74옥텟 이하
+    for (const size of octets.slice(1)) expect(size).toBeLessThanOrEqual(74);
+  });
+
+  it("짧은 줄은 그대로", () => {
+    expect(foldLine("VERSION:2.0")).toBe("VERSION:2.0");
+  });
+});
+
+describe("googleCalendarUrl", () => {
+  it("종일 일정 링크 (종료일 배타적)", () => {
+    const url = new URL(googleCalendarUrl(events[0]));
+    expect(url.origin + url.pathname).toBe("https://calendar.google.com/calendar/render");
+    expect(url.searchParams.get("action")).toBe("TEMPLATE");
+    expect(url.searchParams.get("text")).toBe("[전기기사] 2026년 제1회 필기 원서접수");
+    expect(url.searchParams.get("dates")).toBe("20260112/20260116");
+    expect(url.searchParams.get("ctz")).toBe("Asia/Seoul");
+  });
+});
