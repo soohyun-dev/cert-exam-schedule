@@ -1,12 +1,21 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LastUpdated } from "@/components/common/LastUpdated";
+import { CalendarActions } from "@/components/exam/CalendarActions";
 import { ExamHeader } from "@/components/exam/ExamHeader";
 import { NextEventCard } from "@/components/exam/NextEventCard";
 import { QnetNotice } from "@/components/exam/QnetNotice";
 import { YearSection } from "@/components/exam/YearSection";
-import { decodeSlug, getExamSchedule, getQualificationBySlug, getQualifications } from "@/lib/data/repository";
+import {
+  calendarFeedPath,
+  decodeSlug,
+  getCalendarEvents,
+  getExamSchedule,
+  getQualificationBySlug,
+  getQualifications,
+} from "@/lib/data/repository";
 import { seoulYear, toSeoulDate } from "@/lib/schedule/date";
+import { SITE } from "@/lib/site";
 
 // 전 종목을 스냅샷으로 빌드 때 모두 생성한다. 목록에 없는 slug는 404.
 export const dynamicParams = false;
@@ -39,6 +48,8 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
   const now = new Date();
   const year = seoulYear(now);
   const schedule = getExamSchedule(qualification.jmCd, year);
+  const renderedOn = toSeoulDate(now);
+  const feedPath = calendarFeedPath(qualification.slug);
 
   return (
     <article className="space-y-8">
@@ -49,9 +60,16 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
           key={yearSchedule.year}
           schedule={yearSchedule}
           qualificationName={qualification.name}
-          renderedOn={toSeoulDate(now)}
+          renderedOn={renderedOn}
         />
       ))}
+      <CalendarActions
+        qualificationName={qualification.name}
+        events={getCalendarEvents(qualification, year)}
+        feedPath={feedPath}
+        feedUrl={`${SITE.url}${feedPath}`}
+        renderedOn={renderedOn}
+      />
       <QnetNotice />
       <LastUpdated at={schedule.fetchedAt} />
     </article>
