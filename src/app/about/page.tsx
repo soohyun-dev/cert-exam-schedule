@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { LastUpdated } from "@/components/common/LastUpdated";
 import { getRefreshedAt } from "@/lib/data/repository";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "소개 | 데이터 출처·갱신 주기·면책",
   description: `${SITE.name}의 데이터 출처(공공데이터포털·한국산업인력공단), 갱신 주기, 면책 안내입니다.`,
-  alternates: { canonical: "/about" },
-};
+  path: "/about",
+});
 
 const DATA_SOURCES = [
   { name: "한국산업인력공단_국가자격 시험일정 조회 서비스", url: "https://www.data.go.kr/data/15074408/openapi.do" },

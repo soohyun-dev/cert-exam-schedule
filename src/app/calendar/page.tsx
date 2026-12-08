@@ -1,16 +1,16 @@
-import type { Metadata } from "next";
 import { YearCalendar } from "@/components/calendar/YearCalendar";
 import { LastUpdated } from "@/components/common/LastUpdated";
 import { getRefreshedAt, getRoundGroups } from "@/lib/data/repository";
 import { seoulYear } from "@/lib/schedule/date";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export function generateMetadata(): Metadata {
+export function generateMetadata() {
   const year = seoulYear(new Date());
-  return {
+  return pageMetadata({
     title: `국가기술자격 시험 달력 ${year} | 등급별 원서접수·시험일·합격발표`,
     description: `${year}년 기능사·산업기사·기사·기술사 원서접수, 시험일, 합격발표 일정을 월별 달력으로 확인하세요.`,
-    alternates: { canonical: "/calendar" },
-  };
+    path: "/calendar",
+  });
 }
 
 export default function CalendarPage() {

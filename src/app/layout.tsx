@@ -1,12 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
+const HOME_TITLE = `${SITE.name} | 기능사·산업기사·기사 원서접수·시험일·합격발표`;
+
 export const metadata: Metadata = {
+  ...pageMetadata({ title: HOME_TITLE, description: SITE.description, path: "/" }),
   metadataBase: new URL(SITE.url),
-  title: { default: `${SITE.name} | 기능사·산업기사·기사 원서접수·시험일·합격발표`, template: `%s | ${SITE.name}` },
-  description: SITE.description,
+  title: { default: HOME_TITLE, template: `%s | ${SITE.name}` },
 };
 
 export const viewport: Viewport = {
