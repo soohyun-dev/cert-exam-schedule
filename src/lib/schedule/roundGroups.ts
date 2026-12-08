@@ -1,0 +1,75 @@
+import { GRADES, type ExamRound, type Grade, type Qualification } from "../data/types";
+
+export interface QualificationLink {
+  name: string;
+  slug: string;
+}
+
+/** 같은 일정을 쓰는 종목들의 묶음 (예: 기사 2026년 제3회 → 168개 종목) */
+export interface RoundGroup {
+  key: string;
+  /** 예: "기사·산업기사 2026년 제3회" */
+  title: string;
+  round: ExamRound;
+  qualificationCount: number;
+  /** 인기 순으로 앞쪽 몇 개 종목 */
+  examples: QualificationLink[];
+}
+
+export interface QualificationRounds {
+  qualification: Qualification;
+  rounds: ExamRound[];
+}
+
+const DEFAULT_EXAMPLE_LIMIT = 4;
+
+/**
+ * 종목별 일정을 회차 단위로 묶는다. 일정이 완전히 같은 회차끼리 한 묶음이다.
+ * 메인 화면에서 같은 일정을 수백 번 반복해 보여주지 않기 위함.
+ */
+export function buildRoundGroups(
+  entries: QualificationRounds[],
+  popularNames: string[] = [],
+  exampleLimit = DEFAULT_EXAMPLE_LIMIT,
+): RoundGroup[] {
+  const groups = new Map<string, { round: ExamRound; qualifications: Qualification[] }>();
+  for (const { qualification, rounds } of entries) {
+    for (const round of rounds) {
+      const signature = JSON.stringify(round);
+      const group = groups.get(signature) ?? { round, qualifications: [] };
+      group.qualifications.push(qualification);
+      groups.set(signature, group);
+    }
+  }
+
+  return [...groups.entries()].map(([signature, { round, qualifications }]) => ({
+    key: `${round.year}-${round.round}-${hashOf(signature)}`,
+    title: `${gradeLabelOf(qualifications)} ${round.year}년 제${round.round}회`,
+    round,
+    qualificationCount: qualifications.length,
+    examples: byPopularity(qualifications, popularNames)
+      .slice(0, exampleLimit)
+      .map(({ name, slug }) => ({ name, slug })),
+  }));
+}
+
+/** 묶음에 든 등급들. 예: "기사·산업기사" */
+function gradeLabelOf(qualifications: Qualification[]): string {
+  const grades = new Set<Grade>(qualifications.map((q) => q.grade));
+  return GRADES.filter((g) => grades.has(g)).join("·");
+}
+
+function byPopularity(qualifications: Qualification[], popularNames: string[]): Qualification[] {
+  const rank = (q: Qualification) => {
+    const index = popularNames.indexOf(q.name);
+    return index === -1 ? popularNames.length : index;
+  };
+  return [...qualifications].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, "ko"));
+}
+
+/** 짧고 안정적인 문자열 해시 (React key용, djb2) */
+function hashOf(text: string): string {
+  let hash = 5381;
+  for (let i = 0; i < text.length; i++) hash = ((hash << 5) + hash + text.charCodeAt(i)) >>> 0;
+  return hash.toString(36);
+}

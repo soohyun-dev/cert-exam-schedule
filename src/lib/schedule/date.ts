@@ -42,3 +42,17 @@ export function formatShortDate(date: IsoDate): string {
   const wd = WEEKDAYS[new Date(toUtcMs(date)).getUTCDay()];
   return `${m}.${d}(${wd})`;
 }
+
+/** 날짜가 속한 달의 첫날·마지막 날 */
+export function monthRangeOf(date: IsoDate): { start: IsoDate; end: IsoDate } {
+  const [y, m] = date.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const month = String(m).padStart(2, "0");
+  return { start: `${y}-${month}-01`, end: `${y}-${month}-${String(lastDay).padStart(2, "0")}` };
+}
+
+/** 날짜에 일수를 더한다 */
+export function addDays(date: IsoDate, days: number): IsoDate {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}

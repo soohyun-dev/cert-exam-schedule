@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { readFixture } from "@/test/fixtures";
+import { normalizeRounds, parseScheduleJson } from "../data/schedule";
+import type { Qualification } from "../data/types";
+import { buildRoundGroups } from "./roundGroups";
+
+const roundsOf = (fixture: string) => normalizeRounds(parseScheduleJson(readFixture(fixture)).items);
+const qualification = (name: string, grade: Qualification["grade"]): Qualification => ({
+  jmCd: name,
+  name,
+  slug: name,
+  grade,
+  field: "",
+  subField: "",
+});
+
+const engineerRounds = roundsOf("schd-2026-T-jm1150.json");
+const craftsmanRounds = roundsOf("schd-2026-T-jm7780.json");
+
+const entries = [
+  { qualification: qualification("전기기사", "기사"), rounds: engineerRounds },
+  { qualification: qualification("정보처리기사", "기사"), rounds: engineerRounds },
+  { qualification: qualification("전기산업기사", "산업기사"), rounds: engineerRounds },
+  { qualification: qualification("전기기능사", "기능사"), rounds: craftsmanRounds },
+];
+
+describe("buildRoundGroups", () => {
+  const groups = buildRoundGroups(entries, ["정보처리기사", "전기기사"]);
+
+  it("일정이 같은 회차끼리 묶는다 (기사 3 + 기능사 5)", () => {
+    expect(groups).toHaveLength(8);
+  });
+
+  it("묶음 제목에 등급들을 순서대로 붙인다", () => {
+    const first = groups.find((g) => g.round.round === 1 && g.qualificationCount === 3)!;
+    expect(first.title).toBe("기사·산업기사 2026년 제1회");
+  });
+
+  it("예시 종목은 인기 순, 그다음 가나다 순", () => {
+    const first = groups.find((g) => g.title === "기사·산업기사 2026년 제1회")!;
+    expect(first.examples.map((e) => e.name)).toEqual(["정보처리기사", "전기기사", "전기산업기사"]);
+  });
+
+  it("예시 개수를 제한한다", () => {
+    const [group] = buildRoundGroups(entries, [], 2).filter((g) => g.qualificationCount === 3);
+    expect(group.examples).toHaveLength(2);
+  });
+
+  it("key는 고유하다", () => {
+    expect(new Set(groups.map((g) => g.key)).size).toBe(groups.length);
+  });
+});

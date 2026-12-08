@@ -1,0 +1,47 @@
+import type { IsoDate } from "../data/types";
+import { addDays, daysBetween, monthRangeOf } from "./date";
+import type { RoundGroup } from "./roundGroups";
+import { examWindows, registrationWindows, type ExamKind, type RegistrationKind, type ScheduleWindow } from "./windows";
+
+export interface GroupWindow<K extends string> {
+  group: RoundGroup;
+  window: ScheduleWindow<K>;
+  /** 기준 날짜까지 남은 일수 (접수 중: 마감까지, 예정: 시작까지) */
+  days: number;
+}
+
+/** "다가오는 접수"로 보여줄 기간 */
+export const UPCOMING_REGISTRATION_DAYS = 30;
+
+/** 지금 원서접수 중인 회차. 마감이 가까운 순 */
+export function openRegistrations(groups: RoundGroup[], today: IsoDate): GroupWindow<RegistrationKind>[] {
+  return groups
+    .flatMap((group) => registrationWindows(group.round).map((window) => ({ group, window })))
+    .filter(({ window }) => window.period.start <= today && today <= window.period.end)
+    .map((item) => ({ ...item, days: daysBetween(today, item.window.period.end) }))
+    .sort((a, b) => a.days - b.days);
+}
+
+/** 내일부터 N일 안에 접수가 시작되는 회차. 시작이 가까운 순 */
+export function upcomingRegistrations(
+  groups: RoundGroup[],
+  today: IsoDate,
+  withinDays = UPCOMING_REGISTRATION_DAYS,
+): GroupWindow<RegistrationKind>[] {
+  const until = addDays(today, withinDays);
+  return groups
+    .flatMap((group) => registrationWindows(group.round).map((window) => ({ group, window })))
+    .filter(({ window }) => today < window.period.start && window.period.start <= until)
+    .map((item) => ({ ...item, days: daysBetween(today, item.window.period.start) }))
+    .sort((a, b) => a.days - b.days);
+}
+
+/** 이번 달에 시험 기간이 걸친 회차. 시작이 빠른 순 */
+export function examsThisMonth(groups: RoundGroup[], today: IsoDate): GroupWindow<ExamKind>[] {
+  const month = monthRangeOf(today);
+  return groups
+    .flatMap((group) => examWindows(group.round).map((window) => ({ group, window })))
+    .filter(({ window }) => window.period.start <= month.end && window.period.end >= month.start)
+    .map((item) => ({ ...item, days: daysBetween(today, item.window.period.start) }))
+    .sort((a, b) => a.window.period.start.localeCompare(b.window.period.start));
+}
