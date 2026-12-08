@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:live": "node --env-file=.env.local node_modules/vitest/vitest.mjs run -c vitest.live.config.mts"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",
