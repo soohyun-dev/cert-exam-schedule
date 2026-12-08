@@ -1,32 +1,54 @@
-# 데이터 출처 (공공데이터포털 문서 기준, 2026-12-08 확인)
+# 데이터 출처
 
-> 아래는 문서에 적힌 내용입니다. 실제 응답 예시는 `fixtures/`에 저장한 뒤 이 문서와 대조합니다.
+공공데이터포털 문서(2026-12-08 확인)와 실제 호출 결과를 함께 정리했다. 실제 응답 원본은 `fixtures/`에 있다.
 
 ## 1. 국가자격 시험일정 조회 서비스 (메인 데이터)
 - 데이터셋: https://www.data.go.kr/data/15074408/openapi.do
-- Endpoint: `https://apis.data.go.kr/B490007/qualExamSchd` (하위 오퍼레이션 경로는 문서에 없음 → 실호출로 확인 필요)
+- **실제 호출 주소**: `https://apis.data.go.kr/B490007/qualExamSchd/getQualExamSchdList`
+  - 문서에 적힌 기본 주소(`.../qualExamSchd`)로 호출하면 `NO_OPENAPI_SERVICE_ERROR`(12)가 난다.
 - 형식: JSON / XML (`dataFormat`)
 
 | 요청 파라미터 | 필수 | 설명 |
 |---|---|---|
 | serviceKey | Y | 인증키 |
-| numOfRows | Y | 페이지당 결과 수 |
+| numOfRows | Y | 페이지당 결과 수. **최대 50** (넘으면 resultCode 930) |
 | pageNo | Y | 페이지 번호 |
 | dataFormat | Y | xml / json |
 | implYy | Y | 시행년도 |
 | qualgbCd | N | T=국가기술, C=과정평가형, W=일학습병행, S=국가전문 |
-| jmCd | N | 종목코드 (예: 7910) |
+| jmCd | N | 종목코드. 그 종목이 속한 회차만 걸러 준다 |
 
-응답 필드: `implYy, implSeq, qualgbCd, qualgbNm, description, docRegStartDt, docRegEndDt, docExamStartDt, docExamEndDt, docPassDt, pracRegStartDt, pracRegEndDt, pracExamStartDt, pracExamEndDt, pracPassDt` (날짜는 `YYYYMMDD`), 래퍼 `resultCode, resultMsg, numOfRows, pageNo, totalCount`.
+JSON 응답 형태:
+```json
+{"header":{"resultCode":"00","resultMsg":"NORMAL SERVICE"},
+ "body":{"items":[{ "implYy":"2026","implSeq":1,"description":"국가기술자격 기사 (2026년도 제1회)",
+   "docRegStartDt":"20260112", "...": "..." }],"numOfRows":50,"pageNo":1,"totalCount":6}}
+```
+- 날짜는 `YYYYMMDD` 문자열이고, 값이 없으면 `""`이다.
+- 키 오류 같은 게이트웨이 오류는 `{"OpenAPI_ServiceResponse":{"cmmMsgHeader":{...}}}` 형태로 온다.
+
+### 실제 데이터에서 확인한 특징
+- **일정은 종목별이 아니라 등급 회차별로 나온다.** 전기기사(1150)와 정보처리기사(1320)는 똑같은 "기사 제1~3회" 일정이다.
+- **같은 회차가 2행씩 온다.** 두 행은 필기 원서접수 기간만 다르다. 이른 기간은 정기 접수, 늦은 기간은 추가(빈자리) 접수로 본다.
+  - 예: 기사 1회는 01.12~01.15와 01.24~01.25
+- 실기 원서접수는 기간이 길게 묶여서 온다(예: 03.23~04.13). 정기와 추가를 나눌 수 없다.
+- 필기·실기 시험일은 하루가 아니라 시작~종료 기간이다(CBT 상시 시행 기간).
+- 실기만 있는 회차가 있다(예: 전기기능사 "제0회", 필기 필드가 모두 빈 값).
+- 2026-12-08 기준 2027년 일정은 기술사 1회분만 올라와 있다.
 
 ## 2. 국가자격 종목 목록 정보 (종목코드·종목명·등급)
 - 데이터셋: https://www.data.go.kr/data/15003024/openapi.do
-- Endpoint: `http://openapi.q-net.or.kr/api/service/rest/InquiryListNationalQualifcationSVC/getList`
-- 형식: XML, 요청 파라미터는 `serviceKey`뿐
-- 응답 필드: `qualgbcd, qualgbnm, seriescd, seriesnm(등급: 기술사/기능장/기사/산업기사/기능사), jmcd, jmfldnm, obligfldcd, obligfldnm, mdobligfldcd, mdobligfldnm`
+- 주소: `http://openapi.q-net.or.kr/api/service/rest/InquiryListNationalQualifcationSVC/getList`
+- 형식: XML만 지원. 요청 파라미터는 `serviceKey`뿐이고, 한 번에 전체 613건을 준다.
+- 응답 필드: `qualgbcd, qualgbnm, seriescd, seriesnm, jmcd, jmfldnm, obligfldcd, obligfldnm, mdobligfldcd, mdobligfldnm`
+- 국가기술자격(`qualgbcd=T`)은 513건이다. `seriesnm` 값은 기술사·기능장·기사·기능사 네 가지뿐이다.
+  - **산업기사도 `seriesnm`이 "기사"로 온다.** 그래서 종목명에 "산업기사"가 들어 있는지로 구분한다.
+- 종목명에 괄호나 가운뎃점이 들어간 경우가 있다. 예: `소방설비기사(전기분야)`, `항공전기·전자정비기능사`
 
-## 참고 (보조 후보)
-- 15003029 국가기술자격 종목별 시험정보 (`InquiryTestInformationNTQSVC` — getPEList/getMCList/getEList/getCList/getJMList, XML, 현재연도만)
+## 인증키
+- 포털은 Encoding과 Decoding 두 형태의 키를 준다. `resolveApiKey()`가 어느 쪽이 들어와도 원본 키로 되돌린다.
+- 두 API가 같은 키를 쓴다.
+- 일일 호출 한도는 문서에 없어 아직 모른다.
 
-## 미확인 사항
-- 일일 호출 한도, 샘플 응답, 1번 API의 정확한 오퍼레이션 경로
+## 참고 (보조 후보, 미사용)
+- 15003029 국가기술자격 종목별 시험정보: `InquiryTestInformationNTQSVC`. XML만 지원하고 현재연도 일정만 준다.
