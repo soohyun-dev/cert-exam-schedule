@@ -1,0 +1,53 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const ELECTRICAL_ENGINEER = `/exam/${encodeURIComponent("전기기사")}`;
+
+/** 브라우저 시계를 서울 시각으로 고정하고 페이지를 연다 */
+async function openAt(page: Page, path: string, seoulTime: string) {
+  await page.clock.setFixedTime(new Date(`${seoulTime}+09:00`));
+  await page.goto(path);
+}
+
+/** 화면 크기에 따라 보이는 쪽(모바일 카드 / 표)의 첫 회차 상태 배지 */
+function firstRoundBadge(page: Page) {
+  return page.locator("[data-badge]:visible").nth(1); // 0번은 '다음 일정' 카드의 배지
+}
+
+test.describe("종목 상세 – 전기기사", () => {
+  test("실제 데이터로 2026년 회차별 일정을 보여준다", async ({ page }) => {
+    await openAt(page, ELECTRICAL_ENGINEER, "2026-12-08T12:00:00");
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("전기기사 시험일정 2026");
+    await expect(page).toHaveTitle(/전기기사 시험일정 2026/);
+    await expect(page.getByText("1.12(월) ~ 1.15(목)").filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText("마지막 갱신:")).toBeVisible();
+    await expect(page.getByRole("link", { name: /큐넷에서 공고 원문 보기/ })).toBeVisible();
+  });
+
+  test("접수 마감 당일 23:59에는 '필기 접수 중'과 D-DAY", async ({ page }) => {
+    await openAt(page, ELECTRICAL_ENGINEER, "2026-01-15T23:59:00");
+
+    await expect(page.getByTestId("dday")).toHaveText("D-DAY");
+    await expect(page.getByTestId("next-event")).toContainText("필기 원서접수 마감");
+    await expect(firstRoundBadge(page)).toHaveText("필기 접수 중");
+  });
+
+  test("다음 날 00:00이 되면 '필기 마감', 다음 일정은 추가접수 D-8", async ({ page }) => {
+    await openAt(page, ELECTRICAL_ENGINEER, "2026-01-16T00:00:00");
+
+    await expect(page.getByTestId("dday")).toHaveText("D-8");
+    await expect(page.getByTestId("next-event")).toContainText("필기 추가접수 시작");
+    await expect(firstRoundBadge(page)).toHaveText("필기 마감");
+  });
+
+  test("남은 일정이 없으면 안내 문구를 보여준다", async ({ page }) => {
+    await openAt(page, ELECTRICAL_ENGINEER, "2026-12-20T09:00:00");
+
+    await expect(page.getByTestId("next-event")).toContainText("남은 일정이 없습니다");
+  });
+});
+
+test("없는 종목은 404", async ({ page }) => {
+  const response = await page.goto(`/exam/${encodeURIComponent("없는종목")}`);
+  expect(response?.status()).toBe(404);
+});
