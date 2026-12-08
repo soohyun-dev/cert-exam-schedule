@@ -10,6 +10,8 @@ export interface RoundGroup {
   key: string;
   /** 예: "기사·산업기사 2026년 제3회" */
   title: string;
+  /** 묶음에 든 종목들의 등급 (등급 필터용) */
+  grades: Grade[];
   round: ExamRound;
   qualificationCount: number;
   /** 인기 순으로 앞쪽 몇 개 종목 */
@@ -42,21 +44,25 @@ export function buildRoundGroups(
     }
   }
 
-  return [...groups.entries()].map(([signature, { round, qualifications }]) => ({
-    key: `${round.year}-${round.round}-${hashOf(signature)}`,
-    title: `${gradeLabelOf(qualifications)} ${round.year}년 제${round.round}회`,
-    round,
-    qualificationCount: qualifications.length,
-    examples: byPopularity(qualifications, popularNames)
-      .slice(0, exampleLimit)
-      .map(({ name, slug }) => ({ name, slug })),
-  }));
+  return [...groups.entries()].map(([signature, { round, qualifications }]) => {
+    const grades = gradesOf(qualifications);
+    return {
+      key: `${round.year}-${round.round}-${hashOf(signature)}`,
+      title: `${grades.join("·")} ${round.year}년 제${round.round}회`,
+      grades,
+      round,
+      qualificationCount: qualifications.length,
+      examples: byPopularity(qualifications, popularNames)
+        .slice(0, exampleLimit)
+        .map(({ name, slug }) => ({ name, slug })),
+    };
+  });
 }
 
-/** 묶음에 든 등급들. 예: "기사·산업기사" */
-function gradeLabelOf(qualifications: Qualification[]): string {
+/** 묶음에 든 등급들을 등급 순서대로 */
+function gradesOf(qualifications: Qualification[]): Grade[] {
   const grades = new Set<Grade>(qualifications.map((q) => q.grade));
-  return GRADES.filter((g) => grades.has(g)).join("·");
+  return GRADES.filter((g) => grades.has(g));
 }
 
 function byPopularity(qualifications: Qualification[], popularNames: string[]): Qualification[] {
