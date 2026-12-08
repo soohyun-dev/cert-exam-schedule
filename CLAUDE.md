@@ -3,14 +3,16 @@
 # 국가기술자격 시험일정 사이트
 
 기능사·산업기사·기사·기술사 시험일정(원서접수, 필기, 실기, 합격발표)을 종목별로 보여주는 정적 사이트.
-Next.js 16 (App Router, 기존 ISR 방식) + TypeScript + Tailwind v4, Vercel 무료 플랜.
+Next.js 16 (App Router, 전 페이지 정적 생성) + TypeScript + Tailwind v4, Vercel 무료 플랜.
+데이터는 GitHub Actions가 매일 확인해 `data/snapshot.json`에 커밋하고, 사이트는 그 파일만 읽는다.
 
 ## 명령어
 
 | 명령 | 용도 |
 |---|---|
 | `npm run dev` | 개발 서버 |
-| `npm run build` | 프로덕션 빌드 (인기 종목 약 30개를 실제 API로 생성, 약 3분) |
+| `npm run build` | 프로덕션 빌드 (스냅샷으로 전 종목 생성, API 호출 없음) |
+| `npm run snapshot` | 스냅샷 갱신: 변경 감지 시에만 전체 갱신 (`-- --force`로 강제, **호출 한도 소모**) |
 | `npm test` | Vitest 단위 테스트 (fixtures 사용, 네트워크 없음) |
 | `npm run test:live` | 실제 API 확인 (`.env.local` 필요, 호출 한도 소모) |
 | `npm run test:e2e` | Playwright E2E (먼저 `npm run build`, 모바일·데스크톱) |
@@ -37,13 +39,17 @@ fixtures/           실제 API 응답 원문 (테스트 입력)
 docs/API.md         API 실제 동작 기록
 ```
 
-- 데이터 흐름: `api.ts`(호출) → `schedule.ts`/`qualifications.ts`(정규화) → `repository.ts`(캐시) → 페이지.
+- 데이터 흐름(갱신): Actions `refresh-data.yml` → `scripts/refresh-snapshot.ts` → `refresh.ts`(변경 감지·전체 갱신) → `api.ts` → `schedule.ts`/`qualifications.ts`(정규화) → `data/snapshot.json` 커밋 → Vercel 재배포.
+- 데이터 흐름(사이트): `repository.ts`가 스냅샷을 읽음 → 페이지. **사이트 코드에서 API를 직접 부르지 말 것.**
 - 상태 배지·D-day는 **클라이언트에서** 현재 날짜로 계산함(`useSeoulToday`). 페이지는 하루 동안 캐시되므로 서버에서 계산하면 자정 경계가 틀림.
-- API 실패 시: `repository`는 예외를 그대로 던짐 → ISR이 마지막 성공 페이지를 유지함. 빈 데이터로 덮어쓰지 말 것.
+- API 실패 시: 실패한 (종목, 연도)는 예전 스냅샷 데이터와 그 받은 시각(`fetchedAt`)을 유지함. 예전 데이터도 없으면 `unavailable`(화면에서 "미공고"와 구분). 불완전한 항목이 있으면 다음 날 다시 전체 갱신.
 
 ## API 특이사항 (자세한 건 docs/API.md)
 
-- 시험일정 API는 **분당 30회 제한** → `rateLimiter`로 2초 간격, 빌드는 워커 1개.
+- 시험일정 API는 **하루 1,000회, 분당 30회 제한** → `rateLimiter`로 2초 간격.
+  - 평소엔 연도 목록만 조회(약 4회)해 지문을 비교. 전체 갱신(약 600회)은 변경·연도 전환·불완전 항목·7일 경과 때만.
+  - 전체 갱신은 공고된 등급의 종목만 조회하고, 상한(기본 800회)을 넘으면 인기 종목 우선.
+  - 개발 중 `npm run snapshot`, `test:live`도 같은 한도를 씀.
 - 한 페이지 최대 50건. 일정은 등급 회차 단위이고, `jmCd`로 종목별로 걸러 받음.
 - 같은 회차가 2행으로 옴 → 이른 접수 기간은 정기, 늦은 기간은 추가(빈자리) 접수.
 - 종목 목록의 `seriesnm`은 산업기사도 "기사"로 줌 → 종목명으로 구분.
