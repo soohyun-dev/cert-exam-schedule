@@ -12,7 +12,7 @@ const SEOUL_DATE_TIME = new Intl.DateTimeFormat("ko-KR", {
 export function LastUpdated({ at }: { at: string }) {
   return (
     <p className="text-xs text-zinc-500">
-      마지막 갱신: <time dateTime={at}>{SEOUL_DATE_TIME.format(new Date(at))}</time> (한국시간) · 하루 1번 자동 갱신
+      마지막 갱신: <time dateTime={at}>{SEOUL_DATE_TIME.format(new Date(at))}</time> (한국시간) · 매일 변경 여부 확인
     </p>
   );
 }

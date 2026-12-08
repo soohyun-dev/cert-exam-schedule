@@ -5,18 +5,14 @@ import { ExamHeader } from "@/components/exam/ExamHeader";
 import { NextEventCard } from "@/components/exam/NextEventCard";
 import { QnetNotice } from "@/components/exam/QnetNotice";
 import { YearSection } from "@/components/exam/YearSection";
-import { POPULAR_QUALIFICATIONS } from "@/lib/data/popular";
-import { toSlug } from "@/lib/data/qualifications";
-import { decodeSlug, getExamSchedule, getQualificationBySlug } from "@/lib/data/repository";
+import { decodeSlug, getExamSchedule, getQualificationBySlug, getQualifications } from "@/lib/data/repository";
 import { seoulYear, toSeoulDate } from "@/lib/schedule/date";
 
-// 하루 1번 재생성. 정적 분석이 필요해 리터럴로 쓴다 (repository의 REVALIDATE_SECONDS와 같은 값).
-export const revalidate = 86400;
-// 미리 만들지 않은 종목도 첫 방문 때 생성한다. 목록에 없는 slug는 404.
-export const dynamicParams = true;
+// 전 종목을 스냅샷으로 빌드 때 모두 생성한다. 목록에 없는 slug는 404.
+export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return POPULAR_QUALIFICATIONS.map((name) => ({ slug: toSlug(name) }));
+  return getQualifications().map((q) => ({ slug: q.slug }));
 }
 
 async function findQualification(params: PageProps<"/exam/[slug]">["params"]) {
@@ -42,7 +38,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
 
   const now = new Date();
   const year = seoulYear(now);
-  const schedule = await getExamSchedule(qualification.jmCd, year);
+  const schedule = getExamSchedule(qualification.jmCd, year);
 
   return (
     <article className="space-y-8">
