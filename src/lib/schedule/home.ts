@@ -36,12 +36,13 @@ export function upcomingRegistrations(
     .sort((a, b) => a.days - b.days);
 }
 
-/** 이번 달에 시험 기간이 걸친 회차. 시작이 빠른 순 */
+/** 이번 달에 시험 기간이 걸친 회차. 진행 중·예정을 시작순으로 먼저, 끝난 시험은 뒤에 */
 export function examsThisMonth(groups: RoundGroup[], today: IsoDate): GroupWindow<ExamKind>[] {
   const month = monthRangeOf(today);
+  const isOver = (item: GroupWindow<ExamKind>) => item.window.period.end < today;
   return groups
     .flatMap((group) => examWindows(group.round).map((window) => ({ group, window })))
     .filter(({ window }) => window.period.start <= month.end && window.period.end >= month.start)
     .map((item) => ({ ...item, days: daysBetween(today, item.window.period.start) }))
-    .sort((a, b) => a.window.period.start.localeCompare(b.window.period.start));
+    .sort((a, b) => Number(isOver(a)) - Number(isOver(b)) || a.window.period.start.localeCompare(b.window.period.start));
 }
