@@ -15,6 +15,8 @@ export interface ApiOptions {
   init?: RequestInit;
   /** 테스트용: 재시도 대기 배율 (0이면 대기 없음) */
   retryDelayScale?: number;
+  /** 요청 시작 간격(ms). 기본: 실제 fetch면 2000, fetch를 주입하면 0 */
+  minIntervalMs?: number;
 }
 
 /**
@@ -40,6 +42,11 @@ const RETRY_DELAYS_MS = [500, 1500];
 const RATE_LIMIT_DELAYS_MS = [5_000, 20_000, 60_000];
 /** 한 프로세스 안에서 동시에 보내는 요청 수 */
 const MAX_CONCURRENT = 2;
+/**
+ * 요청 시작 간격. 시험일정 API는 분당 30회 제한(X-RateLimit-Limit: 30, 약 1분 뒤 해제)이라
+ * 2초 간격(분당 30회)으로 맞춘다. 테스트에서는 ApiOptions.minIntervalMs로 끈다.
+ */
+const MIN_INTERVAL_MS = 2_000;
 
 interface FetchedText {
   text: string;
@@ -49,10 +56,17 @@ interface FetchedText {
 
 let active = 0;
 const waiting: (() => void)[] = [];
+let nextSlot = 0;
 
-async function withLimit<T>(fn: () => Promise<T>): Promise<T> {
+async function withLimit<T>(fn: () => Promise<T>, minIntervalMs: number): Promise<T> {
   if (active >= MAX_CONCURRENT) await new Promise<void>((r) => waiting.push(r));
   active++;
+  if (minIntervalMs > 0) {
+    const now = Date.now();
+    const slot = Math.max(now, nextSlot);
+    nextSlot = slot + minIntervalMs;
+    if (slot > now) await new Promise((r) => setTimeout(r, slot - now));
+  }
   try {
     return await fn();
   } finally {
@@ -105,7 +119,7 @@ async function getText(url: string, opts: ApiOptions): Promise<FetchedText> {
         const parsed = date ? new Date(date) : null;
         const fetchedAt = parsed && !Number.isNaN(parsed.getTime()) ? parsed.toISOString() : new Date().toISOString();
         return { text: await res.text(), fetchedAt };
-      });
+      }, opts.minIntervalMs ?? (opts.fetch ? 0 : MIN_INTERVAL_MS));
     } catch (e) {
       let delay: number | undefined;
       if (e instanceof RetryableError && e.rateLimited) {

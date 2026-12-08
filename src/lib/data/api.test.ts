@@ -84,6 +84,21 @@ describe("fetchScheduleItems", () => {
     expect(peak).toBe(2);
   });
 
+  it("요청 시작 간격을 지킨다", async () => {
+    const starts: number[] = [];
+    const fetchMock = vi.fn(async () => {
+      starts.push(Date.now());
+      return new Response(fixture("schd-2026-T-jm1150.json"));
+    });
+    await Promise.all(
+      Array.from({ length: 3 }, () =>
+        fetchScheduleItems({ year: 2026, jmCd: "1150" }, { apiKey: "k", fetch: fetchMock, minIntervalMs: 30 }),
+      ),
+    );
+    expect(starts[1] - starts[0]).toBeGreaterThanOrEqual(25);
+    expect(starts[2] - starts[1]).toBeGreaterThanOrEqual(25);
+  });
+
   it("4xx는 재시도하지 않는다", async () => {
     const fetchMock = vi.fn(async () => new Response("bad", { status: 401 }));
     await expect(fetchScheduleItems({ year: 2026 }, { apiKey: "k", fetch: fetchMock, retryDelayScale: 0 })).rejects.toThrow(ApiError);
