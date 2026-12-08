@@ -100,3 +100,20 @@ describe("googleCalendarUrl", () => {
     expect(url.searchParams.get("ctz")).toBe("Asia/Seoul");
   });
 });
+
+describe("외부 파서 호환 (ical.js, Mozilla)", () => {
+  it("생성한 .ics를 파싱하면 일정·날짜·한글 제목이 그대로 나온다", async () => {
+    const { default: ICAL } = await import("ical.js");
+    const ics = buildIcs(events, { name: "전기기사 시험일정", generatedAt: GENERATED_AT });
+
+    const calendar = new ICAL.Component(ICAL.parse(ics));
+    const vevents = calendar.getAllSubcomponents("vevent").map((c) => new ICAL.Event(c));
+
+    expect(vevents).toHaveLength(21);
+    expect(vevents[0].summary).toBe("[전기기사] 2026년 제1회 필기 원서접수");
+    expect(vevents[0].startDate.toString()).toBe("2026-01-12");
+    expect(vevents[0].endDate.toString()).toBe("2026-01-16");
+    expect(vevents[0].startDate.isDate).toBe(true);
+    expect(vevents[0].description).toContain("큐넷 공고 기준, 참고용");
+  });
+});
