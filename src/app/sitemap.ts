@@ -1,0 +1,20 @@
+import type { MetadataRoute } from "next";
+import { examPagePath, getQualifications, getRefreshedAt } from "@/lib/data/repository";
+import { SITE } from "@/lib/site";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  // 일정이 바뀌면 스냅샷이 갱신되고 재배포되므로, 데이터 갱신 시각을 수정일로 쓴다
+  const lastModified = new Date(getRefreshedAt());
+  const staticPages: MetadataRoute.Sitemap = [
+    { url: SITE.url, lastModified, changeFrequency: "daily", priority: 1 },
+    { url: `${SITE.url}/calendar`, lastModified, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE.url}/about`, changeFrequency: "yearly", priority: 0.3 },
+  ];
+  const examPages: MetadataRoute.Sitemap = getQualifications().map((q) => ({
+    url: `${SITE.url}${examPagePath(q.slug)}`,
+    lastModified,
+    changeFrequency: "weekly",
+    priority: 0.7,
+  }));
+  return [...staticPages, ...examPages];
+}
