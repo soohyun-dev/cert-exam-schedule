@@ -37,16 +37,24 @@ jobs:
           DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
         run: npm run snapshot -- ${{ inputs.force && '--force' || '' }}
 
-      - name: Validate snapshot
-        if: steps.refresh.outputs.changed == 'true'
+      - name: Refresh applicant stats
+        id: stats
+        env:
+          DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+        # 통계는 시험일정과 별개 데이터라, 실패해도 시험일정 갱신은 커밋한다
+        continue-on-error: true
+        run: npm run stats
+
+      - name: Validate data
+        if: steps.refresh.outputs.changed == 'true' || steps.stats.outputs.changed == 'true'
         run: npm test
 
-      - name: Commit snapshot
-        if: steps.refresh.outputs.changed == 'true'
+      - name: Commit data
+        if: steps.refresh.outputs.changed == 'true' || steps.stats.outputs.changed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/snapshot.json
+          git add data/snapshot.json data/stats.json
           git diff --cached --quiet && exit 0
-          git commit -m "chore(data): refresh exam schedule snapshot (${{ steps.refresh.outputs.reason }})"
+          git commit -m "chore(data): refresh data (schedule: ${{ steps.refresh.outputs.reason || 'unchanged' }}, stats: ${{ steps.stats.outputs.changed || 'false' }})"
           git push
