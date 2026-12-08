@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AdSlot } from "@/components/ads/AdSlot";
 import { JsonLd } from "@/components/common/JsonLd";
 import { LastUpdated } from "@/components/common/LastUpdated";
 import { CalendarActions } from "@/components/exam/CalendarActions";
@@ -88,6 +89,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
         renderedOn={renderedOn}
       />
       <QnetNotice />
+      <AdSlot placement="exam-bottom" />
       <LastUpdated at={schedule.fetchedAt} />
     </article>
   );

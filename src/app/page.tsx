@@ -1,6 +1,7 @@
 import { LastUpdated } from "@/components/common/LastUpdated";
 import { GradeDirectory } from "@/components/home/GradeDirectory";
 import { HomeSchedule } from "@/components/home/HomeSchedule";
+import { AdSlot } from "@/components/ads/AdSlot";
 import { PopularQualifications } from "@/components/home/PopularQualifications";
 import { QualificationSearch } from "@/components/search/QualificationSearch";
 import { POPULAR_QUALIFICATIONS } from "@/lib/data/popular";
@@ -23,6 +24,7 @@ export default function Home() {
       </section>
 
       <HomeSchedule groups={getRoundGroups(thisYear)} />
+      <AdSlot placement="home-middle" />
       <PopularQualifications names={POPULAR_QUALIFICATIONS} />
       <GradeDirectory qualifications={getQualifications()} />
       <LastUpdated at={getRefreshedAt()} />
