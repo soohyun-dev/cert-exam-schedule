@@ -7,7 +7,7 @@ export function ExamHeader({ qualification, year }: { qualification: Qualificati
 
   return (
     <header className="space-y-2">
-      <nav aria-label="breadcrumb" className="text-xs text-zinc-500 dark:text-zinc-400">
+      <nav aria-label="breadcrumb" className="text-xs text-zinc-500">
         <Link href="/" className="hover:underline">
           홈
         </Link>
@@ -17,8 +17,8 @@ export function ExamHeader({ qualification, year }: { qualification: Qualificati
       <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
         {name} 시험일정 {year}
       </h1>
-      <p className="flex flex-wrap items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-        <span className="rounded-md bg-zinc-100 px-2 py-0.5 font-medium dark:bg-zinc-800">{grade}</span>
+      <p className="flex flex-wrap items-center gap-2 text-sm text-zinc-600">
+        <span className="rounded-md bg-zinc-100 px-2 py-0.5 font-medium">{grade}</span>
         <span>{fieldText}</span>
       </p>
     </header>

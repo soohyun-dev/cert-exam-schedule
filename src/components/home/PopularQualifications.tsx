@@ -12,7 +12,7 @@ export function PopularQualifications({ names }: { names: string[] }) {
           <li key={name}>
             <Link
               href={`/exam/${toSlug(name)}`}
-              className="inline-block rounded-full border border-zinc-200 px-3 py-1.5 text-sm hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
+              className="inline-block rounded-full border border-zinc-200 px-3 py-1.5 text-sm hover:bg-zinc-50"
             >
               {name}
             </Link>

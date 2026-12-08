@@ -22,12 +22,12 @@ export function HomeSection({ title, description, emptyMessage, items }: HomeSec
     <section className="space-y-3" aria-label={title}>
       <div>
         <h2 className="text-lg font-bold">
-          {title} {items.length > 0 && <span className="text-emerald-600 dark:text-emerald-400">{items.length}</span>}
+          {title} {items.length > 0 && <span className="text-emerald-600">{items.length}</span>}
         </h2>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">{description}</p>
+        <p className="text-sm text-zinc-500">{description}</p>
       </div>
       {items.length === 0 ? (
-        <p className="rounded-xl bg-zinc-50 p-4 text-sm text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">{emptyMessage}</p>
+        <p className="rounded-xl border border-zinc-200 bg-white p-4 text-sm text-zinc-600">{emptyMessage}</p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">{visible}</ul>
       )}
@@ -35,7 +35,7 @@ export function HomeSection({ title, description, emptyMessage, items }: HomeSec
         <button
           type="button"
           onClick={() => setIsExpanded(true)}
-          className="w-full rounded-xl border border-zinc-200 py-2.5 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
+          className="w-full rounded-xl border border-zinc-200 bg-white py-2.5 text-sm font-medium hover:bg-zinc-50"
         >
           {hiddenCount}개 더 보기
         </button>

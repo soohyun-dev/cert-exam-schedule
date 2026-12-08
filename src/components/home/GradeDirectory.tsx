@@ -14,14 +14,14 @@ export function GradeDirectory({ qualifications }: { qualifications: Qualificati
             .filter((q) => q.grade === grade)
             .sort((a, b) => a.name.localeCompare(b.name, "ko"));
           return (
-            <details key={grade} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+            <details key={grade} className="rounded-xl border border-zinc-200 bg-white p-4">
               <summary className="cursor-pointer font-medium">
-                {grade} <span className="text-sm text-zinc-500 dark:text-zinc-400">{items.length}개</span>
+                {grade} <span className="text-sm text-zinc-500">{items.length}개</span>
               </summary>
               <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 text-sm">
                 {items.map((q) => (
                   <li key={q.slug}>
-                    <Link href={`/exam/${q.slug}`} className="text-zinc-700 hover:underline dark:text-zinc-300">
+                    <Link href={`/exam/${q.slug}`} className="text-zinc-700 hover:underline">
                       {q.name}
                     </Link>
                   </li>

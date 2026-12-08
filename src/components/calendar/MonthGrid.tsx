@@ -14,7 +14,7 @@ function paddedCells(month: YearMonth): (IsoDate | null)[] {
 
 function WeekdayHeader() {
   return (
-    <div className="grid grid-cols-7 text-center text-xs text-zinc-500 dark:text-zinc-400">
+    <div className="grid grid-cols-7 text-center text-xs text-zinc-500">
       {WEEKDAYS.map((day, i) => (
         <div key={day} className={`py-1.5 ${i === 0 ? "text-rose-500" : ""}`}>
           {day}
@@ -31,7 +31,7 @@ export function MonthGridSkeleton() {
       <WeekdayHeader />
       <div className="grid grid-cols-7 gap-1">
         {Array.from({ length: VISIBLE_WEEKS * WEEKDAYS.length }, (_, i) => (
-          <div key={i} className={`${CELL} animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-900`} />
+          <div key={i} className={`${CELL} animate-pulse rounded-lg bg-zinc-100`} />
         ))}
       </div>
     </div>
@@ -88,7 +88,7 @@ function DayCell({ date, isToday, isSelected, categories, onClick }: DayCellProp
       onClick={onClick}
       aria-pressed={isSelected}
       className={`flex ${CELL} flex-col items-center justify-start gap-1 rounded-lg pt-1.5 text-sm ${
-        isSelected ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "hover:bg-zinc-100 dark:hover:bg-zinc-900"
+        isSelected ? "bg-zinc-900 text-white" : "hover:bg-zinc-100"
       }`}
     >
       {/* 접근성 이름에 보이는 숫자가 그대로 들어가도록 aria-label 대신 숨김 글자로 보탠다 */}

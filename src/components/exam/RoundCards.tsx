@@ -7,7 +7,7 @@ export function RoundCards({ rounds }: { rounds: ExamRound[] }) {
   return (
     <ul className="space-y-3 md:hidden">
       {rounds.map((round) => (
-        <li key={round.round} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+        <li key={round.round} className="rounded-xl border border-zinc-200 bg-white p-4">
           <div className="mb-3 flex items-center justify-between">
             <span className="font-semibold">제{round.round}회</span>
             <StatusBadge round={round} />
@@ -15,7 +15,7 @@ export function RoundCards({ rounds }: { rounds: ExamRound[] }) {
           <dl className="grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-1.5 text-sm">
             {SCHEDULE_COLUMNS.map((column) => (
               <div key={column.key} className="contents">
-                <dt className="text-zinc-500 dark:text-zinc-400">{column.label}</dt>
+                <dt className="text-zinc-500">{column.label}</dt>
                 <dd>{column.render(round)}</dd>
               </div>
             ))}

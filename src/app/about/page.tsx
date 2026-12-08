@@ -21,19 +21,19 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-2">
       <h2 className="text-lg font-bold">{title}</h2>
-      <div className="space-y-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{children}</div>
+      <div className="space-y-2 text-sm leading-relaxed text-zinc-700">{children}</div>
     </section>
   );
 }
 
-const LINK = "font-medium text-emerald-700 underline dark:text-emerald-400";
+const LINK = "font-medium text-emerald-700 underline";
 
 export default function AboutPage() {
   return (
     <article className="max-w-2xl space-y-8">
       <header>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">소개</h1>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-1 text-sm text-zinc-600">
           {SITE.name}은 기능사·산업기사·기사·기술사 등 국가기술자격 시험일정을 종목별로 한눈에 보여주는 사이트입니다.
         </p>
       </header>

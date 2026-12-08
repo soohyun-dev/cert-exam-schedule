@@ -1,7 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
+  /* 밝은 화면만 지원한다. 브라우저 기본 위젯(스크롤바, 폼)도 밝게 */
+  color-scheme: light;
+  /* 아주 연한 민트. 흰 카드가 떠 보이게 */
+  --background: #f5faf7;
   --foreground: #18181b;
 }
 
@@ -10,13 +13,6 @@
   --color-foreground: var(--foreground);
   --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic",
     "Segoe UI", Roboto, sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #09090b;
-    --foreground: #f4f4f5;
-  }
 }
 
 body {

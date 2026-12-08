@@ -19,7 +19,7 @@ function examHighlight(daysUntilStart: number, isNotOver: boolean): string {
 export function HomeSchedule({ groups }: { groups: RoundGroup[] }) {
   const today = useSeoulToday();
   // 실제 목록은 거의 항상 한 화면보다 길다. 자리표시를 한 화면 높이로 잡아 두면 아래 영역이 화면 밖에 있어 밀려도 CLS가 생기지 않는다.
-  if (!today) return <div className="min-h-screen animate-pulse rounded-2xl bg-zinc-100 dark:bg-zinc-900" aria-hidden />;
+  if (!today) return <div className="min-h-screen animate-pulse rounded-2xl bg-zinc-100" aria-hidden />;
 
   const month = Number(today.slice(5, 7));
   const open = openRegistrations(groups, today);

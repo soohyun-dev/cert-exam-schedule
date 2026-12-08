@@ -19,7 +19,7 @@ export default function CalendarPage() {
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">연간 시험 달력</h1>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-1 text-sm text-zinc-600">
           등급을 고르고 날짜를 누르면 그날 원서접수·시험·합격발표 일정을 볼 수 있습니다.
         </p>
       </header>

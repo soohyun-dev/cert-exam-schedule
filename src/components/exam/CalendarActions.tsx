@@ -27,7 +27,7 @@ export function CalendarActions({ qualificationName, events, feedPath, feedUrl, 
   const upcoming = events.filter((e) => e.end >= renderedOn).slice(0, MAX_GOOGLE_EVENTS);
 
   return (
-    <section className="space-y-4 rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800" aria-labelledby="calendar-actions">
+    <section className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5" aria-labelledby="calendar-actions">
       <h2 id="calendar-actions" className="text-lg font-bold">
         캘린더에 추가
       </h2>
@@ -39,20 +39,20 @@ export function CalendarActions({ qualificationName, events, feedPath, feedUrl, 
         <a
           href={feedPath}
           download={calendarFileName(qualificationName)}
-          className={`${BUTTON} border border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800`}
+          className={`${BUTTON} border border-zinc-300 hover:bg-zinc-50`}
         >
           .ics 파일 받기
         </a>
       </div>
 
-      <div className="space-y-2 text-sm text-zinc-600 dark:text-zinc-400">
+      <div className="space-y-2 text-sm text-zinc-600">
         <p>
-          <strong className="text-zinc-900 dark:text-zinc-100">구독</strong>하면 일정이 바뀔 때 캘린더에 자동으로
+          <strong className="text-zinc-900">구독</strong>하면 일정이 바뀔 때 캘린더에 자동으로
           반영됩니다. 아이폰·맥은 &lsquo;캘린더 구독&rsquo;을 누르면 바로 추가되고, 구글 캘린더는 아래 주소를 복사해{" "}
           <em className="not-italic">설정 → 캘린더 추가 → URL로 추가</em>에 붙여넣으세요.
         </p>
         <div className="flex items-center gap-2">
-          <code className="min-w-0 flex-1 truncate rounded-lg bg-zinc-100 px-3 py-1.5 text-xs dark:bg-zinc-900">{feedUrl}</code>
+          <code className="min-w-0 flex-1 truncate rounded-lg bg-zinc-100 px-3 py-1.5 text-xs">{feedUrl}</code>
           <CopyButton text={feedUrl} />
         </div>
       </div>
@@ -60,12 +60,12 @@ export function CalendarActions({ qualificationName, events, feedPath, feedUrl, 
       {upcoming.length > 0 && (
         <details>
           <summary className="cursor-pointer text-sm font-medium">구글 캘린더에 하나씩 추가</summary>
-          <ul className="mt-3 divide-y divide-zinc-100 text-sm dark:divide-zinc-900">
+          <ul className="mt-3 divide-y divide-zinc-100 text-sm">
             {upcoming.map((event) => (
               <li key={event.uid} className="flex items-center justify-between gap-3 py-2">
                 <span className="min-w-0">
                   <span className="block truncate">{event.title.replace(`[${qualificationName}] `, "")}</span>
-                  <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                  <span className="text-xs text-zinc-500">
                     {formatShortDate(event.start)}
                     {event.end !== event.start && ` ~ ${formatShortDate(event.end)}`}
                   </span>
@@ -74,7 +74,7 @@ export function CalendarActions({ qualificationName, events, feedPath, feedUrl, 
                   href={googleCalendarUrl(event)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="shrink-0 font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
+                  className="shrink-0 font-semibold text-emerald-700 hover:underline"
                 >
                   + 추가
                 </a>

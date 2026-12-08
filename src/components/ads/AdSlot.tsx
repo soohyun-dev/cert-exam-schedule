@@ -15,7 +15,7 @@ export function AdSlot({ placement }: AdSlotProps) {
     <aside
       aria-label="광고"
       data-ad-placement={placement}
-      className="flex min-h-[100px] items-center justify-center rounded-xl border border-dashed border-zinc-300 text-xs text-zinc-400 dark:border-zinc-700"
+      className="flex min-h-[100px] items-center justify-center rounded-xl border border-dashed border-zinc-300 text-xs text-zinc-400"
     >
       광고
     </aside>
