@@ -13,6 +13,7 @@ Next.js 16 (App Router, 기존 ISR 방식) + TypeScript + Tailwind v4, Vercel �
 | `npm run build` | 프로덕션 빌드 (인기 종목 약 30개를 실제 API로 생성, 약 3분) |
 | `npm test` | Vitest 단위 테스트 (fixtures 사용, 네트워크 없음) |
 | `npm run test:live` | 실제 API 확인 (`.env.local` 필요, 호출 한도 소모) |
+| `npm run test:e2e` | Playwright E2E (먼저 `npm run build`, 모바일·데스크톱) |
 | `npm run lint` / `npx tsc --noEmit` | 린트 / 타입 검사 |
 | `npx next typegen` | `PageProps<"/route">` 같은 라우트 타입 생성 |
 
@@ -66,6 +67,7 @@ docs/API.md         API 실제 동작 기록
 - 정규화 테스트는 `fixtures/`의 실제 응답으로 함(`@/test/fixtures`의 `readFixture`).
 - 날짜 경계(접수 마감 당일, 자정, 연말)는 반드시 테스트함.
 - 실제 API를 부르는 테스트는 `scripts/`(`npm run test:live`)에만 둠.
+- E2E(`e2e/`)는 `page.clock.setFixedTime`으로 브라우저 시계를 고정해 클라이언트에서 계산하는 배지·D-day를 확인함. 화면 크기마다 카드/표 중 하나만 보이므로 `filter({ visible: true })`로 고름.
 
 ## 작업 방식
 
