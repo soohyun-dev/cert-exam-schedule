@@ -1,0 +1,51 @@
+import { expect, test, type Page } from "@playwright/test";
+
+async function openHomeAt(page: Page, seoulTime: string) {
+  await page.clock.setFixedTime(new Date(`${seoulTime}+09:00`));
+  await page.goto("/");
+}
+
+test.describe("메인", () => {
+  test("접수 중인 시험을 마감 D-day와 함께 보여준다", async ({ page }) => {
+    // 기사 1회 필기 원서접수 01.12~01.15
+    await openHomeAt(page, "2026-01-13T10:00:00");
+
+    const openSection = page.getByRole("region", { name: "지금 원서접수 중" });
+    const engineerCard = openSection.getByTestId("round-group").filter({ hasText: "기사·산업기사 2026년 제1회" });
+    await expect(engineerCard).toContainText("필기 원서접수");
+    await expect(engineerCard).toContainText("마감 D-2");
+    await expect(engineerCard.getByRole("link", { name: "정보처리기사" })).toBeVisible();
+  });
+
+  test("이번 달 시험 섹션 제목에 현재 월을 쓴다", async ({ page }) => {
+    await openHomeAt(page, "2026-05-10T10:00:00");
+    await expect(page.getByRole("heading", { name: /^5월 시험/ })).toBeVisible();
+  });
+
+  test("초성 검색 후 Enter로 종목 상세로 이동", async ({ page }) => {
+    await openHomeAt(page, "2026-12-08T12:00:00");
+
+    const search = page.getByRole("combobox", { name: "종목 검색" });
+    await search.fill("ㅈㄱㄱㅅ");
+    await expect(page.getByRole("option").first()).toContainText("전기기사");
+    await search.press("Enter");
+
+    await expect(page).toHaveURL(new RegExp(`/exam/${encodeURIComponent("전기기사")}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/전기기사 시험일정/);
+  });
+
+  test("줄임말 검색: 정처기 → 정보처리기사", async ({ page }) => {
+    await openHomeAt(page, "2026-12-08T12:00:00");
+
+    await page.getByRole("combobox", { name: "종목 검색" }).fill("정처기");
+    await page.getByRole("option").first().click();
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/정보처리기사 시험일정/);
+  });
+
+  test("검색 결과가 없으면 안내", async ({ page }) => {
+    await openHomeAt(page, "2026-12-08T12:00:00");
+    await page.getByRole("combobox", { name: "종목 검색" }).fill("없는종목명");
+    await expect(page.getByText("에 맞는 종목이 없습니다")).toBeVisible();
+  });
+});
