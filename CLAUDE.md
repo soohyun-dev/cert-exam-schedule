@@ -32,8 +32,9 @@ Next.js 16 (App Router, 전 페이지 정적 생성) + TypeScript + Tailwind v4,
 ```
 src/lib/data/       API 응답 → 도메인 타입 (types, schedule, qualifications, ymd, errors, api, repository)
 src/lib/http/       fetchText(재시도) · rateLimiter(동시성·간격 제한)
-src/lib/schedule/   날짜·상태 배지·D-day 순수 로직 (+ useSeoulToday 클라이언트 훅)
-src/components/     exam/(상세 페이지 전용), common/(공용)
+src/lib/schedule/   날짜·상태 배지·D-day·회차 묶음·메인 섹션 순수 로직 (+ useSeoulToday 클라이언트 훅)
+src/lib/search/     한글 초성 검색
+src/components/     exam/(상세), home/(메인), search/(검색), common/(공용)
 src/app/            라우트
 fixtures/           실제 API 응답 원문 (테스트 입력)
 docs/API.md         API 실제 동작 기록
@@ -79,4 +80,5 @@ docs/API.md         API 실제 동작 기록
 
 - **기능 단위로 커밋**하고 push함. 커밋 메시지는 `feat:`/`fix:`/`refactor:`/`test:`/`docs:`/`chore:` 접두어 + 영어 요약, 본문은 한국어 가능.
 - 커밋 전에 `npx tsc --noEmit && npm run lint && npm test`가 통과해야 함.
+- `git mv`처럼 미리 스테이징되는 변경이 다른 커밋에 섞이지 않게, 커밋 전에 `git diff --cached --stat`으로 범위를 확인함.
 - 기획서의 단계(1~7)를 하나씩 진행하고, 단계마다 보고한 뒤 확인을 받고 다음 단계로 넘어감.
