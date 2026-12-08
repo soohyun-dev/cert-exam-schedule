@@ -93,6 +93,13 @@ describe("fullRefreshReason", () => {
     expect(fullRefreshReason(snapshotOf(), [check(2026, null), check(2027, items2027)], NOW)).toBeNull();
   });
 
+  it("지난 갱신에 실패한 항목이 남아 있으면 전체 갱신", () => {
+    const failed = snapshotOf({ schedules: { "1150": { "2026": { rounds: electricalRounds, fetchedAt: "2026-11-01T00:00:00.000Z" } } } });
+    const missing = snapshotOf({ schedules: { "1150": { "2026": { rounds: [], unavailable: true } } } });
+    expect(fullRefreshReason(failed, CHECKS, NOW)).toBe("incomplete");
+    expect(fullRefreshReason(missing, CHECKS, NOW)).toBe("incomplete");
+  });
+
   it("해가 바뀌면 전체 갱신", () => {
     expect(fullRefreshReason(snapshotOf(), [check(2027, items2027), check(2028, [])], NOW)).toBe("year-changed");
   });

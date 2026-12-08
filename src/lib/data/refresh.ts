@@ -43,7 +43,7 @@ export function digestOf(items: RawScheduleItem[]): string {
   return createHash("sha256").update(rows.join("\n")).digest("hex").slice(0, 16);
 }
 
-export type RefreshReason = "no-snapshot" | "year-changed" | "schedule-changed" | "interval-elapsed";
+export type RefreshReason = "no-snapshot" | "year-changed" | "schedule-changed" | "incomplete" | "interval-elapsed";
 
 /** 전체 갱신이 필요하면 이유를, 아니면 null */
 export function fullRefreshReason(previous: Snapshot | null, checks: YearCheck[], now: Date): RefreshReason | null {
@@ -52,10 +52,18 @@ export function fullRefreshReason(previous: Snapshot | null, checks: YearCheck[]
 
   const isChanged = checks.some((c) => c.digest !== null && c.digest !== previous.yearDigests[String(c.year)]);
   if (isChanged) return "schedule-changed";
+  if (hasIncompleteEntries(previous)) return "incomplete";
 
   const daysSinceRefresh = (now.getTime() - Date.parse(previous.refreshedAt)) / DAY_MS;
   if (daysSinceRefresh >= FULL_REFRESH_INTERVAL_DAYS) return "interval-elapsed";
   return null;
+}
+
+/** 지난 갱신에서 실패·한도 초과로 예전 데이터나 빈 데이터로 남은 항목이 있는지 */
+function hasIncompleteEntries(snapshot: Snapshot): boolean {
+  return Object.values(snapshot.schedules).some((byYear) =>
+    Object.values(byYear).some((entry) => entry.unavailable || entry.fetchedAt !== undefined),
+  );
 }
 
 /* ---------- 2단계: 전체 갱신 ---------- */
