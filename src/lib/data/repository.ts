@@ -16,7 +16,7 @@ import type { ExamRound, Qualification } from "./types";
 
 /*
  * 사이트는 GitHub Actions가 커밋한 data/snapshot.json만 읽는다 (빌드 때 API 호출 없음).
- * 데이터 갱신 = 스냅샷 커밋 → Vercel 재배포.
+ * 데이터 갱신 = 스냅샷 커밋 → Cloudflare 재배포.
  */
 const SNAPSHOT_PATH = path.join(process.cwd(), "data", "snapshot.json");
 
