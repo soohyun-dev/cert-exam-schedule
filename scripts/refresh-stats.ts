@@ -12,6 +12,7 @@ import path from "node:path";
 import { fetchExamStats } from "../src/lib/data/api";
 import { POPULAR_QUALIFICATIONS } from "../src/lib/data/popular";
 import { parseSnapshot } from "../src/lib/data/snapshot";
+import { categoryOf } from "../src/lib/data/types";
 import { createRateLimiter } from "../src/lib/http/rateLimiter";
 import { seoulYear } from "../src/lib/schedule/date";
 import { detectTargetYear, parseStatsSnapshot, runStatsRefresh, serializeStatsSnapshot, type StatsFetcher } from "../src/lib/stats/refresh";
@@ -22,7 +23,10 @@ const STATS_PATH = path.join(process.cwd(), "data", "stats.json");
 /** 한 번 실행의 호출 상한. 개발계정 하루 한도(1,000회)에 확인·재시도 여유를 남긴 값 */
 const DEFAULT_MAX_CALLS = 900;
 /** 통계 API(openapi.q-net.or.kr)는 분당 제한이 문서에 없어 보수적으로 1초 간격 */
-const statsLimiter = createRateLimiter({ maxConcurrent: 2, minIntervalMs: 1_000 });
+const statsLimiter = createRateLimiter({
+  maxConcurrent: 2,
+  minIntervalMs: 1_000,
+});
 
 const fetchStats: StatsFetcher = (kind, jmCd, baseYear) => fetchExamStats({ kind, jmCd, baseYear }, { limiter: statsLimiter });
 
@@ -37,7 +41,10 @@ function setOutput(name: string, value: string) {
 async function main() {
   const now = new Date();
   const previous = readPrevious();
-  const { qualifications } = parseSnapshot(readFileSync(SCHEDULE_SNAPSHOT_PATH, "utf8"));
+  // 응시자 통계 API는 국가기술자격만 다룬다 (국가전문자격은 조회해도 빈 응답이라 호출만 낭비)
+  const qualifications = parseSnapshot(readFileSync(SCHEDULE_SNAPSHOT_PATH, "utf8")).qualifications.filter(
+    (q) => categoryOf(q.grade) === "T",
+  );
 
   const targetYear = await detectTargetYear(previous, seoulYear(now), fetchStats);
   if (!targetYear) {

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { GradeFilter } from "@/components/calendar/GradeFilter";
-import type { Grade } from "@/lib/data/types";
+import { TECHNICAL_GRADES, type Grade } from "@/lib/data/types";
 import { formatCount, formatRate } from "@/lib/stats/format";
 import {
   MIN_EXAMINEES_FOR_PASS_RATE,
@@ -62,7 +62,7 @@ export function RankingBoard({ entries }: { entries: RankingEntry[] }) {
             </button>
           ))}
         </div>
-        <GradeFilter value={grade} onChange={resetPaging(setGrade)} />
+        <GradeFilter value={grade} onChange={resetPaging(setGrade)} grades={TECHNICAL_GRADES} />
       </div>
       {order !== "examinees" && (
         <p className="text-xs text-sub">
