@@ -151,6 +151,16 @@ describe("normalizeProfessionalRounds (국가전문자격 실제 응답)", () =>
     expect(round.stages?.map((s) => s.label)).toEqual(["필기", "면접"]);
   });
 
+  it("같은 날 치르는 단계는 1차 → 2차 (공인중개사 1·2차 동시 시행)", () => {
+    const [row] = parseScheduleJson(readFixture("schd-2026-S-jm9641.json")).items;
+    const sameDay = { ...row, implSeq: 37, docExamStartDt: "20261031", docExamEndDt: "20261031" };
+    const [round] = normalizeProfessionalRounds([
+      { ...sameDay, description: "전문자격 (2026년도 37회 2차)" },
+      { ...sameDay, description: "전문자격 (2026년도 37회 1차)" },
+    ]);
+    expect(round.stages?.map((s) => s.label)).toEqual(["1차", "2차"]);
+  });
+
   it("세무사: 1차·2차", () => {
     const [round] = roundsOf("schd-2026-S-jm9641.json");
     expect(round.round).toBe(63);

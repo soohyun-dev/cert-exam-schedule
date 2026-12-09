@@ -137,7 +137,8 @@ function toProfessionalRound(rows: RawScheduleItem[]): ExamRound {
   const seen = new Set<string>();
   const stages = rows
     .map(stageOf)
-    .sort((a, b) => stageStart(a).localeCompare(stageStart(b)))
+    // 같은 날 치르는 단계(공인중개사 1·2차 동시 시행 등)는 이름순(1차 → 2차)
+    .sort((a, b) => stageStart(a).localeCompare(stageStart(b)) || a.label.localeCompare(b.label, "ko", { numeric: true }))
     .filter((stage) => !seen.has(stage.label) && seen.add(stage.label)); // 같은 단계가 두 번 오면 앞의 것
   const [first, second] = stages;
   const last = stages.at(-1);
