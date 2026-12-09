@@ -101,6 +101,7 @@ async function main() {
   });
 
   writeFileSync(SNAPSHOT_PATH, serializeSnapshot(snapshot));
+  if (report.usedPreviousQualifications) console.warn("[warn] 종목 목록 조회에 실패해 예전 목록을 썼습니다. 새 종목은 다음 실행에서 받습니다.");
   console.log(`[done] 종목 ${snapshot.qualifications.length}개, 종목별 조회 ${report.examCalls}회`);
   if (report.failed.length) console.warn(`[warn] 조회 실패(예전 데이터 유지) ${report.failed.length}건: ${report.failed.slice(0, 20).join(", ")}`);
   if (report.skippedByBudget.length) console.warn(`[warn] 한도로 건너뜀 ${report.skippedByBudget.length}건`);

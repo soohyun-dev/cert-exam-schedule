@@ -356,6 +356,18 @@ describe("runFullRefresh", () => {
     expect(fetchers.examRounds).toHaveBeenCalledWith(2026, "0752", "T");
   });
 
+  it("종목 목록 조회 실패로 새 구분의 종목이 없으면 그 구분은 갱신했다고 기록하지 않는다", async () => {
+    const fetchers = fakeFetchers({ qualifications: vi.fn(async () => Promise.reject(new Error("down"))) });
+    const previous = snapshotOf();
+    const sItems = parseScheduleJson(readFixture("schd-2026-S.json")).items;
+    const checks = [...CHECKS, check(2026, sItems, "S")];
+    const { snapshot, report } = await runFullRefresh({ previous, checks, plan: refreshPlan(previous, checks, NOW), fetchers, now: NOW, maxExamCalls: 100 });
+
+    expect(report.usedPreviousQualifications).toBe(true);
+    expect(snapshot.yearDigests["S:2026"]).toBe("");
+    expect(refreshPlan(snapshot, checks, NOW).get("S:2026")).toBe("schedule-changed");
+  });
+
   it("종목 목록 조회가 실패하면 예전 목록을 쓴다", async () => {
     const fetchers = fakeFetchers({
       qualifications: vi.fn(async () => Promise.reject(new Error("down"))),

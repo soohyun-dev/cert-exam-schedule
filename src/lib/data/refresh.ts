@@ -129,18 +129,21 @@ export interface FullRefreshReport {
   failed: string[];
   /** 한도 때문에 조회하지 못한 (종목, 연도) */
   skippedByBudget: string[];
+  /** 종목 목록 조회에 실패해 예전 목록을 썼는지 */
+  usedPreviousQualifications: boolean;
 }
 
 export async function runFullRefresh(options: FullRefreshOptions): Promise<{ snapshot: Snapshot; report: FullRefreshReport }> {
   const { previous, checks, fetchers, now } = options;
   const plan = options.plan ?? planAll(checks, "forced");
   const refreshedAt = now.toISOString();
-  const qualifications = await fetchQualificationsOrPrevious(fetchers, previous);
+  const { qualifications, isPrevious } = await fetchQualificationsOrPrevious(fetchers, previous);
   const ordered = orderForRefresh(qualifications, options.priorityNames ?? [], previous, checks);
   const report: FullRefreshReport = {
     examCalls: 0,
     failed: [],
     skippedByBudget: [],
+    usedPreviousQualifications: isPrevious,
   };
   const schedules: Snapshot["schedules"] = {};
 
@@ -158,14 +161,19 @@ export async function runFullRefresh(options: FullRefreshOptions): Promise<{ sna
     }
   }
 
+  // 그 구분의 종목이 하나도 없으면(예: 종목 목록 조회 실패로 예전 목록을 써서 새 구분이 빠짐) 받은 게 없으니
+  // 지문·갱신 시각을 기록하지 않는다 → 다음 실행에서 다시 계획된다
+  const hasQualificationsOf = (check: YearCheck) => qualifications.some((q) => categoryOf(q.grade) === check.category);
+  const recordableChecks = checks.map((c) => (hasQualificationsOf(c) ? c : { ...c, items: null, digest: null }));
+
   return {
     snapshot: {
       version: SNAPSHOT_VERSION,
       refreshedAt,
       checkedAt: isCheckComplete(checks) ? refreshedAt : previous?.checkedAt,
-      pairRefreshedAt: nextPairRefreshedAt(previous, checks, plan, refreshedAt),
+      pairRefreshedAt: nextPairRefreshedAt(previous, recordableChecks, plan, refreshedAt),
       years: [...new Set(checks.map((c) => c.year))].sort(),
-      yearDigests: Object.fromEntries(checks.map((c) => [keyOf(c), c.digest ?? previous?.yearDigests[keyOf(c)] ?? ""])),
+      yearDigests: Object.fromEntries(recordableChecks.map((c) => [keyOf(c), c.digest ?? previous?.yearDigests[keyOf(c)] ?? ""])),
       qualifications,
       schedules,
     },
@@ -189,11 +197,14 @@ function nextPairRefreshedAt(
   );
 }
 
-async function fetchQualificationsOrPrevious(fetchers: RefreshFetchers, previous: Snapshot | null) {
+async function fetchQualificationsOrPrevious(
+  fetchers: RefreshFetchers,
+  previous: Snapshot | null,
+): Promise<{ qualifications: Qualification[]; isPrevious: boolean }> {
   try {
-    return await fetchers.qualifications();
+    return { qualifications: await fetchers.qualifications(), isPrevious: false };
   } catch (error) {
-    if (previous) return previous.qualifications;
+    if (previous) return { qualifications: previous.qualifications, isPrevious: true };
     throw error;
   }
 }
