@@ -9,6 +9,8 @@ export interface FetchTextOptions {
   limiter: RateLimiter;
   /** 재시도 대기 배율. 테스트에서 0으로 대기를 없앤다. */
   retryDelayScale?: number;
+  /** 요청 하나의 제한 시간. 테스트에서 줄인다 */
+  timeoutMs?: number;
 }
 
 export interface FetchedText {
@@ -17,7 +19,9 @@ export interface FetchedText {
   fetchedAt: string;
 }
 
-/** 네트워크 오류·5xx 재시도 대기 */
+/** 요청 하나의 제한 시간. 응답 없이 연결만 붙잡힌 경우 Actions 작업 전체가 멈추지 않게 끊고 재시도한다 */
+const REQUEST_TIMEOUT_MS = 20_000;
+/** 네트워크 오류·타임아웃·5xx 재시도 대기 */
 const SERVER_ERROR_DELAYS_MS = [500, 1_500];
 /** 429(호출 한도 초과) 재시도 대기: 한도 창(약 1분)이 지나가도록 길게 */
 const RATE_LIMIT_DELAYS_MS = [5_000, 20_000, 60_000];
@@ -56,8 +60,10 @@ export async function fetchText(url: string, options: FetchTextOptions): Promise
   }
 }
 
-async function requestOnce(url: string, { fetch, init }: FetchTextOptions): Promise<FetchedText> {
-  const res = await fetch(url, init);
+async function requestOnce(url: string, { fetch, init, timeoutMs = REQUEST_TIMEOUT_MS }: FetchTextOptions): Promise<FetchedText> {
+  const timeout = AbortSignal.timeout(timeoutMs);
+  const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+  const res = await fetch(url, { ...init, signal });
   if (res.status === 429 || res.status >= 500) {
     throw new RetryableHttpError(res.status, parseRetryAfter(res.headers.get("retry-after")));
   }
@@ -71,7 +77,8 @@ function nextRetryDelay(error: unknown, attempts: { serverError: number; rateLim
     if (fallback === undefined) return null;
     return error.retryAfterMs ?? fallback;
   }
-  const isTransient = error instanceof RetryableHttpError || error instanceof TypeError;
+  const isTimeout = error instanceof DOMException && error.name === "TimeoutError";
+  const isTransient = error instanceof RetryableHttpError || error instanceof TypeError || isTimeout;
   if (!isTransient) return null;
   return SERVER_ERROR_DELAYS_MS[attempts.serverError++] ?? null;
 }

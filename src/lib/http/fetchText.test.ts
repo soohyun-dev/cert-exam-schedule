@@ -44,6 +44,23 @@ describe("fetchText 재시도", () => {
     expect(fetch).toHaveBeenCalledTimes(4);
   });
 
+  it("응답이 없으면 제한 시간에 끊고 재시도한다", async () => {
+    let call = 0;
+    // 첫 요청은 abort될 때까지 응답하지 않는다
+    const fetch = vi.fn<FetchLike>((_url, init) => {
+      if (call++ > 0) return Promise.resolve(new Response("ok"));
+      return new Promise((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal!.reason)));
+    });
+    const result = await fetchText(URL, {
+      fetch,
+      limiter: createRateLimiter({ maxConcurrent: 2, minIntervalMs: 0 }),
+      retryDelayScale: 0,
+      timeoutMs: 10,
+    });
+    expect(result.text).toBe("ok");
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   it("그 밖의 4xx는 재시도하지 않는다", async () => {
     const fetch = sequenceFetch(401);
     await expect(callFetchText(fetch)).rejects.toThrow(ApiError);
