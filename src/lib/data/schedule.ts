@@ -1,6 +1,6 @@
 import { toArray } from "../utils/array";
 import { ApiError, throwIfGatewayError, throwIfNotOk } from "./errors";
-import type { ExamRound } from "./types";
+import type { ExamRound, ExamStage, QualificationCategory } from "./types";
 import { parsePeriod, parseYmd } from "./ymd";
 
 /** 국가자격 시험일정 조회 (B490007/qualExamSchd/getQualExamSchdList) item. fixtures/ 실제 응답 기준 */
@@ -29,7 +29,10 @@ export interface RawSchedulePage {
 
 interface ScheduleResponse {
   header?: { resultCode?: string; resultMsg?: string };
-  body?: { items?: RawScheduleItem[] | { item?: RawScheduleItem | RawScheduleItem[] } | ""; totalCount?: number };
+  body?: {
+    items?: RawScheduleItem[] | { item?: RawScheduleItem | RawScheduleItem[] } | "";
+    totalCount?: number;
+  };
 }
 
 /** 응답 본문(JSON 문자열)을 검사하고 item 목록을 꺼낸다. */
@@ -49,7 +52,10 @@ export function parseSchedulePage(json: unknown): RawSchedulePage {
   throwIfNotOk(response.header);
 
   const items = extractItems(response.body?.items);
-  return { items, totalCount: Number(response.body?.totalCount ?? items.length) };
+  return {
+    items,
+    totalCount: Number(response.body?.totalCount ?? items.length),
+  };
 }
 
 /** 결과가 0~1건일 때 형태가 달라질 수 있어 방어적으로 꺼낸다. */
@@ -98,6 +104,58 @@ function toExamRound(rows: RawScheduleItem[]): ExamRound {
     practicalReg: parsePeriod(main.pracRegStartDt, main.pracRegEndDt),
     practicalExam: parsePeriod(main.pracExamStartDt, main.pracExamEndDt),
     finalPass: parseYmd(main.pracPassDt),
+  };
+}
+
+/** 자격 구분에 맞는 정규화 */
+export function normalizeRoundsOf(category: QualificationCategory, items: RawScheduleItem[]): ExamRound[] {
+  return category === "S" ? normalizeProfessionalRounds(items) : normalizeRounds(items);
+}
+
+/**
+ * 국가전문자격: 한 행이 한 단계(1차·2차·면접 등)이고, 단계 이름은 description 끝에만 있다.
+ * 예: "전문자격 (2026년도 63회 1차)". 같은 (연도, 회차)의 행을 시험일 순으로 묶는다.
+ */
+export function normalizeProfessionalRounds(items: RawScheduleItem[]): ExamRound[] {
+  return groupByRound(items).map(toProfessionalRound).sort(compareRounds);
+}
+
+const STAGE_LABEL = /회\s*([^)\s]+)\s*\)\s*$/;
+
+function stageOf(row: RawScheduleItem): ExamStage {
+  return {
+    label: STAGE_LABEL.exec(String(row.description ?? ""))?.[1] ?? "시험",
+    reg: parsePeriod(row.docRegStartDt, row.docRegEndDt),
+    exam: parsePeriod(row.docExamStartDt, row.docExamEndDt),
+    pass: parseYmd(row.docPassDt),
+  };
+}
+
+const stageStart = (stage: ExamStage) => stage.exam?.start ?? stage.reg?.start ?? NO_DATE;
+
+function toProfessionalRound(rows: RawScheduleItem[]): ExamRound {
+  const seen = new Set<string>();
+  const stages = rows
+    .map(stageOf)
+    .sort((a, b) => stageStart(a).localeCompare(stageStart(b)))
+    .filter((stage) => !seen.has(stage.label) && seen.add(stage.label)); // 같은 단계가 두 번 오면 앞의 것
+  const [first, second] = stages;
+  const last = stages.at(-1);
+  return {
+    year: Number(rows[0].implYy),
+    round: Number(rows[0].implSeq),
+    description: String(rows[0].description ?? "")
+      .replace(/\s+[^\s)]+\)\s*$/, ")")
+      .trim(),
+    // 필기/실기 필드에도 1·2단계를 채워 단계를 모르는 계산(정렬 등)이 그대로 동작하게
+    writtenReg: first?.reg ?? null,
+    writtenRegExtra: null,
+    writtenExam: first?.exam ?? null,
+    writtenPass: first?.pass ?? null,
+    practicalReg: second?.reg ?? null,
+    practicalExam: second?.exam ?? null,
+    finalPass: stages.length > 1 ? (last?.pass ?? null) : null,
+    stages,
   };
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFixture } from "@/test/fixtures";
 import { ApiError } from "./errors";
-import { normalizeRounds, parseScheduleJson, parseSchedulePage } from "./schedule";
+import { normalizeProfessionalRounds, normalizeRounds, parseScheduleJson, parseSchedulePage } from "./schedule";
 
 const itemsOf = (fixture: string) => parseScheduleJson(readFixture(fixture)).items;
 const roundsOf = (fixture: string) => normalizeRounds(itemsOf(fixture));
@@ -20,12 +20,24 @@ describe("parseSchedulePage", () => {
   });
 
   it("resultCode가 00이 아니면 ApiError", () => {
-    const tooMany = { header: { resultCode: "930", resultMsg: "한 페이지당 조회 가능한 최대 목록 수는 50개를 넘을 수 없습니다." } };
+    const tooMany = {
+      header: {
+        resultCode: "930",
+        resultMsg: "한 페이지당 조회 가능한 최대 목록 수는 50개를 넘을 수 없습니다.",
+      },
+    };
     expect(() => parseSchedulePage(tooMany)).toThrow(ApiError);
   });
 
   it("게이트웨이 오류 형식(OpenAPI_ServiceResponse)도 ApiError", () => {
-    const gateway = { OpenAPI_ServiceResponse: { cmmMsgHeader: { errMsg: "SERVICE_KEY_IS_NOT_REGISTERED_ERROR", returnReasonCode: "30" } } };
+    const gateway = {
+      OpenAPI_ServiceResponse: {
+        cmmMsgHeader: {
+          errMsg: "SERVICE_KEY_IS_NOT_REGISTERED_ERROR",
+          returnReasonCode: "30",
+        },
+      },
+    };
     expect(() => parseSchedulePage(gateway)).toThrow(/SERVICE_KEY/);
   });
 
@@ -50,7 +62,10 @@ describe("normalizeRounds (실제 응답)", () => {
       practicalExam: { start: "2026-04-18", end: "2026-05-06" },
       finalPass: "2026-06-05",
     });
-    expect(rounds[2].writtenReg).toEqual({ start: "2026-07-20", end: "2026-07-23" });
+    expect(rounds[2].writtenReg).toEqual({
+      start: "2026-07-20",
+      end: "2026-07-23",
+    });
     expect(rounds[2].finalPass).toBe("2026-12-11");
   });
 
@@ -65,11 +80,20 @@ describe("normalizeRounds (실제 응답)", () => {
     const zero = rounds.find((r) => r.round === 0)!;
     expect(zero.writtenReg).toBeNull();
     expect(zero.writtenExam).toBeNull();
-    expect(zero.practicalExam).toEqual({ start: "2026-06-13", end: "2026-06-24" });
+    expect(zero.practicalExam).toEqual({
+      start: "2026-06-13",
+      end: "2026-06-24",
+    });
 
     const fourth = rounds.find((r) => r.round === 4)!;
-    expect(fourth.writtenReg).toEqual({ start: "2026-08-24", end: "2026-08-27" });
-    expect(fourth.writtenRegExtra).toEqual({ start: "2026-09-10", end: "2026-09-11" });
+    expect(fourth.writtenReg).toEqual({
+      start: "2026-08-24",
+      end: "2026-08-27",
+    });
+    expect(fourth.writtenRegExtra).toEqual({
+      start: "2026-09-10",
+      end: "2026-09-11",
+    });
   });
 
   it("상시검정 종목(한식조리기능사 2026)은 41회차, 회차당 1행", () => {
@@ -78,7 +102,10 @@ describe("normalizeRounds (실제 응답)", () => {
     expect(rounds.every((r) => r.writtenRegExtra === null)).toBe(true);
 
     const last = rounds.find((r) => r.round === 41)!;
-    expect(last.writtenExam).toEqual({ start: "2026-12-21", end: "2026-12-23" });
+    expect(last.writtenExam).toEqual({
+      start: "2026-12-21",
+      end: "2026-12-23",
+    });
     expect(last.practicalReg).toBeNull();
   });
 
@@ -93,5 +120,40 @@ describe("normalizeRounds (실제 응답)", () => {
     expect(round.year).toBe(2027);
     expect(round.writtenRegExtra).toBeNull();
     expect(round.practicalExam).toBeNull();
+  });
+});
+
+describe("normalizeProfessionalRounds (국가전문자격 실제 응답)", () => {
+  const roundsOf = (fixture: string) => normalizeProfessionalRounds(parseScheduleJson(readFixture(fixture)).items);
+
+  it("공인노무사: 한 회차의 1차·2차·3차를 시험일 순 단계로", () => {
+    const [round] = roundsOf("schd-2026-S-jm9500.json");
+    expect(round).toMatchObject({
+      year: 2026,
+      round: 35,
+      description: "전문자격 (2026년도 35회)",
+    });
+    expect(round.stages?.map((s) => s.label)).toEqual(["1차", "2차", "3차"]);
+    expect(round.stages?.[0]).toEqual({
+      label: "1차",
+      reg: { start: "2026-03-30", end: "2026-04-03" },
+      exam: { start: "2026-05-23", end: "2026-05-23" },
+      pass: "2026-06-24",
+    });
+    // 필기/실기 필드에는 1·2단계, 최종 발표는 마지막 단계
+    expect(round.writtenExam?.start).toBe("2026-05-23");
+    expect(round.practicalExam?.start).toBe("2026-08-29");
+    expect(round.finalPass).toBe("2026-12-09");
+  });
+
+  it("관광통역안내사(영어): 행 순서와 무관하게 필기 → 면접", () => {
+    const [round] = roundsOf("schd-2026-S-jm9661.json");
+    expect(round.stages?.map((s) => s.label)).toEqual(["필기", "면접"]);
+  });
+
+  it("세무사: 1차·2차", () => {
+    const [round] = roundsOf("schd-2026-S-jm9641.json");
+    expect(round.round).toBe(63);
+    expect(round.stages?.map((s) => s.label)).toEqual(["1차", "2차"]);
   });
 });

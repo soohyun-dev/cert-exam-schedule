@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFixture } from "@/test/fixtures";
-import { normalizeRounds, parseScheduleJson } from "../data/schedule";
+import { normalizeProfessionalRounds, normalizeRounds, parseScheduleJson } from "../data/schedule";
 import type { Qualification } from "../data/types";
 import { buildRoundGroups } from "./roundGroups";
 
@@ -19,9 +19,18 @@ const craftsmanRounds = roundsOf("schd-2026-T-jm7780.json");
 
 const entries = [
   { qualification: qualification("전기기사", "기사"), rounds: engineerRounds },
-  { qualification: qualification("정보처리기사", "기사"), rounds: engineerRounds },
-  { qualification: qualification("전기산업기사", "산업기사"), rounds: engineerRounds },
-  { qualification: qualification("전기기능사", "기능사"), rounds: craftsmanRounds },
+  {
+    qualification: qualification("정보처리기사", "기사"),
+    rounds: engineerRounds,
+  },
+  {
+    qualification: qualification("전기산업기사", "산업기사"),
+    rounds: engineerRounds,
+  },
+  {
+    qualification: qualification("전기기능사", "기능사"),
+    rounds: craftsmanRounds,
+  },
 ];
 
 describe("buildRoundGroups", () => {
@@ -48,5 +57,31 @@ describe("buildRoundGroups", () => {
 
   it("key는 고유하다", () => {
     expect(new Set(groups.map((g) => g.key)).size).toBe(groups.length);
+  });
+});
+
+describe("buildRoundGroups 국가전문자격 제목", () => {
+  it("등급 대신 자격 계열명으로", () => {
+    const [round] = normalizeProfessionalRounds(parseScheduleJson(readFixture("schd-2026-S-jm9661.json")).items);
+    const english = {
+      jmCd: "9661",
+      name: "관광통역안내사(영어)",
+      slug: "a",
+      grade: "전문자격" as const,
+      field: "관광통역안내사",
+      subField: "",
+    };
+    const japanese = {
+      ...english,
+      jmCd: "9662",
+      name: "관광통역안내사(일어)",
+      slug: "b",
+    };
+    const [group] = buildRoundGroups([
+      { qualification: english, rounds: [round] },
+      { qualification: japanese, rounds: [round] },
+    ]);
+    expect(group.title).toBe("관광통역안내사 2026년 제26회");
+    expect(group.qualificationCount).toBe(2);
   });
 });

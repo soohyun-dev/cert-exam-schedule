@@ -1,9 +1,10 @@
 import type { ExamRound } from "@/lib/data/types";
-import { SCHEDULE_COLUMNS } from "./scheduleColumns";
+import { scheduleColumnsFor } from "./scheduleColumns";
 import { StatusBadge } from "./StatusBadge";
 
 /** 태블릿 이상용 회차 일정 표 */
 export function RoundTable({ rounds }: { rounds: ExamRound[] }) {
+  const columns = scheduleColumnsFor(rounds);
   return (
     <div className="hidden overflow-x-auto rounded-card bg-white px-5 py-1 md:block">
       <table className="w-full min-w-[48rem] border-collapse text-sm">
@@ -12,7 +13,7 @@ export function RoundTable({ rounds }: { rounds: ExamRound[] }) {
             <th scope="col" className="py-3 pr-3 font-medium">
               회차
             </th>
-            {SCHEDULE_COLUMNS.map((column) => (
+            {columns.map((column) => (
               <th key={column.key} scope="col" className="px-3 py-3 font-medium">
                 {column.label}
               </th>
@@ -28,7 +29,7 @@ export function RoundTable({ rounds }: { rounds: ExamRound[] }) {
               <th scope="row" className="py-3 pr-3 text-left font-semibold whitespace-nowrap">
                 제{round.round}회
               </th>
-              {SCHEDULE_COLUMNS.map((column) => (
+              {columns.map((column) => (
                 <td key={column.key} className="num px-3 py-3.5 whitespace-nowrap">
                   {column.render(round)}
                 </td>

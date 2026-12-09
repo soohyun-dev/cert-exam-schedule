@@ -1,4 +1,5 @@
 import type { ExamRound, IsoDate, Period } from "../data/types";
+import { stagesOf, type RoundStage } from "./stages";
 
 export type StepState = "done" | "current" | "next" | "upcoming";
 
@@ -8,13 +9,17 @@ export interface RoundStep {
   state: StepState;
 }
 
-const day = (date: IsoDate | null): Period | null => (date ? { start: date, end: date } : null);
-
-/** 필기 접수는 정기~추가 접수를 한 단계로 본다 */
-function writtenRegistration(round: ExamRound): Period | null {
-  if (!round.writtenReg) return round.writtenRegExtra;
-  const extraEnd = round.writtenRegExtra?.end;
-  return extraEnd && extraEnd > round.writtenReg.end ? { start: round.writtenReg.start, end: extraEnd } : round.writtenReg;
+/** 한 단계의 접수 기간: 정기~추가 접수를 한 칸으로 */
+function registrationSpan(stage: RoundStage): Period | null {
+  const periods = stage.registrations.map((r) => r.period);
+  if (periods.length === 0) return null;
+  return {
+    start: periods.map((p) => p.start).sort()[0],
+    end: periods
+      .map((p) => p.end)
+      .sort()
+      .at(-1)!,
+  };
 }
 
 /**
@@ -22,14 +27,11 @@ function writtenRegistration(round: ExamRound): Period | null {
  * 진행 중인 단계가 없으면 가장 가까운 다음 단계를 'next'로 표시한다.
  */
 export function roundSteps(round: ExamRound, today: IsoDate): RoundStep[] {
-  const candidates: [string, Period | null][] = [
-    ["필기 접수", writtenRegistration(round)],
-    ["필기시험", round.writtenExam],
-    ["필기 발표", day(round.writtenPass)],
-    ["실기 접수", round.practicalReg],
-    ["실기시험", round.practicalExam],
-    ["최종 발표", day(round.finalPass)],
-  ];
+  const candidates: [string, Period | null][] = stagesOf(round).flatMap((stage): [string, Period | null][] => [
+    [`${stage.label} 접수`, registrationSpan(stage)],
+    [stage.examLabel, stage.exam],
+    [stage.passLabel.replace(" 합격발표", " 발표"), stage.pass ? { start: stage.pass, end: stage.pass } : null],
+  ]);
   const steps = candidates
     .filter((c): c is [string, Period] => c[1] !== null)
     .map(([label, period]): RoundStep => {

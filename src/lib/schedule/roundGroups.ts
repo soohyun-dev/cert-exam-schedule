@@ -1,4 +1,4 @@
-import { GRADES, type ExamRound, type Grade, type Qualification } from "../data/types";
+import { GRADES, PROFESSIONAL_GRADE, type ExamRound, type Grade, type Qualification } from "../data/types";
 
 export interface QualificationLink {
   name: string;
@@ -48,7 +48,7 @@ export function buildRoundGroups(
     const grades = gradesOf(qualifications);
     return {
       key: `${round.year}-${round.round}-${hashOf(signature)}`,
-      title: `${grades.join("·")} ${round.year}년 제${round.round}회`,
+      title: `${groupLabelOf(qualifications, grades)} ${round.year}년 제${round.round}회`,
       grades,
       round,
       qualificationCount: qualifications.length,
@@ -57,6 +57,16 @@ export function buildRoundGroups(
         .map(({ name, slug }) => ({ name, slug })),
     };
   });
+}
+
+/**
+ * 묶음 이름. 국가기술자격은 등급(예: "기사·산업기사"), 국가전문자격은 등급이 하나뿐이라
+ * 자격 계열명(예: "공인노무사", "관광통역안내사")으로 부른다.
+ */
+function groupLabelOf(qualifications: Qualification[], grades: Grade[]): string {
+  const isProfessionalOnly = grades.length === 1 && grades[0] === PROFESSIONAL_GRADE;
+  if (!isProfessionalOnly) return grades.join("·");
+  return [...new Set(qualifications.map((q) => q.field))].join("·");
 }
 
 /** 묶음에 든 등급들을 등급 순서대로 */

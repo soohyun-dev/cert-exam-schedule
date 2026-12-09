@@ -1,4 +1,5 @@
 import type { ExamRound, IsoDate, Period, Qualification } from "../data/types";
+import { stagesOf } from "../schedule/stages";
 
 /** 종일 일정 한 건 */
 export interface CalendarEvent {
@@ -15,36 +16,39 @@ export interface CalendarEvent {
 /** UID 도메인. 사이트 주소가 바뀌어도 구독자의 일정이 중복되지 않게 고정값을 쓴다 */
 const UID_DOMAIN = "cert-exam-schedule";
 
-type EventKind =
-  | "written-reg"
-  | "written-reg-extra"
-  | "written-exam"
-  | "written-pass"
-  | "practical-reg"
-  | "practical-exam"
-  | "final-pass";
+interface DatedEvent {
+  uidKey: string;
+  label: string;
+  period: Period;
+}
 
-const EVENT_LABELS: Record<EventKind, string> = {
-  "written-reg": "필기 원서접수",
-  "written-reg-extra": "필기 추가접수",
-  "written-exam": "필기시험",
-  "written-pass": "필기 합격발표",
-  "practical-reg": "실기 원서접수",
-  "practical-exam": "실기시험",
-  "final-pass": "최종 합격발표",
-};
-
-function eventPeriods(round: ExamRound): [EventKind, Period | null][] {
-  const day = (date: IsoDate | null): Period | null => (date ? { start: date, end: date } : null);
-  return [
-    ["written-reg", round.writtenReg],
-    ["written-reg-extra", round.writtenRegExtra],
-    ["written-exam", round.writtenExam],
-    ["written-pass", day(round.writtenPass)],
-    ["practical-reg", round.practicalReg],
-    ["practical-exam", round.practicalExam],
-    ["final-pass", day(round.finalPass)],
-  ];
+/** 회차의 모든 일정 (접수·시험·발표). ID 조각은 stagesOf가 정한 값 */
+function eventPeriods(round: ExamRound): DatedEvent[] {
+  return stagesOf(round).flatMap((stage) => [
+    ...stage.registrations.map((r) => ({
+      uidKey: r.uidKey,
+      label: r.label,
+      period: r.period,
+    })),
+    ...(stage.exam
+      ? [
+          {
+            uidKey: stage.examUidKey,
+            label: stage.examLabel,
+            period: stage.exam,
+          },
+        ]
+      : []),
+    ...(stage.pass
+      ? [
+          {
+            uidKey: stage.passUidKey,
+            label: stage.passLabel,
+            period: { start: stage.pass, end: stage.pass },
+          },
+        ]
+      : []),
+  ]);
 }
 
 export interface EventContext {
@@ -59,18 +63,16 @@ export function toCalendarEvents(
   context: EventContext,
 ): CalendarEvent[] {
   return rounds.flatMap((round) =>
-    eventPeriods(round)
-      .filter((entry): entry is [EventKind, Period] => entry[1] !== null)
-      .map(([kind, period]) => ({
-        uid: `${qualification.jmCd}-${round.year}-${round.round}-${kind}@${UID_DOMAIN}`,
-        title: `[${qualification.name}] ${round.year}년 제${round.round}회 ${EVENT_LABELS[kind]}`,
-        start: period.start,
-        end: period.end,
-        description: [
-          `${qualification.name} ${round.year}년 제${round.round}회 ${EVENT_LABELS[kind]}`,
-          "큐넷 공고 기준, 참고용입니다. 원서접수 마감 시각 등은 큐넷 공고를 확인하세요.",
-          context.pageUrl,
-        ].join("\n"),
-      })),
+    eventPeriods(round).map(({ uidKey, label, period }) => ({
+      uid: `${qualification.jmCd}-${round.year}-${round.round}-${uidKey}@${UID_DOMAIN}`,
+      title: `[${qualification.name}] ${round.year}년 제${round.round}회 ${label}`,
+      start: period.start,
+      end: period.end,
+      description: [
+        `${qualification.name} ${round.year}년 제${round.round}회 ${label}`,
+        "큐넷 공고 기준, 참고용입니다. 원서접수 마감 시각 등은 큐넷 공고를 확인하세요.",
+        context.pageUrl,
+      ].join("\n"),
+    })),
   );
 }

@@ -1,8 +1,10 @@
 import type { ExamRound, IsoDate, Period } from "../data/types";
 import { daysBetween } from "./date";
+import { stagesOf } from "./stages";
 
 export type Badge = "접수 예정" | "접수 중" | "마감" | "시험 완료";
-export type Stage = "필기" | "실기";
+/** 단계 이름. 예: "필기", "실기", "1차", "면접" */
+export type Stage = string;
 
 export interface RoundStatus {
   badge: Badge;
@@ -36,20 +38,16 @@ export function getRoundStatus(round: ExamRound, today: IsoDate): RoundStatus {
 }
 
 function toStagePlans(round: ExamRound): StagePlan[] {
-  const written: StagePlan = {
-    stage: "필기",
-    registrations: [
-      ...(round.writtenReg ? [{ period: round.writtenReg, extra: false }] : []),
-      ...(round.writtenRegExtra ? [{ period: round.writtenRegExtra, extra: true }] : []),
-    ],
-    exam: round.writtenExam,
-  };
-  const practical: StagePlan = {
-    stage: "실기",
-    registrations: round.practicalReg ? [{ period: round.practicalReg, extra: false }] : [],
-    exam: round.practicalExam,
-  };
-  return [written, practical].filter((s) => s.registrations.length > 0 || s.exam !== null);
+  return stagesOf(round)
+    .map((stage) => ({
+      stage: stage.label,
+      registrations: stage.registrations.map((r) => ({
+        period: r.period,
+        extra: r.isExtra,
+      })),
+      exam: stage.exam,
+    }))
+    .filter((s) => s.registrations.length > 0 || s.exam !== null);
 }
 
 function findOpenRegistration(stages: StagePlan[], today: IsoDate): RoundStatus | null {
@@ -69,7 +67,10 @@ function findCurrentStage(stages: StagePlan[], today: IsoDate): RoundStatus | nu
 
     const firstStart = earliestStart(plan.registrations);
     const beforeRegistration = firstStart !== null && today < firstStart;
-    return { badge: beforeRegistration ? "접수 예정" : "마감", stage: plan.stage };
+    return {
+      badge: beforeRegistration ? "접수 예정" : "마감",
+      stage: plan.stage,
+    };
   }
   return null;
 }
@@ -92,18 +93,14 @@ export interface ScheduleEvent {
 
 /** 회차의 주요 날짜를 시간순으로 */
 export function roundEvents(round: ExamRound): ScheduleEvent[] {
-  const candidates: [IsoDate | null | undefined, string][] = [
-    [round.writtenReg?.start, "필기 원서접수 시작"],
-    [round.writtenReg?.end, "필기 원서접수 마감"],
-    [round.writtenRegExtra?.start, "필기 추가접수 시작"],
-    [round.writtenRegExtra?.end, "필기 추가접수 마감"],
-    [round.writtenExam?.start, "필기시험 시작"],
-    [round.writtenPass, "필기 합격발표"],
-    [round.practicalReg?.start, "실기 원서접수 시작"],
-    [round.practicalReg?.end, "실기 원서접수 마감"],
-    [round.practicalExam?.start, "실기시험 시작"],
-    [round.finalPass, "최종 합격발표"],
-  ];
+  const candidates: [IsoDate | null | undefined, string][] = stagesOf(round).flatMap((stage) => [
+    ...stage.registrations.flatMap((r): [IsoDate, string][] => [
+      [r.period.start, `${r.label} 시작`],
+      [r.period.end, `${r.label} 마감`],
+    ]),
+    [stage.exam?.start, `${stage.examLabel} 시작`] as [IsoDate | undefined, string],
+    [stage.pass, stage.passLabel] as [IsoDate | null, string],
+  ]);
   return candidates
     .filter((c): c is [IsoDate, string] => Boolean(c[0]))
     .map(([date, label]) => ({ date, label, round }))
