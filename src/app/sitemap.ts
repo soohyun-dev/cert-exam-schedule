@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { examPagePath, getQualifications, getRefreshedAt } from "@/lib/data/repository";
+import { examPagePath, getQualifications, getRefreshedAt, getSeasonYears, seasonPagePath } from "@/lib/data/repository";
+import { GRADES } from "@/lib/data/types";
 import { SITE } from "@/lib/site";
 import { RANKING_TOPICS } from "@/lib/stats/topics";
 
@@ -23,5 +24,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "weekly",
     priority: 0.7,
   }));
-  return [...staticPages, ...examPages];
+  const seasonPages: MetadataRoute.Sitemap = getSeasonYears().flatMap((year) => [
+    { url: `${SITE.url}${seasonPagePath(year)}`, lastModified, changeFrequency: "daily" as const, priority: 0.8 },
+    ...GRADES.map((grade) => ({ url: `${SITE.url}${seasonPagePath(year, grade)}`, lastModified, changeFrequency: "daily" as const, priority: 0.7 })),
+  ]);
+  return [...staticPages, ...seasonPages, ...examPages];
 }

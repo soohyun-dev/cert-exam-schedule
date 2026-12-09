@@ -1,0 +1,26 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("연도별 시험일정", () => {
+  test("메인 → 연도 페이지 → 등급 페이지로 이동하고, 등급마다 정기 회차나 공고 전 안내가 보인다", async ({ page }) => {
+    await page.goto("/");
+    const yearLink = page.getByRole("link", { name: /^\d{4} 시험일정$/ }).first();
+    const yearLabel = (await yearLink.textContent())!.slice(0, 4);
+    await yearLink.click();
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${yearLabel} 자격증 시험일정`);
+    await expect(page.getByRole("heading", { name: "등급별 시험일정" })).toBeVisible();
+
+    await page.getByRole("link", { name: /^기사/ }).first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${yearLabel} 기사 시험일정`);
+    await expect(page.getByRole("link", { name: "기사", exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByText(/정기 시험 \d+회|아직 공고 전입니다/).first()).toBeVisible();
+  });
+
+  test("기능사 페이지는 상시 시험 종목을 따로 모아 종목 페이지로 연결한다", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: /^\d{4} 시험일정$/ }).first().click();
+    await page.getByRole("link", { name: /^기능사/ }).first().click();
+    const continuous = page.getByRole("region", { name: /상시 시험/ });
+    await expect(continuous.getByRole("link", { name: /제빵기능사/ })).toHaveAttribute("href", `/exam/${encodeURIComponent("제빵기능사")}`);
+  });
+});
