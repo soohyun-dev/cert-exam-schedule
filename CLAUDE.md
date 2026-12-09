@@ -35,10 +35,11 @@ src/lib/data/       API 응답 → 도메인 타입 (types, schedule, qualificat
 src/lib/http/       fetchText(재시도) · rateLimiter(동시성·간격 제한)
 src/lib/schedule/   날짜·상태 배지·D-day·회차 묶음·메인 섹션 순수 로직 (+ useSeoulToday 클라이언트 훅)
 src/lib/search/     한글 초성 검색
+src/lib/favorites/  즐겨찾기 저장·색인 훅
 src/lib/stats/      응시자 통계: XML 파싱·이어 받기 갱신·순위 계산
 src/lib/calendar/   캘린더 일정·.ics(RFC 5545)·구글 캘린더 링크
 src/lib/seo/        페이지 메타데이터(OG)·JSON-LD·OG 이미지 렌더러
-src/components/     exam/(상세), home/(메인), calendar/(연간 달력), search/(검색), ads/(광고 자리), common/(공용)
+src/components/     shell/(화면 틀), ui/(제목), exam/(상세), home/(메인), calendar/(연간 달력), ranking/(순위), favorites/(내 종목), freshness/(데이터 상태), search/(검색), ads/(광고 자리), common/(공용)
 src/app/            라우트
 fixtures/           실제 API 응답 원문 (테스트 입력)
 docs/API.md         API 실제 동작 기록
@@ -49,7 +50,13 @@ docs/API.md         API 실제 동작 기록
 - 데이터 흐름(사이트): `repository.ts`가 스냅샷을 읽음 → 페이지. **사이트 코드에서 API를 직접 부르지 말 것.**
 - 상태 배지·D-day는 **클라이언트에서** 현재 날짜로 계산함(`useSeoulToday`). 페이지는 하루 동안 캐시되므로 서버에서 계산하면 자정 경계가 틀림.
 - 정적 생성: 페이지·`/api/ics/[slug]` 피드·종목별 OG 이미지 모두 `generateStaticParams` + `dynamicParams = false`로 빌드 때 만든다(서버리스 런타임에서 파일을 읽지 않게).
-- 클라이언트에서 그리는 영역(오늘 날짜 필요)은 자리표시를 실제와 같은 크기로 잡아 CLS를 막는다. 밝은 화면만 지원함(다크 모드 없음, `dark:` 클래스 쓰지 말 것). 배경은 연한 민트, 카드는 흰색. 로고는 `src/lib/brand/logo.ts`의 SVG 하나를 헤더·아이콘·OG 이미지가 같이 씀.
+- 클라이언트에서 그리는 영역(오늘 날짜 필요)은 자리표시를 실제와 같은 크기로 잡아 CLS를 막는다. 밝은 화면만 지원함(다크 모드 없음, `dark:` 클래스 쓰지 말 것). 로고는 `src/lib/brand/logo.ts`의 SVG 하나를 헤더·아이콘·OG 이미지가 같이 씀.
+- 디자인 시스템(자체 제작, 특정 서비스 UI·폰트·로고를 복제하지 않음): 색은 `globals.css` `@theme` 토큰만 씀 — `ink/sub/faint/line/canvas`, 민트·초록 `brand/brand-strong/brand-soft/brand-bright`, `info/warn/bad`(+`-soft`). Tailwind 기본 회색·색상 팔레트(zinc, emerald 등)를 직접 쓰지 말 것. `faint`는 장식 전용(글자에 쓰면 대비 부족).
+  - 카드: 테두리 없는 `rounded-card bg-white`, 배경 `canvas`. 숫자는 `num` 유틸리티, 로딩은 `skeleton`, 등장은 `animate-rise`, 누름은 `press`(버튼은 전역 적용).
+  - 틀: `components/shell/AppShell`(데스크톱 왼쪽 사이드바 + 전체 너비 본문, 모바일 상단 바 + 하단 탭바). 페이지 제목은 `components/ui/headers`의 `PageHeader`, 섹션 제목은 `SectionHeader`.
+  - 모바일 화면 밖 끌림 방지: html/body `overscroll-behavior-y: none`.
+- 즐겨찾기(내 종목): `lib/favorites` — localStorage(`cert-exam-schedule:favorites:v1`)에만 저장, 서버 전송 없음. 일정은 정적 색인 `/api/favorite-schedules`를 즐겨찾기가 있을 때만 받음.
+- 데이터 확인 시각: 스냅샷 `checkedAt`(변경 없어도 매일 확인 성공 시 갱신) → 메인 배지·데이터 상태 카드. 기록이 없으면 `refreshedAt`.
 - 커서: 버튼·탭·summary의 손가락 커서와 비활성 버튼의 금지 커서는 `globals.css`에서 전역으로 줌. 요소마다 `cursor-pointer`를 붙이지 말 것.
 - 광고: `AdSlot`은 `NEXT_PUBLIC_ADS_ENABLED=true`일 때만 빈 칸을 그린다. 켜기 전에 소개 페이지 개인정보 안내를 고칠 것.
 - API 실패 시: 실패한 (종목, 연도)는 예전 스냅샷 데이터와 그 받은 시각(`fetchedAt`)을 유지함. 예전 데이터도 없으면 `unavailable`(화면에서 "미공고"와 구분). 불완전한 항목이 있으면 다음 날 다시 전체 갱신.
