@@ -5,6 +5,7 @@ import {
   defaultMonthOn,
   firstDateOf,
   gradeSeason,
+  registrationBarsOf,
   registrationHighlightOn,
   registrationsByMonth,
   registrationStateOn,
@@ -109,5 +110,29 @@ describe("season", () => {
     it("다 지났으면 둘 다 없음", () => {
       expect(registrationHighlightOn(months, "2027-12-01")).toEqual({ open: [], next: null });
     });
+  });
+
+  it("registrationBarsOf: 단계까지 적고, 이름·기간이 같은 접수는 한 막대로 합친다", () => {
+    const row = (key: string, groupLabel: string, stageLabel: string, start: string, end: string) => ({
+      key,
+      groupLabel,
+      title: "",
+      stageLabel,
+      period: { start, end },
+      href: "/",
+    });
+    const bars = registrationBarsOf([
+      row("1", "공인중개사", "1차", "2026-08-03", "2026-10-02"),
+      row("2", "공인중개사", "2차", "2026-08-03", "2026-10-02"),
+      row("3", "기사·산업기사", "필기", "2026-07-20", "2026-07-23"),
+      row("4", "기사·산업기사", "필기 추가", "2026-08-01", "2026-08-02"),
+    ]);
+    expect(bars.map((b) => b.label)).toEqual(["공인중개사 1차·2차", "기사·산업기사 필기", "기사·산업기사 필기 추가"]);
+  });
+
+  it("registrationsByMonth: 추가접수는 단계 이름에 '추가'를 붙인다", () => {
+    const withExtra = { ...first, writtenRegExtra: { start: "2027-01-24", end: "2027-01-25" } };
+    const months = registrationsByMonth(regularGroups([{ qualification: qualification("전기기사", "기사"), rounds: [withExtra] }]), 2027);
+    expect(months[0].rows.map((r) => r.stageLabel)).toEqual(["필기", "필기 추가"]);
   });
 });

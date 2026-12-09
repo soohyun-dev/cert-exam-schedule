@@ -4,10 +4,12 @@ import Link from "next/link";
 import type { IsoDate } from "@/lib/data/types";
 import { monthGrid } from "@/lib/schedule/calendarView";
 import {
+  registrationBarsOf,
   registrationStateOn,
+  type RegistrationBar,
   type RegistrationRow,
 } from "@/lib/schedule/season";
-import { layoutWeek, uniqueBars, type BarItem } from "@/lib/schedule/weekBars";
+import { layoutWeek } from "@/lib/schedule/weekBars";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 // 달마다 4~6주로 높이가 바뀌면 옆 목록과 어긋나므로 항상 6주 칸을 그린다
@@ -15,9 +17,6 @@ const VISIBLE_WEEKS = 6;
 /** 한 주에 그릴 막대 줄 수. 넘치면 날짜 칸에 "+N" */
 const MAX_LANES = 3;
 
-interface CalendarBar extends BarItem {
-  href: string;
-}
 
 interface RegistrationCalendarProps {
   year: number;
@@ -32,11 +31,6 @@ interface RegistrationCalendarProps {
   onMove: (delta: -1 | 1) => void;
 }
 
-/** 목록 줄과 달력 막대를 잇는 키: 이름과 기간이 같으면 같은 막대 */
-export function barKeyOf(row: RegistrationRow): string {
-  return `${row.groupLabel}|${row.period.start}|${row.period.end}`;
-}
-
 /** 고른 달의 달력. 원서접수 기간을 날짜 칸을 가로지르는 막대로 그린다 */
 export function RegistrationCalendar({
   year,
@@ -49,14 +43,7 @@ export function RegistrationCalendar({
   onMove,
 }: RegistrationCalendarProps) {
   const weeks = paddedWeeks(year, month);
-  const bars = uniqueBars(
-    rows.map((row): CalendarBar => ({
-      key: barKeyOf(row),
-      label: row.groupLabel,
-      period: row.period,
-      href: row.href,
-    })),
-  );
+  const bars = registrationBarsOf(rows);
 
   return (
     <div className="rounded-card bg-white p-4">
@@ -118,7 +105,7 @@ function Week({
   hoveredBarKey,
 }: {
   week: (IsoDate | null)[];
-  bars: CalendarBar[];
+  bars: RegistrationBar[];
   today: IsoDate | null;
   hoveredBarKey: string | null;
 }) {
@@ -206,7 +193,7 @@ function barShape({
   return `${continuesBefore ? "rounded-l-none" : "rounded-l-md"} ${continuesAfter ? "rounded-r-none" : "rounded-r-md"}`;
 }
 
-function barStyle(bar: CalendarBar, today: IsoDate | null): string {
+function barStyle(bar: RegistrationBar, today: IsoDate | null): string {
   if (!today) return "bg-canvas text-ink";
   const state = registrationStateOn(bar.period, today);
   if (state.kind === "open") return "bg-brand-soft text-brand-strong";
