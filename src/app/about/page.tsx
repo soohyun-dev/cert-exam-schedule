@@ -46,7 +46,7 @@ export default function AboutPage() {
     <article className="animate-rise space-y-6">
       <PageHeader
         title="소개"
-        description={`${SITE.name}은 기능사·산업기사·기사·기술사 등 국가기술자격과 세무사·공인노무사 등 국가전문자격 시험일정을 종목별로 한눈에 보여주는 사이트입니다.`}
+        description={`${SITE.name}는 기능사·산업기사·기사·기술사 등 국가기술자격과 세무사·공인노무사 등 국가전문자격 시험일정을 종목별로 한눈에 보여주는 사이트입니다.`}
       />
       <DataStatusCard status={getDataStatus()} hasAboutLink={false} />
       {/* 카드는 넓은 화면에서 두 열 (순서대로 채워지도록 column 레이아웃) */}

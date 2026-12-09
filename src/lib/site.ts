@@ -11,7 +11,7 @@ function resolveSiteUrl(): string {
 }
 
 export const SITE = {
-  name: "시험달력",
+  name: "시험모아",
   /**
    * 검색엔진에 알려 주는 다른 이름. 사람들이 실제로 치는 말("자격증 시험일정")이라
    * 브랜드 이름에 없는 핵심 검색어를 사이트 이름 정보로 보완한다.

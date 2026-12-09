@@ -50,10 +50,10 @@ describe("serializeJsonLd", () => {
 
 describe("websiteJsonLd", () => {
   it("사이트 이름과 다른 이름, 메인 주소", () => {
-    expect(websiteJsonLd({ name: "시험달력", alternateName: "자격증 시험일정", url: "https://example.com" })).toEqual({
+    expect(websiteJsonLd({ name: "시험모아", alternateName: "자격증 시험일정", url: "https://example.com" })).toEqual({
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: "시험달력",
+      name: "시험모아",
       alternateName: "자격증 시험일정",
       url: "https://example.com/",
     });
