@@ -17,6 +17,28 @@ test.describe("메인", () => {
     await expect(engineerCard.getByRole("link", { name: "정보처리기사" })).toBeVisible();
   });
 
+  test("자격 구분 탭으로 국가기술·전문자격을 나눠 본다", async ({ page }) => {
+    // 공인노무사 2026 제35회 1차 원서접수 03.30~04.03
+    await openHomeAt(page, "2026-03-31T10:00:00");
+    const openSection = page.getByRole("region", { name: "지금 원서접수 중" });
+    const laborCard = openSection.getByTestId("round-group").filter({ hasText: "공인노무사 2026년 제35회" });
+    const tabs = page.getByRole("tablist", { name: "자격 구분" });
+    await expect(laborCard).toContainText("1차 원서접수");
+
+    await tabs.getByRole("tab", { name: "전문자격" }).click();
+    await expect(laborCard).toBeVisible();
+    await expect(openSection.getByTestId("round-group").filter({ hasText: /기사|기능사/ })).toHaveCount(0);
+
+    await tabs.getByRole("tab", { name: "국가기술" }).click();
+    await expect(laborCard).toHaveCount(0);
+  });
+
+  test("메인 바로가기에 인기 전문자격", async ({ page }) => {
+    await openHomeAt(page, "2026-12-08T12:00:00");
+    await page.getByRole("link", { name: "공인중개사", exact: true }).first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("공인중개사");
+  });
+
   test("이번 달 시험 섹션 제목에 현재 월을 쓴다", async ({ page }) => {
     await openHomeAt(page, "2026-05-10T10:00:00");
     await expect(page.getByRole("heading", { name: /^5월 시험/ })).toBeVisible();

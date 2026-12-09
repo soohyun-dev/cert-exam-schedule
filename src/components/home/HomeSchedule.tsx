@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { formatDday } from "@/lib/schedule/date";
 import {
   examsThisMonth,
@@ -11,13 +11,28 @@ import {
   type GroupWindow,
 } from "@/lib/schedule/home";
 import type { ExamKind } from "@/lib/schedule/windows";
-import type { IsoDate } from "@/lib/data/types";
+import { categoryOf, type IsoDate, type QualificationCategory } from "@/lib/data/types";
 import type { RoundGroup } from "@/lib/schedule/roundGroups";
 import { useSeoulToday } from "@/lib/schedule/useSeoulToday";
 import { MyExams } from "@/components/favorites/MyExams";
+import { SegmentedControl, type SegmentOption } from "@/components/ui/SegmentedControl";
 import { HomeSection, type HomeSubgroup } from "./HomeSection";
 import { RoundGroupCard, type CardTone } from "./RoundGroupCard";
 import { SummaryTiles, type SummaryTile } from "./SummaryTiles";
+
+type CategoryFilter = "all" | QualificationCategory;
+
+const CATEGORY_OPTIONS: SegmentOption<CategoryFilter>[] = [
+  { value: "all", label: "전체" },
+  { value: "T", label: "국가기술" },
+  { value: "S", label: "전문자격" },
+];
+
+/** 묶음은 한 구분의 종목만 담는다 (국가전문자격 회차는 단계 정보가 있어 국가기술 회차와 일정이 같을 수 없음) */
+function filterByCategory(groups: RoundGroup[], category: CategoryFilter): RoundGroup[] {
+  if (category === "all") return groups;
+  return groups.filter((group) => group.grades.some((grade) => categoryOf(grade) === category));
+}
 
 /** 마감까지 이 일수 이하면 강조 */
 const URGENT_DAYS = 2;
@@ -81,31 +96,37 @@ interface HomeScheduleProps {
 }
 
 /** 오늘 기준 요약 + 접수 중 / 다가오는 접수 / 이번 달 시험. 현재 날짜가 필요해 브라우저에서 계산한다 */
-export function HomeSchedule({ groups, hero }: HomeScheduleProps) {
+export function HomeSchedule({ groups: allGroups, hero }: HomeScheduleProps) {
   const today = useSeoulToday();
+  const [category, setCategory] = useState<CategoryFilter>("all");
+  const groups = filterByCategory(allGroups, category);
 
   const open = today ? openRegistrations(groups, today) : [];
   const upcoming = today ? upcomingRegistrations(groups, today) : [];
   const exams = today ? examsThisMonth(groups, today) : [];
+  // 맨 위 요약은 "오늘 한눈에"라 구분 선택과 관계없이 전체 기준
+  const totals = today
+    ? { open: openRegistrations(allGroups, today).length, upcoming: upcomingRegistrations(allGroups, today).length, exams: examsThisMonth(allGroups, today).length }
+    : null;
   const month = today ? Number(today.slice(5, 7)) : null;
 
   const tiles: SummaryTile[] = [
     {
       targetId: SECTION_IDS.open,
       label: "지금 원서접수 중",
-      count: today ? open.length : null,
+      count: totals?.open ?? null,
       caption: "마감 전에 접수하세요",
     },
     {
       targetId: SECTION_IDS.upcoming,
       label: "다가오는 접수",
-      count: today ? upcoming.length : null,
+      count: totals?.upcoming ?? null,
       caption: `${UPCOMING_REGISTRATION_DAYS}일 안에 시작`,
     },
     {
       targetId: SECTION_IDS.exams,
       label: month ? `${month}월 시험` : "이번 달 시험",
-      count: today ? exams.length : null,
+      count: totals?.exams ?? null,
       caption: "이번 달에 걸친 시험",
     },
   ];
@@ -123,6 +144,7 @@ export function HomeSchedule({ groups, hero }: HomeScheduleProps) {
       ) : (
         <>
           <MyExams today={today} />
+          <SegmentedControl label="자격 구분" options={CATEGORY_OPTIONS} value={category} onChange={setCategory} className="sm:w-[360px]" />
           <HomeSection
             id={SECTION_IDS.open}
             title="지금 원서접수 중"
