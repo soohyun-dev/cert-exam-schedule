@@ -5,16 +5,18 @@ import { SidebarFavorites } from "@/components/favorites/SidebarFavorites";
 import { QualificationSearch } from "@/components/search/QualificationSearch";
 import { getQualifications, getSearchItems } from "@/lib/data/repository";
 import { SITE } from "@/lib/site";
+import { MobileMenuButton } from "./MobileMenuButton";
 import { SidebarDirectory } from "./SidebarDirectory";
+import { SidebarPanel } from "./SidebarPanel";
 import { BottomTabBar, SideNav } from "./SideNav";
 /**
  * 화면 틀: 데스크톱(lg 이상)은 왼쪽 고정 사이드바 + 전체 너비 본문,
- * 모바일은 상단 로고 바 + 하단 탭바.
+ * 모바일은 상단 로고 바(메뉴 버튼 → 같은 사이드바가 서랍으로) + 하단 탭바.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-white lg:flex">
+      <SidebarPanel>
         <div className="space-y-4 px-4 pt-6 pb-4">
           <Link href="/" aria-label={`${SITE.name} 홈`} className="press ml-1 inline-flex rounded-xl">
             <Logo />
@@ -29,12 +31,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         <p className="border-t border-line px-5 py-4 text-[11px] leading-relaxed text-sub">
           공공데이터포털 · 한국산업인력공단 데이터. 큐넷 공고 기준, 참고용.
         </p>
-      </aside>
+      </SidebarPanel>
 
-      <header className="sticky top-0 z-20 flex h-14 items-center border-b border-line bg-white/95 px-5 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-white/95 px-5 backdrop-blur lg:hidden">
         <Link href="/" aria-label={`${SITE.name} 홈`} className="press rounded-xl">
           <Logo />
         </Link>
+        <MobileMenuButton />
       </header>
 
       <div className="lg:pl-60">

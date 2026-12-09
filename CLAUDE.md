@@ -53,7 +53,7 @@ docs/API.md         API 실제 동작 기록
 - 클라이언트에서 그리는 영역(오늘 날짜 필요)은 자리표시를 실제와 같은 크기로 잡아 CLS를 막는다. 밝은 화면만 지원함(다크 모드 없음, `dark:` 클래스 쓰지 말 것). 로고는 `src/lib/brand/logo.ts`의 SVG 하나를 헤더·아이콘·OG 이미지가 같이 씀.
 - 디자인 시스템(자체 제작, 특정 서비스 UI·폰트·로고를 복제하지 않음): 색은 `globals.css` `@theme` 토큰만 씀 — `ink/sub/faint/line/canvas`, 민트·초록 `brand/brand-strong/brand-soft/brand-bright`, `info/warn/bad`(+`-soft`). Tailwind 기본 회색·색상 팔레트(zinc, emerald 등)를 직접 쓰지 말 것. `faint`는 장식 전용(글자에 쓰면 대비 부족).
   - 카드: 테두리 없는 `rounded-card bg-white`, 배경 `canvas`. 숫자는 `num` 유틸리티, 로딩은 `skeleton`, 등장은 `animate-rise`, 누름은 `press`(버튼은 전역 적용).
-  - 틀: `components/shell/AppShell`(데스크톱 왼쪽 사이드바 + 전체 너비 본문, 모바일 상단 바 + 하단 탭바). 페이지 제목은 `components/ui/headers`의 `PageHeader`, 섹션 제목은 `SectionHeader`.
+  - 틀: `components/shell/AppShell`(데스크톱 왼쪽 사이드바 + 전체 너비 본문, 모바일 상단 바 + 하단 탭바). 모바일은 상단 바 메뉴 버튼으로 같은 사이드바를 서랍으로 엶(`SidebarPanel`, 내용을 두 번 그리지 않음). 페이지 제목은 `components/ui/headers`의 `PageHeader`, 섹션 제목은 `SectionHeader`.
   - 모바일 화면 밖 끌림 방지: html/body `overscroll-behavior-y: none`.
 - 즐겨찾기(내 종목): `lib/favorites` — localStorage(`cert-exam-schedule:favorites:v1`)에만 저장, 서버 전송 없음. 일정은 정적 색인 `/api/favorite-schedules`를 즐겨찾기가 있을 때만 받음.
 - 데이터 확인 시각: 스냅샷 `checkedAt`(변경 없어도 매일 확인 성공 시 갱신) → 메인 배지·데이터 상태 카드. 기록이 없으면 `refreshedAt`.
