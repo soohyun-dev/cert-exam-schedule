@@ -3,6 +3,10 @@
   // 정적 내보내기(out/)만 올리는 Worker. 서버 코드가 없어 무료 플랜의 코드 크기·CPU 한도와 무관하다.
   "name": "cert-exam-schedule",
   "compatibility_date": "2026-12-01",
+  // 운영 주소는 exammoa.kr 하나. workers.dev·미리보기 주소는 같은 내용이 중복 색인되지 않게 끈다.
+  "routes": [{ "pattern": "exammoa.kr", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./out",
     // /exam/세무사 → exam/세무사.html
