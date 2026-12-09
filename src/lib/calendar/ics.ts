@@ -6,6 +6,12 @@ import type { CalendarAlarm, CalendarEvent } from "./events";
 const MAX_LINE_OCTETS = 75;
 const CRLF = "\r\n";
 const PRODUCT_ID = "-//cert-exam-schedule//KR";
+/**
+ * 일정마다 회차·단계를 적는 사용자 정의 속성(RFC 5545의 X- 속성, 캘린더 앱은 무시한다).
+ * 브라우저에서 구독 피드를 받아 원하는 회차·단계만 남길 때 읽는다.
+ */
+const ROUND_PROPERTY = "X-EXAMMOA-ROUND";
+const STAGE_PROPERTY = "X-EXAMMOA-STAGE";
 
 export interface CalendarOptions {
   name: string;
@@ -46,6 +52,8 @@ function eventLines(event: CalendarEvent, stamp: string): string[] {
     `SUMMARY:${escapeText(event.title)}`,
     `DESCRIPTION:${escapeText(event.description)}`,
     "TRANSP:TRANSPARENT",
+    `${ROUND_PROPERTY}:${event.roundKey}`,
+    `${STAGE_PROPERTY}:${escapeText(event.stage)}`,
     ...event.alarms.flatMap(alarmLines),
     "END:VEVENT",
   ];
@@ -96,4 +104,31 @@ export function foldLine(line: string): string {
 /** 내려받는 .ics 파일 이름. 링크의 download 속성과 응답 헤더가 같은 이름을 쓴다 */
 export function calendarFileName(qualificationName: string): string {
   return `${qualificationName}-시험일정.ics`;
+}
+
+export interface IcsEventMeta {
+  roundKey: string;
+  stage: string;
+}
+
+/**
+ * buildIcs로 만든 문서에서 조건에 맞는 일정만 남기고 캘린더 이름을 바꾼다.
+ * 구독 피드를 브라우저에서 받아 "원하는 회차·단계만" 파일로 만들 때 쓴다.
+ */
+export function filterIcsEvents(ics: string, keep: (meta: IcsEventMeta) => boolean, calendarName: string): string {
+  const unfolded = ics.replace(/\r\n[ \t]/g, "");
+  const [head, ...rest] = unfolded.split("BEGIN:VEVENT\r\n");
+  const blocks = rest.map((block) => block.replace(/END:VCALENDAR\r\n$/, ""));
+  const kept = blocks.filter((block) => keep({ roundKey: propertyOf(block, ROUND_PROPERTY), stage: propertyOf(block, STAGE_PROPERTY) }));
+  const renamedHead = head.replace(/^X-WR-CALNAME:[^\r\n]*/m, `X-WR-CALNAME:${escapeText(calendarName)}`);
+  const document = [renamedHead, ...kept.map((block) => `BEGIN:VEVENT\r\n${block}`), "END:VCALENDAR\r\n"].join("");
+  return document
+    .split(CRLF)
+    .map((line) => (line ? foldLine(line) : line))
+    .join(CRLF);
+}
+
+function propertyOf(block: string, name: string): string {
+  const match = block.match(new RegExp(`^${name}:([^\\r\\n]*)`, "m"));
+  return match ? match[1].replace(/\\([,;\\])/g, "$1") : "";
 }

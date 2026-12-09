@@ -23,6 +23,10 @@ export interface CalendarEvent {
   end: IsoDate;
   description: string;
   alarms: CalendarAlarm[];
+  /** 회차 키. 예: "2026-1" (원하는 회차만 고를 때 씀) */
+  roundKey: string;
+  /** 단계. 예: "필기", "실기", "1차" (단계별 구독·선택에 씀) */
+  stage: string;
 }
 
 type EventKind = "registration" | "exam" | "pass";
@@ -55,6 +59,7 @@ interface DatedEvent {
   uidKey: string;
   label: string;
   period: Period;
+  stage: string;
 }
 
 /** 회차의 모든 일정 (접수·시험·발표). ID 조각은 stagesOf가 정한 값 */
@@ -65,6 +70,7 @@ function eventPeriods(round: ExamRound): DatedEvent[] {
       uidKey: r.uidKey,
       label: r.label,
       period: r.period,
+      stage: stage.label,
     })),
     ...(stage.exam
       ? [
@@ -73,6 +79,7 @@ function eventPeriods(round: ExamRound): DatedEvent[] {
             uidKey: stage.examUidKey,
             label: stage.examLabel,
             period: stage.exam,
+            stage: stage.label,
           },
         ]
       : []),
@@ -83,6 +90,7 @@ function eventPeriods(round: ExamRound): DatedEvent[] {
             uidKey: stage.passUidKey,
             label: stage.passLabel,
             period: { start: stage.pass, end: stage.pass },
+            stage: stage.label,
           },
         ]
       : []),
@@ -101,7 +109,7 @@ export function toCalendarEvents(
   context: EventContext,
 ): CalendarEvent[] {
   return rounds.flatMap((round) =>
-    eventPeriods(round).map(({ kind, uidKey, label, period }) => ({
+    eventPeriods(round).map(({ kind, uidKey, label, period, stage }) => ({
       uid: `${qualification.jmCd}-${round.year}-${round.round}-${uidKey}@${UID_DOMAIN}`,
       title: `[${qualification.name}] ${round.year}년 제${round.round}회 ${label}`,
       start: period.start,
@@ -112,6 +120,39 @@ export function toCalendarEvents(
         context.pageUrl,
       ].join("\n"),
       alarms: alarmsOf(kind, `${qualification.name} ${label}`),
+      roundKey: roundKeyOf(round),
+      stage,
     })),
   );
+}
+
+export function roundKeyOf(round: Pick<ExamRound, "year" | "round">): string {
+  return `${round.year}-${round.round}`;
+}
+
+/** 일정에 나오는 단계들 (처음 나온 순서). 단계가 하나뿐이면 단계별 구독이 필요 없다 */
+export function stagesOfEvents(events: CalendarEvent[]): string[] {
+  return [...new Set(events.map((event) => event.stage))];
+}
+
+/** 원하는 일정만 고를 때 보여 줄 회차 */
+export interface SelectableRound {
+  key: string;
+  /** 예: "2026년 제1회" */
+  label: string;
+  /** 그 회차에 있는 단계 */
+  stages: string[];
+}
+
+/** 아직 끝나지 않은 일정이 있는 회차 (지난 회차는 고를 필요가 없다) */
+export function selectableRounds(events: CalendarEvent[], today: IsoDate): SelectableRound[] {
+  const rounds = new Map<string, SelectableRound>();
+  for (const event of events) {
+    if (event.end < today) continue;
+    const [year, round] = event.roundKey.split("-");
+    const entry = rounds.get(event.roundKey) ?? { key: event.roundKey, label: `${year}년 제${round}회`, stages: [] };
+    if (!entry.stages.includes(event.stage)) entry.stages.push(event.stage);
+    rounds.set(event.roundKey, entry);
+  }
+  return [...rounds.values()];
 }
