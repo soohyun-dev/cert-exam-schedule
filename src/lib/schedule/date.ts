@@ -43,6 +43,11 @@ export function formatShortDate(date: IsoDate): string {
   return `${m}.${d}(${wd})`;
 }
 
+/** '1.13(화)~1.16(금)', 하루면 '2.7(토)' */
+export function formatShortPeriod({ start, end }: { start: IsoDate; end: IsoDate }): string {
+  return start === end ? formatShortDate(start) : `${formatShortDate(start)}~${formatShortDate(end)}`;
+}
+
 /** 날짜가 속한 달의 첫날·마지막 날 */
 export function monthRangeOf(date: IsoDate): { start: IsoDate; end: IsoDate } {
   const [y, m] = date.split("-").map(Number);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { relativeDayLabel } from "./date";
+import { formatShortPeriod, relativeDayLabel } from "./date";
 
 describe("relativeDayLabel (한국시간 날짜 기준)", () => {
   it("같은 날이면 오늘", () => {
@@ -12,5 +12,12 @@ describe("relativeDayLabel (한국시간 날짜 기준)", () => {
 
   it("이틀 이상이면 N일 전", () => {
     expect(relativeDayLabel("2026-12-05T19:00:00.000Z", "2026-12-09")).toBe("3일 전");
+  });
+});
+
+describe("formatShortPeriod", () => {
+  it("기간은 물결로 잇고, 하루면 날짜 하나", () => {
+    expect(formatShortPeriod({ start: "2027-01-12", end: "2027-01-15" })).toBe("1.12(화)~1.15(금)");
+    expect(formatShortPeriod({ start: "2027-02-07", end: "2027-02-07" })).toBe("2.7(일)");
   });
 });
