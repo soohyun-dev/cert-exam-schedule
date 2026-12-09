@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { AppShell } from "@/components/shell/AppShell";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { siteVerification } from "@/lib/seo/verification";
 import { SITE } from "@/lib/site";
 // Pretendard(OFL): 쓰는 글자 범위의 조각 파일만 받는 동적 서브셋
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
@@ -15,6 +16,10 @@ export const metadata: Metadata = {
   title: { default: HOME_TITLE, template: `%s | ${SITE.name}` },
   // iOS는 manifest 대신 이 값으로 홈 화면 앱 이름·모양을 정한다
   appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" },
+  verification: siteVerification({
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    naver: process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION,
+  }),
 };
 
 export const viewport: Viewport = {
