@@ -1,32 +1,83 @@
 @import "tailwindcss";
 
-:root {
-  /* 밝은 화면만 지원한다. 브라우저 기본 위젯(스크롤바, 폼)도 밝게 */
-  color-scheme: light;
-  /* 아주 연한 민트. 흰 카드가 떠 보이게 */
-  --background: #f5faf7;
-  --foreground: #18181b;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic",
-    "Segoe UI", Roboto, sans-serif;
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  word-break: keep-all;
-}
-
 /*
- * Tailwind v4는 버튼에 cursor: pointer를 주지 않는다. 누를 수 있는 요소는 여기서 한 번에 손가락 커서로 맞춘다
- * (새 버튼에 클래스를 붙이는 걸 잊지 않게). 링크는 브라우저 기본값이 이미 pointer.
+ * 디자인 토큰. 이 사이트 전용 팔레트(초록빛이 도는 회색 + 민트/초록 포인트).
+ * 글자·배경 조합은 모두 WCAG AA(4.5:1) 이상으로 골랐다.
  */
+@theme {
+  --color-ink: #1b2220;
+  --color-sub: #66706c;
+  /* 장식용(아이콘·구분점). 글자에는 쓰지 않는다 */
+  --color-faint: #a3aba7;
+  --color-line: #e4e9e6;
+  --color-canvas: #f2f5f3;
+
+  /* 포인트: 버튼 배경(흰 글자 4.5:1), 글자, 연한 배경, 장식 */
+  --color-brand: #0b875b;
+  --color-brand-strong: #0a7552;
+  --color-brand-soft: #e6f5ee;
+  --color-brand-bright: #14b37d;
+
+  --color-warn: #b45309;
+  --color-warn-soft: #fff4e3;
+  --color-bad: #d0283a;
+  --color-bad-soft: #ffeef0;
+  --color-info: #1d63c9;
+  --color-info-soft: #eaf2ff;
+
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR",
+    "Malgun Gothic", sans-serif;
+
+  --radius-card: 20px;
+
+  --animate-rise: rise 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-shimmer: shimmer 1.2s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+}
+
 @layer base {
+  :root {
+    /* 밝은 화면만 지원한다. 브라우저 기본 위젯(스크롤바, 폼)도 밝게 */
+    color-scheme: light;
+    background: var(--color-canvas);
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    word-break: keep-all;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a,
+  button {
+    touch-action: manipulation;
+  }
+
+  /*
+   * Tailwind v4는 버튼에 cursor: pointer를 주지 않는다. 누를 수 있는 요소는 여기서 한 번에 손가락 커서로 맞춘다
+   * (새 버튼에 클래스를 붙이는 걸 잊지 않게). 링크는 브라우저 기본값이 이미 pointer.
+   */
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   [role="tab"],
@@ -37,5 +88,46 @@ body {
   button:disabled,
   [role="button"][aria-disabled="true"] {
     cursor: not-allowed;
+  }
+
+  /* 누르는 느낌: 버튼과 .press 요소는 눌린 동안 살짝 작아진다 */
+  button:not(:disabled),
+  .press {
+    transition:
+      transform 0.12s ease,
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  button:not(:disabled):active,
+  .press:active {
+    transform: scale(0.97);
+  }
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* 불러오는 동안 보이는 자리표시 */
+@utility skeleton {
+  background-color: #e8ece9;
+  background-image: linear-gradient(90deg, #e8ece9 0%, #f6f8f7 42%, #e8ece9 84%);
+  background-size: 220% 100%;
+  animation: var(--animate-shimmer);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  button:not(:disabled):active,
+  .press:active {
+    transform: none;
   }
 }

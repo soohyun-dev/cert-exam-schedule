@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
+// Pretendard(OFL): 쓰는 글자 범위의 조각 파일만 받는 동적 서브셋
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 
 const HOME_TITLE = `${SITE.name} | 기능사·산업기사·기사 원서접수·시험일·합격발표`;
