@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata = pageMetadata({
   title: "종목 비교 | 시험일정·응시자·합격률 한눈에",
-  description: "국가기술자격 종목 2~3개의 다음 시험일정, 원서접수 기간, 응시자 수, 합격률을 나란히 비교하세요.",
+  description: "자격증 종목 2~3개의 다음 시험일정, 원서접수 기간, 응시자 수, 합격률을 나란히 비교하세요.",
   path: "/compare",
 });
 

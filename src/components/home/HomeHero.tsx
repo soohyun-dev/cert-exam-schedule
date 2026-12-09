@@ -33,10 +33,10 @@ export function HomeHero({
         id="home-title"
         className="mt-1 text-[26px] leading-tight font-bold tracking-tight sm:text-[32px]"
       >
-        국가기술자격 시험일정
+        국가자격 시험일정
       </h1>
       <p className="mt-2 text-[15px] text-sub">
-        기능사·산업기사·기사·기술사 일정을 종목별로 한눈에 확인하세요.
+        기능사·기사·기술사부터 세무사·공인노무사 같은 전문자격까지, 일정을 종목별로 한눈에 확인하세요.
       </p>
       <div className="mt-6">
         <QualificationSearch items={searchItems} />

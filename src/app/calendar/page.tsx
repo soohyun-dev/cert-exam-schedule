@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 export function generateMetadata() {
   const year = seoulYear(new Date());
   return pageMetadata({
-    title: `국가기술자격 시험 달력 ${year} | 등급별 원서접수·시험일·합격발표`,
+    title: `국가자격 시험 달력 ${year} | 등급별 원서접수·시험일·합격발표`,
     description: `${year}년 기능사·산업기사·기사·기술사 원서접수, 시험일, 합격발표 일정을 월별 달력으로 확인하세요.`,
     path: "/calendar",
   });
