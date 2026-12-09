@@ -69,7 +69,7 @@ export function YearCalendar({ groups, firstMonth, lastMonth }: YearCalendarProp
         <section className={`${PANEL} space-y-2 xl:sticky xl:top-8 xl:max-h-[calc(100dvh-4rem)] xl:overflow-y-auto`} aria-label="일정 목록">
           <h3 className="text-[15px] font-bold">
             {selectedDate ? `${Number(selectedDate.slice(5, 7))}월 ${Number(selectedDate.slice(8))}일 일정` : `${monthNumber}월 전체 일정`}{" "}
-            <span className="text-brand-strong">{visibleItems.length}</span>
+            <span className="text-brand-strong">{visibleItems.length}</span>건
           </h3>
           <AgendaList items={visibleItems} emptyMessage={selectedDate ? "이날은 일정이 없습니다." : "이달에는 일정이 없습니다."} />
         </section>
