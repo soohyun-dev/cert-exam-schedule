@@ -12,7 +12,8 @@
     "test:live": "node --env-file=.env.local node_modules/vitest/vitest.mjs run -c vitest.live.config.mts",
     "test:e2e": "playwright test",
     "snapshot": "tsx --env-file-if-exists=.env.local scripts/refresh-snapshot.ts",
-    "stats": "tsx --env-file-if-exists=.env.local scripts/refresh-stats.ts"
+    "stats": "tsx --env-file-if-exists=.env.local scripts/refresh-stats.ts",
+    "check:free-tier": "tsx scripts/check-cloudflare-limits.ts"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",
