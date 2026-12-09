@@ -5,6 +5,7 @@ import { formatDday } from "@/lib/schedule/date";
 import { examsThisMonth, openRegistrations, UPCOMING_REGISTRATION_DAYS, upcomingRegistrations } from "@/lib/schedule/home";
 import type { RoundGroup } from "@/lib/schedule/roundGroups";
 import { useSeoulToday } from "@/lib/schedule/useSeoulToday";
+import { MyExams } from "@/components/favorites/MyExams";
 import { HomeSection } from "./HomeSection";
 import { RoundGroupCard } from "./RoundGroupCard";
 import { SummaryTiles, type SummaryTile } from "./SummaryTiles";
@@ -52,6 +53,7 @@ export function HomeSchedule({ groups, hero }: HomeScheduleProps) {
         <div className="skeleton min-h-screen rounded-card" aria-hidden />
       ) : (
         <>
+          <MyExams today={today} />
           <HomeSection
             id={SECTION_IDS.open}
             title="지금 원서접수 중"

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { PageHeader } from "@/components/ui/headers";
 import type { Qualification } from "@/lib/data/types";
 
@@ -25,6 +26,7 @@ export function ExamHeader({ qualification, year }: { qualification: Qualificati
             <span>{fieldText}</span>
           </span>
         }
+        action={<FavoriteButton item={{ slug: qualification.slug, name }} />}
       />
     </div>
   );

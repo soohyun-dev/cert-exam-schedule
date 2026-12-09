@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
+import { SidebarFavorites } from "@/components/favorites/SidebarFavorites";
 import { POPULAR_QUALIFICATIONS } from "@/lib/data/popular";
 import { examPagePath, getQualifications } from "@/lib/data/repository";
 import { SITE } from "@/lib/site";
@@ -32,6 +33,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         <nav aria-label="주 메뉴" className="flex-1 space-y-8 overflow-y-auto px-3 pb-6">
           <SideNav />
+          <SidebarFavorites />
           <section aria-labelledby="sidebar-popular">
             <h2 id="sidebar-popular" className="px-3 pb-2 text-xs font-semibold text-sub">
               인기 종목

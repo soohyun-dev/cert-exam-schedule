@@ -95,6 +95,35 @@ export function getRoundGroups(thisYear: number): RoundGroup[] {
   return buildRoundGroups(entries, POPULAR_QUALIFICATIONS);
 }
 
+/** 즐겨찾기 화면용: 같은 회차는 한 번만 담고, 종목은 회차 번호 목록으로 가리킨다 (전송량 줄이기) */
+export interface FavoriteScheduleIndex {
+  rounds: ExamRound[];
+  /** slug → rounds의 인덱스들 */
+  bySlug: Record<string, number[]>;
+}
+
+/** 올해·내년 전 종목 일정을 압축한 색인. 즐겨찾기가 있을 때만 브라우저가 받아 간다 */
+export function getFavoriteScheduleIndex(thisYear: number): FavoriteScheduleIndex {
+  const snapshot = loadSnapshot();
+  const rounds: ExamRound[] = [];
+  const indexBySignature = new Map<string, number>();
+  const indexOf = (round: ExamRound) => {
+    const signature = JSON.stringify(round);
+    const known = indexBySignature.get(signature);
+    if (known !== undefined) return known;
+    indexBySignature.set(signature, rounds.push(round) - 1);
+    return rounds.length - 1;
+  };
+
+  const bySlug = Object.fromEntries(
+    snapshot.qualifications.map((qualification) => [
+      qualification.slug,
+      [thisYear, thisYear + 1].flatMap((year) => (getEntry(snapshot, qualification.jmCd, year)?.rounds ?? []).map(indexOf)),
+    ]),
+  );
+  return { rounds, bySlug };
+}
+
 /** 검색용 종목 목록 (클라이언트로 보내므로 필요한 필드만) */
 export function getSearchItems(): SearchItem[] {
   return getQualifications().map(({ name, slug, grade }) => {
