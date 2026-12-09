@@ -7,8 +7,28 @@ import { searchQualifications, type SearchItem } from "@/lib/search/searchQualif
 
 const RESULT_LIMIT = 8;
 
+/** hero: 메인 큰 검색창 / sidebar: 사이드바용 작은 검색창 (접근 이름도 달라 한 화면에 둘이 있어도 구분됨) */
+const VARIANTS = {
+  hero: {
+    label: "종목 검색",
+    placeholder: "종목 검색 (예: 전기기사, ㅈㄱㄱㅅ, 정처기)",
+    input: "rounded-2xl px-4 py-3.5 text-base",
+  },
+  sidebar: {
+    label: "종목 바로가기",
+    placeholder: "종목 바로가기 (초성 가능)",
+    input: "rounded-xl px-3 py-2.5 text-sm",
+  },
+} as const;
+
+interface QualificationSearchProps {
+  items: SearchItem[];
+  variant?: keyof typeof VARIANTS;
+}
+
 /** 종목 검색 (완성형·초성·줄임말). 결과를 고르면 종목 상세로 이동 */
-export function QualificationSearch({ items }: { items: SearchItem[] }) {
+export function QualificationSearch({ items, variant = "hero" }: QualificationSearchProps) {
+  const style = VARIANTS[variant];
   const router = useRouter();
   const listId = useId();
   const [query, setQuery] = useState("");
@@ -44,7 +64,7 @@ export function QualificationSearch({ items }: { items: SearchItem[] }) {
   return (
     <div className="relative">
       <label htmlFor={`${listId}-input`} className="sr-only">
-        종목 검색
+        {style.label}
       </label>
       <input
         id={`${listId}-input`}
@@ -55,19 +75,19 @@ export function QualificationSearch({ items }: { items: SearchItem[] }) {
         aria-activedescendant={isListVisible ? `${listId}-${activeIndex}` : undefined}
         aria-autocomplete="list"
         autoComplete="off"
-        placeholder="종목 검색 (예: 전기기사, ㅈㄱㄱㅅ, 정처기)"
+        placeholder={style.placeholder}
         value={query}
         onChange={(e) => changeQuery(e.target.value)}
         onFocus={() => setIsOpen(true)}
         onBlur={() => setIsOpen(false)}
         onKeyDown={handleKeyDown}
-        className="w-full rounded-2xl border border-line bg-white px-4 py-3.5 text-base shadow-[0_1px_2px_rgba(16,24,20,0.04)] outline-none placeholder:text-sub focus:border-brand focus:ring-4 focus:ring-brand/15"
+        className={`w-full border border-line bg-white shadow-[0_1px_2px_rgba(16,24,20,0.04)] outline-none placeholder:text-sub focus:border-brand focus:ring-4 focus:ring-brand/15 ${style.input}`}
       />
       {isListVisible && (
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-10 mt-2 w-full overflow-hidden rounded-card bg-white py-1 shadow-[0_12px_32px_rgba(16,24,20,0.12)]"
+          className="absolute z-40 mt-2 w-full min-w-64 overflow-hidden rounded-card bg-white py-1 shadow-[0_12px_32px_rgba(16,24,20,0.12)]"
         >
           {results.map((item, index) => (
             <li key={item.slug} id={`${listId}-${index}`} role="option" aria-selected={index === activeIndex}>
@@ -85,7 +105,7 @@ export function QualificationSearch({ items }: { items: SearchItem[] }) {
         </ul>
       )}
       {hasNoResult && (
-        <p className="absolute z-10 mt-2 w-full rounded-card bg-white px-4 py-3 text-sm text-sub shadow-[0_12px_32px_rgba(16,24,20,0.12)]">
+        <p className="absolute z-40 mt-2 w-full rounded-card bg-white px-4 py-3 text-sm text-sub shadow-[0_12px_32px_rgba(16,24,20,0.12)]">
           &lsquo;{query}&rsquo;에 맞는 종목이 없습니다.
         </p>
       )}
