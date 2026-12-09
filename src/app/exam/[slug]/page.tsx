@@ -4,6 +4,7 @@ import { AdSlot } from "@/components/ads/AdSlot";
 import { JsonLd } from "@/components/common/JsonLd";
 import { LastUpdated } from "@/components/common/LastUpdated";
 import { CalendarActions } from "@/components/exam/CalendarActions";
+import { ExamFaq } from "@/components/exam/ExamFaq";
 import { ExamHeader } from "@/components/exam/ExamHeader";
 import { NextEventCard } from "@/components/exam/NextEventCard";
 import { StatsSection } from "@/components/exam/StatsSection";
@@ -21,7 +22,8 @@ import {
 } from "@/lib/data/repository";
 import { seoulYear, toSeoulDate } from "@/lib/schedule/date";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { breadcrumbJsonLd, examEventsJsonLd } from "@/lib/seo/jsonLd";
+import { examFaqs } from "@/lib/seo/faq";
+import { breadcrumbJsonLd, examEventsJsonLd, faqPageJsonLd } from "@/lib/seo/jsonLd";
 import { SITE } from "@/lib/site";
 
 // 전 종목을 스냅샷으로 빌드 때 모두 생성한다. 목록에 없는 slug는 404.
@@ -62,6 +64,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
   const pageUrl = `${SITE.url}${examPagePath(qualification.slug)}`;
   const rounds = schedule.years.flatMap((y) => y.rounds);
   const stats = getQualificationStats(qualification.jmCd);
+  const faqs = examFaqs(qualification.name, schedule.years, stats);
 
   return (
     <article className="animate-rise space-y-8">
@@ -72,6 +75,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
             { name: SITE.name, url: SITE.url },
             { name: qualification.name, url: pageUrl },
           ]),
+          faqPageJsonLd(faqs),
         ]}
       />
       <ExamHeader qualification={qualification} year={year} />
@@ -89,6 +93,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
             <YearSection key={yearSchedule.year} schedule={yearSchedule} qualificationName={qualification.name} renderedOn={renderedOn} />
           ))}
           {stats && <StatsSection name={qualification.name} stats={stats} />}
+          <ExamFaq name={qualification.name} faqs={faqs} />
         </div>
         <aside className="space-y-4 [grid-area:side] 2xl:sticky 2xl:top-8 2xl:self-start" aria-label="캘린더와 안내">
           <CalendarActions
