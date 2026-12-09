@@ -31,7 +31,7 @@ export function MonthGridSkeleton() {
       <WeekdayHeader />
       <div className="grid grid-cols-7 gap-1">
         {Array.from({ length: VISIBLE_WEEKS * WEEKDAYS.length }, (_, i) => (
-          <div key={i} className={`${CELL} skeleton rounded-lg `} />
+          <div key={i} className={`${CELL} skeleton rounded-xl`} />
         ))}
       </div>
     </div>
@@ -87,7 +87,7 @@ function DayCell({ date, isToday, isSelected, categories, onClick }: DayCellProp
       type="button"
       onClick={onClick}
       aria-pressed={isSelected}
-      className={`flex ${CELL} flex-col items-center justify-start gap-1 rounded-lg pt-1.5 text-sm ${
+      className={`flex ${CELL} press flex-col items-center justify-start gap-1 rounded-xl pt-2 text-sm ${
         isSelected ? "bg-ink text-white" : "hover:bg-canvas"
       }`}
     >

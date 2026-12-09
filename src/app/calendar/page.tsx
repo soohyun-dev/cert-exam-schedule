@@ -1,5 +1,6 @@
 import { YearCalendar } from "@/components/calendar/YearCalendar";
 import { LastUpdated } from "@/components/common/LastUpdated";
+import { PageHeader } from "@/components/ui/headers";
 import { getRefreshedAt, getRoundGroups } from "@/lib/data/repository";
 import { seoulYear } from "@/lib/schedule/date";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -16,13 +17,8 @@ export function generateMetadata() {
 export default function CalendarPage() {
   const thisYear = seoulYear(new Date());
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">연간 시험 달력</h1>
-        <p className="mt-1 text-sm text-sub">
-          등급을 고르고 날짜를 누르면 그날 원서접수·시험·합격발표 일정을 볼 수 있습니다.
-        </p>
-      </header>
+    <div className="animate-rise space-y-6">
+      <PageHeader title="연간 시험 달력" description="등급을 고르고 날짜를 누르면 그날 원서접수·시험·합격발표 일정을 볼 수 있습니다." />
       <YearCalendar groups={getRoundGroups(thisYear)} firstMonth={`${thisYear}-01`} lastMonth={`${thisYear + 1}-12`} />
       <LastUpdated at={getRefreshedAt()} />
     </div>

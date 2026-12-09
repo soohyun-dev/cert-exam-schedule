@@ -6,7 +6,7 @@ import { CATEGORY_LABELS, CATEGORY_TAG } from "./categoryStyles";
 /** 일정 목록 (같은 일정 종목은 대표 종목 + 외 N개) */
 export function AgendaList({ items, emptyMessage }: { items: AgendaItem[]; emptyMessage: string }) {
   if (items.length === 0) {
-    return <p className="rounded-card bg-white p-4 text-sm text-sub">{emptyMessage}</p>;
+    return <p className="py-6 text-center text-sm text-sub">{emptyMessage}</p>;
   }
   return (
     <ul className="divide-y divide-line" data-testid="agenda">
