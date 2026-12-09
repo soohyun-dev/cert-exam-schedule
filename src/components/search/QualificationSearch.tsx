@@ -61,13 +61,13 @@ export function QualificationSearch({ items }: { items: SearchItem[] }) {
         onFocus={() => setIsOpen(true)}
         onBlur={() => setIsOpen(false)}
         onKeyDown={handleKeyDown}
-        className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-base outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+        className="w-full rounded-2xl border border-line bg-white px-4 py-3.5 text-base shadow-[0_1px_2px_rgba(16,24,20,0.04)] outline-none placeholder:text-sub focus:border-brand focus:ring-4 focus:ring-brand/15"
       />
       {isListVisible && (
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-10 mt-1 w-full overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-lg"
+          className="absolute z-10 mt-2 w-full overflow-hidden rounded-card bg-white py-1 shadow-[0_12px_32px_rgba(16,24,20,0.12)]"
         >
           {results.map((item, index) => (
             <li key={item.slug} id={`${listId}-${index}`} role="option" aria-selected={index === activeIndex}>
@@ -75,17 +75,17 @@ export function QualificationSearch({ items }: { items: SearchItem[] }) {
                 href={`/exam/${item.slug}`}
                 onMouseDown={(e) => e.preventDefault()} // 클릭 전에 blur로 목록이 닫히지 않게
                 onMouseEnter={() => setActiveIndex(index)}
-                className={`flex items-center justify-between px-4 py-2.5 text-sm ${index === activeIndex ? "bg-zinc-100" : ""}`}
+                className={`flex items-center justify-between px-4 py-2.5 text-sm ${index === activeIndex ? "bg-canvas" : ""}`}
               >
                 <span className="font-medium">{item.name}</span>
-                <span className="text-xs text-zinc-500">{item.grade}</span>
+                <span className="text-xs text-sub">{item.grade}</span>
               </Link>
             </li>
           ))}
         </ul>
       )}
       {hasNoResult && (
-        <p className="absolute z-10 mt-1 w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-500 shadow-lg">
+        <p className="absolute z-10 mt-2 w-full rounded-card bg-white px-4 py-3 text-sm text-sub shadow-[0_12px_32px_rgba(16,24,20,0.12)]">
           &lsquo;{query}&rsquo;에 맞는 종목이 없습니다.
         </p>
       )}

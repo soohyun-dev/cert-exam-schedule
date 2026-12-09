@@ -7,13 +7,13 @@ export const CATEGORY_LABELS: Record<EventCategory, string> = {
 };
 
 export const CATEGORY_DOT: Record<EventCategory, string> = {
-  registration: "bg-emerald-500",
-  exam: "bg-sky-500",
-  result: "bg-amber-500",
+  registration: "bg-brand-bright",
+  exam: "bg-info",
+  result: "bg-warn",
 };
 
 export const CATEGORY_TAG: Record<EventCategory, string> = {
-  registration: "bg-emerald-50 text-emerald-700",
-  exam: "bg-sky-50 text-sky-700",
-  result: "bg-amber-50 text-amber-800",
+  registration: "bg-brand-soft text-brand-strong",
+  exam: "bg-info-soft text-info",
+  result: "bg-warn-soft text-warn",
 };

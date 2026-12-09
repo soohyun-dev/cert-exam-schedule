@@ -63,7 +63,7 @@ export function YearCalendar({ groups, firstMonth, lastMonth }: YearCalendarProp
       <Legend />
 
       <section className="space-y-2" aria-label="일정 목록">
-        <h3 className="text-sm font-semibold text-zinc-600">
+        <h3 className="text-sm font-semibold text-sub">
           {selectedDate ? `${Number(selectedDate.slice(5, 7))}월 ${Number(selectedDate.slice(8))}일 일정` : `${monthNumber}월 전체 일정`}{" "}
           {visibleItems.length}건
         </h3>
@@ -92,7 +92,7 @@ function MonthButton({ label, symbol, disabled, onClick }: { label: string; symb
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="rounded-lg px-3 py-1.5 text-xl hover:bg-zinc-100 disabled:opacity-30"
+      className="rounded-lg px-3 py-1.5 text-xl hover:bg-canvas disabled:opacity-30"
     >
       {symbol}
     </button>
@@ -101,7 +101,7 @@ function MonthButton({ label, symbol, disabled, onClick }: { label: string; symb
 
 function Legend() {
   return (
-    <ul className="flex gap-4 text-xs text-zinc-500">
+    <ul className="flex gap-4 text-xs text-sub">
       {(Object.keys(CATEGORY_LABELS) as (keyof typeof CATEGORY_LABELS)[]).map((category) => (
         <li key={category} className="flex items-center gap-1.5">
           <span className={`h-2 w-2 rounded-full ${CATEGORY_DOT[category]}`} aria-hidden />

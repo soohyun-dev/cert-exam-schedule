@@ -8,7 +8,7 @@ interface YearSectionProps {
   renderedOn: IsoDate;
 }
 
-const NOTICE = "rounded-xl border border-zinc-200 bg-white p-4 text-sm text-zinc-600";
+const NOTICE = "rounded-card bg-white p-4 text-sm text-sub";
 
 export function YearSection({ schedule, qualificationName, renderedOn }: YearSectionProps) {
   const { year, rounds, isUnavailable } = schedule;

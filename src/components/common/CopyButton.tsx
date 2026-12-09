@@ -18,7 +18,7 @@ export function CopyButton({ text, label = "주소 복사" }: { text: string; la
     <button
       type="button"
       onClick={copy}
-      className="shrink-0 rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50"
+      className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-sm font-medium hover:bg-canvas"
     >
       <span aria-live="polite">{isCopied ? "복사됨" : label}</span>
     </button>

@@ -14,9 +14,9 @@ function paddedCells(month: YearMonth): (IsoDate | null)[] {
 
 function WeekdayHeader() {
   return (
-    <div className="grid grid-cols-7 text-center text-xs text-zinc-500">
+    <div className="grid grid-cols-7 text-center text-xs text-sub">
       {WEEKDAYS.map((day, i) => (
-        <div key={day} className={`py-1.5 ${i === 0 ? "text-rose-500" : ""}`}>
+        <div key={day} className={`py-1.5 ${i === 0 ? "text-bad" : ""}`}>
           {day}
         </div>
       ))}
@@ -31,7 +31,7 @@ export function MonthGridSkeleton() {
       <WeekdayHeader />
       <div className="grid grid-cols-7 gap-1">
         {Array.from({ length: VISIBLE_WEEKS * WEEKDAYS.length }, (_, i) => (
-          <div key={i} className={`${CELL} animate-pulse rounded-lg bg-zinc-100`} />
+          <div key={i} className={`${CELL} skeleton rounded-lg `} />
         ))}
       </div>
     </div>
@@ -88,11 +88,11 @@ function DayCell({ date, isToday, isSelected, categories, onClick }: DayCellProp
       onClick={onClick}
       aria-pressed={isSelected}
       className={`flex ${CELL} flex-col items-center justify-start gap-1 rounded-lg pt-1.5 text-sm ${
-        isSelected ? "bg-zinc-900 text-white" : "hover:bg-zinc-100"
+        isSelected ? "bg-ink text-white" : "hover:bg-canvas"
       }`}
     >
       {/* 접근성 이름에 보이는 숫자가 그대로 들어가도록 aria-label 대신 숨김 글자로 보탠다 */}
-      <span className={isToday && !isSelected ? "rounded-full bg-emerald-700 px-1.5 font-bold text-white" : ""}>
+      <span className={isToday && !isSelected ? "rounded-full bg-brand px-1.5 font-bold text-white" : ""}>
         <span className="sr-only">{Number(date.slice(5, 7))}월 </span>
         {day}
         <span className="sr-only">일{summary ? ` 일정: ${summary}` : ""}</span>

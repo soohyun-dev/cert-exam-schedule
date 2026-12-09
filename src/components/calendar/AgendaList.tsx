@@ -6,10 +6,10 @@ import { CATEGORY_LABELS, CATEGORY_TAG } from "./categoryStyles";
 /** 일정 목록 (같은 일정 종목은 대표 종목 + 외 N개) */
 export function AgendaList({ items, emptyMessage }: { items: AgendaItem[]; emptyMessage: string }) {
   if (items.length === 0) {
-    return <p className="rounded-xl border border-zinc-200 bg-white p-4 text-sm text-zinc-600">{emptyMessage}</p>;
+    return <p className="rounded-card bg-white p-4 text-sm text-sub">{emptyMessage}</p>;
   }
   return (
-    <ul className="divide-y divide-zinc-100" data-testid="agenda">
+    <ul className="divide-y divide-line" data-testid="agenda">
       {items.map(({ group, category, window }) => {
         const others = group.qualificationCount - group.examples.length;
         return (
@@ -20,17 +20,17 @@ export function AgendaList({ items, emptyMessage }: { items: AgendaItem[]; empty
             <div className="min-w-0 space-y-1">
               <p className="text-sm">
                 <span className="font-semibold">{window.kind}</span>
-                <span className="text-zinc-500"> · </span>
+                <span className="text-sub"> · </span>
                 <PeriodText period={window.period} />
               </p>
-              <p className="text-xs text-zinc-500">{group.title}</p>
+              <p className="text-xs text-sub">{group.title}</p>
               <p className="flex flex-wrap items-center gap-x-2 text-xs">
                 {group.examples.map((example) => (
-                  <Link key={example.slug} href={`/exam/${example.slug}`} className="inline-block py-1 text-zinc-700 hover:underline">
+                  <Link key={example.slug} href={`/exam/${example.slug}`} className="inline-block py-1 text-ink hover:underline">
                     {example.name}
                   </Link>
                 ))}
-                {others > 0 && <span className="text-zinc-500">외 {others}개</span>}
+                {others > 0 && <span className="text-sub">외 {others}개</span>}
               </p>
             </div>
           </li>

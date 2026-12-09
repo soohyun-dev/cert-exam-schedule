@@ -20,8 +20,8 @@ export function GradeFilter({ value, onChange }: GradeFilterProps) {
             onClick={() => onChange(grade)}
             className={`rounded-full px-3 py-1.5 text-sm font-medium ${
               isSelected
-                ? "bg-zinc-900 text-white"
-                : "border border-zinc-200 hover:bg-zinc-50"
+                ? "bg-ink text-white"
+                : "border border-line hover:bg-canvas"
             }`}
           >
             {label}

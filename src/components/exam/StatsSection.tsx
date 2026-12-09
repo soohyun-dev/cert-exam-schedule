@@ -15,7 +15,7 @@ export function StatsSection({ name, stats }: { name: string; stats: Qualificati
           {stats.year}년 응시 현황
         </h2>
         {stats.rank && (
-          <Link href="/ranking" className="text-sm font-semibold text-emerald-700 hover:underline">
+          <Link href="/ranking" className="text-sm font-semibold text-brand-strong hover:underline">
             응시자 전체 {stats.rank.overall}위 →
           </Link>
         )}
@@ -34,20 +34,20 @@ export function StatsSection({ name, stats }: { name: string; stats: Qualificati
 function StatCard({ label, counts, previous }: { label: string; counts: YearCounts | null; previous: YearCounts | null }) {
   const hasData = counts !== null && counts.examinees > 0;
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-      <p className="text-sm text-zinc-500">{label} 응시자</p>
+    <div className="rounded-card bg-white p-5">
+      <p className="text-sm text-sub">{label} 응시자</p>
       {hasData ? (
         <>
           <p className="mt-1 flex items-baseline gap-2">
             <span className="text-2xl font-extrabold tabular-nums">{formatCount(counts.examinees)}</span>
             <ChangeText current={counts.examinees} previous={previous && previous.examinees > 0 ? previous.examinees : null} />
           </p>
-          <p className="mt-2 text-sm text-zinc-600">
-            합격 {formatCount(counts.passed)} · 합격률 <strong className="text-zinc-900">{formatRate(passRate(counts))}</strong>
+          <p className="mt-2 text-sm text-sub">
+            합격 {formatCount(counts.passed)} · 합격률 <strong className="text-ink">{formatRate(passRate(counts))}</strong>
           </p>
         </>
       ) : (
-        <p className="mt-1 text-sm text-zinc-500">시행하지 않았거나 집계가 없습니다.</p>
+        <p className="mt-1 text-sm text-sub">시행하지 않았거나 집계가 없습니다.</p>
       )}
     </div>
   );
@@ -55,11 +55,11 @@ function StatCard({ label, counts, previous }: { label: string; counts: YearCoun
 
 function HistoryTable({ name, history }: { name: string; history: QualificationStats["history"] }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white px-4">
+    <div className="overflow-x-auto rounded-card bg-white px-4">
       <table className="w-full min-w-[28rem] text-sm">
         <caption className="sr-only">{name} 최근 연도별 응시자와 합격률</caption>
         <thead>
-          <tr className="border-b border-zinc-200 text-left text-xs text-zinc-500">
+          <tr className="border-b border-line text-left text-xs text-sub">
             <th scope="col" className="py-2 font-medium">연도</th>
             <th scope="col" className="py-2 text-right font-medium">필기 응시</th>
             <th scope="col" className="py-2 text-right font-medium">필기 합격률</th>
@@ -67,7 +67,7 @@ function HistoryTable({ name, history }: { name: string; history: QualificationS
             <th scope="col" className="py-2 text-right font-medium">실기 합격률</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-100 tabular-nums">
+        <tbody className="divide-y divide-line tabular-nums">
           {[...history].reverse().map(({ year, written, practical }) => (
             <tr key={year}>
               <th scope="row" className="py-2 text-left font-semibold">{year}</th>
