@@ -19,27 +19,26 @@ interface CalendarActionsProps {
   renderedOn: IsoDate;
 }
 
-const BUTTON =
-  "inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors";
+const BUTTON = "press inline-flex items-center justify-center rounded-2xl px-4 py-3 text-sm font-bold";
 
 export function CalendarActions({ qualificationName, events, feedPath, feedUrl, renderedOn }: CalendarActionsProps) {
   const webcalUrl = feedUrl.replace(/^https?:\/\//, "webcal://");
   const upcoming = events.filter((e) => e.end >= renderedOn).slice(0, MAX_GOOGLE_EVENTS);
 
   return (
-    <section className="space-y-4 rounded-card bg-white p-5" aria-labelledby="calendar-actions">
+    <section className="space-y-4 rounded-card bg-white p-6" aria-labelledby="calendar-actions">
       <h2 id="calendar-actions" className="text-lg font-bold">
         캘린더에 추가
       </h2>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-2">
         <a href={webcalUrl} className={`${BUTTON} bg-brand text-white hover:bg-brand-strong`}>
           캘린더 구독
         </a>
         <a
           href={feedPath}
           download={calendarFileName(qualificationName)}
-          className={`${BUTTON} border border-line hover:bg-canvas`}
+          className={`${BUTTON} bg-canvas text-ink hover:bg-line`}
         >
           .ics 파일 받기
         </a>

@@ -29,8 +29,8 @@ export function RoundSchedule({ rounds, renderedOn }: { rounds: ExamRound[]; ren
     <div className="space-y-4">
       {upcoming.length > 0 ? <Rounds rounds={upcoming} /> : <p className="text-sm text-sub">남은 회차가 없습니다.</p>}
       {past.length > 0 && (
-        <details className="rounded-card bg-white p-4">
-          <summary className="text-sm font-medium">지난 회차 {past.length}개 보기</summary>
+        <details className="rounded-card bg-white p-5">
+          <summary className="text-sm font-semibold text-sub">지난 회차 {past.length}개 보기</summary>
           <div className="mt-4">
             <Rounds rounds={past} />
           </div>

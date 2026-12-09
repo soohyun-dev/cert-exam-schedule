@@ -1,5 +1,6 @@
 import type { IsoDate } from "@/lib/data/types";
 import type { YearSchedule } from "@/lib/data/repository";
+import { SectionHeader } from "@/components/ui/headers";
 import { RoundSchedule } from "./RoundSchedule";
 
 interface YearSectionProps {
@@ -8,16 +9,14 @@ interface YearSectionProps {
   renderedOn: IsoDate;
 }
 
-const NOTICE = "rounded-card bg-white p-4 text-sm text-sub";
+const NOTICE = "rounded-card bg-white p-5 text-sm text-sub";
 
 export function YearSection({ schedule, qualificationName, renderedOn }: YearSectionProps) {
   const { year, rounds, isUnavailable } = schedule;
   const headingId = `year-${year}`;
   return (
-    <section className="space-y-3" aria-labelledby={headingId}>
-      <h2 id={headingId} className="text-lg font-bold">
-        {year}년 회차별 일정
-      </h2>
+    <section className="space-y-4" aria-labelledby={headingId}>
+      <SectionHeader id={headingId} title={`${year}년 회차별 일정`} />
       {rounds.length > 0 && <RoundSchedule rounds={rounds} renderedOn={renderedOn} />}
       {rounds.length === 0 && isUnavailable && (
         <p className={NOTICE} data-testid="unavailable">

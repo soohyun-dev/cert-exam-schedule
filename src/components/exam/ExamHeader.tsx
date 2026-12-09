@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/ui/headers";
 import type { Qualification } from "@/lib/data/types";
 
 export function ExamHeader({ qualification, year }: { qualification: Qualification; year: number }) {
@@ -6,21 +7,25 @@ export function ExamHeader({ qualification, year }: { qualification: Qualificati
   const fieldText = subField && subField !== field ? `${field} · ${subField}` : field;
 
   return (
-    <header className="space-y-2">
-      <nav aria-label="breadcrumb" className="text-xs text-sub">
-        <Link href="/" className="hover:underline">
+    <div className="space-y-3">
+      <nav aria-label="breadcrumb" className="text-[13px] text-sub">
+        <Link href="/" className="hover:text-ink hover:underline">
           홈
         </Link>
-        <span className="mx-1.5">›</span>
+        <span className="mx-1.5" aria-hidden>
+          ›
+        </span>
         <span>{grade}</span>
       </nav>
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-        {name} 시험일정 {year}
-      </h1>
-      <p className="flex flex-wrap items-center gap-2 text-sm text-sub">
-        <span className="rounded-md bg-canvas px-2 py-0.5 font-medium">{grade}</span>
-        <span>{fieldText}</span>
-      </p>
-    </header>
+      <PageHeader
+        title={`${name} 시험일정 ${year}`}
+        description={
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[13px] font-semibold text-brand-strong">{grade}</span>
+            <span>{fieldText}</span>
+          </span>
+        }
+      />
+    </div>
   );
 }

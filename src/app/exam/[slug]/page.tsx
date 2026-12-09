@@ -64,7 +64,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
   const stats = getQualificationStats(qualification.jmCd);
 
   return (
-    <article className="space-y-8">
+    <article className="animate-rise space-y-8">
       <JsonLd
         data={[
           ...examEventsJsonLd(qualification, rounds, pageUrl),
@@ -75,25 +75,33 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
         ]}
       />
       <ExamHeader qualification={qualification} year={year} />
-      <NextEventCard rounds={rounds} nextYear={year + 1} />
-      {schedule.years.map((yearSchedule) => (
-        <YearSection
-          key={yearSchedule.year}
-          schedule={yearSchedule}
-          qualificationName={qualification.name}
-          renderedOn={renderedOn}
-        />
-      ))}
-      {stats && <StatsSection name={qualification.name} stats={stats} />}
-      <CalendarActions
-        qualificationName={qualification.name}
-        events={getCalendarEvents(qualification, year)}
-        feedPath={feedPath}
-        feedUrl={`${SITE.url}${feedPath}`}
-        renderedOn={renderedOn}
-      />
-      <QnetNotice />
-      <AdSlot placement="exam-bottom" />
+      {/*
+       * 모바일: 다음 일정 → 회차표·통계 → 캘린더·안내 순서.
+       * lg~xl: 다음 일정·캘린더를 위에 나란히, 회차표는 아래 전체 너비(표가 잘리지 않게).
+       * 2xl: 왼쪽에 회차표·통계, 오른쪽 열에 다음 일정과 캘린더·안내(스크롤해도 따라옴).
+       */}
+      <div className="grid grid-cols-1 gap-8 [grid-template-areas:'next'_'main'_'side'] lg:grid-cols-2 lg:gap-4 lg:[grid-template-areas:'next_side'_'main_main'] 2xl:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-rows-[auto_1fr] 2xl:gap-x-8 2xl:[grid-template-areas:'main_next'_'main_side']">
+        <div className="[grid-area:next] lg:*:h-full">
+          <NextEventCard rounds={rounds} nextYear={year + 1} />
+        </div>
+        <div className="min-w-0 space-y-10 [grid-area:main] lg:mt-6 2xl:mt-0">
+          {schedule.years.map((yearSchedule) => (
+            <YearSection key={yearSchedule.year} schedule={yearSchedule} qualificationName={qualification.name} renderedOn={renderedOn} />
+          ))}
+          {stats && <StatsSection name={qualification.name} stats={stats} />}
+        </div>
+        <aside className="space-y-4 [grid-area:side] 2xl:sticky 2xl:top-8 2xl:self-start" aria-label="캘린더와 안내">
+          <CalendarActions
+            qualificationName={qualification.name}
+            events={getCalendarEvents(qualification, year)}
+            feedPath={feedPath}
+            feedUrl={`${SITE.url}${feedPath}`}
+            renderedOn={renderedOn}
+          />
+          <QnetNotice />
+          <AdSlot placement="exam-bottom" />
+        </aside>
+      </div>
       <LastUpdated at={schedule.fetchedAt} />
     </article>
   );
