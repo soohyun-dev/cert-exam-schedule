@@ -16,37 +16,37 @@ interface RoundGroupCardProps {
 export function RoundGroupCard({ group, kind, period, highlight, isUrgent = false }: RoundGroupCardProps) {
   const others = group.qualificationCount - group.examples.length;
   return (
-    <li className="rounded-xl border border-zinc-200 bg-white p-4" data-testid="round-group">
+    <li className="flex flex-col rounded-card bg-white p-5" data-testid="round-group">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs text-zinc-500">{group.title}</p>
-          <p className="font-semibold">{kind}</p>
-          <p className="text-sm text-zinc-600">
+          <p className="text-xs text-sub">{group.title}</p>
+          <p className="mt-0.5 text-[17px] font-bold">{kind}</p>
+          <p className="num text-sm text-sub">
             <PeriodText period={period} />
           </p>
         </div>
         <span
           className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
             isUrgent
-              ? "bg-rose-50 text-rose-700"
-              : "bg-emerald-50 text-emerald-700"
+              ? "bg-bad-soft text-bad"
+              : "bg-brand-soft text-brand-strong"
           }`}
         >
           {highlight}
         </span>
       </div>
-      <ul className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+      <ul className="mt-4 flex flex-wrap items-center gap-1.5 text-xs">
         {group.examples.map((example) => (
           <li key={example.slug}>
             <Link
               href={`/exam/${example.slug}`}
-              className="inline-block rounded-full bg-zinc-100 px-2.5 py-1 hover:bg-zinc-200"
+              className="press inline-block rounded-full bg-canvas px-2.5 py-1 font-medium hover:bg-line"
             >
               {example.name}
             </Link>
           </li>
         ))}
-        {others > 0 && <li className="text-zinc-500">외 {others}개 종목</li>}
+        {others > 0 && <li className="text-sub">외 {others}개 종목</li>}
       </ul>
     </li>
   );

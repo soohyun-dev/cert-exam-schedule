@@ -1,76 +1,99 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { formatDday } from "@/lib/schedule/date";
 import { examsThisMonth, openRegistrations, UPCOMING_REGISTRATION_DAYS, upcomingRegistrations } from "@/lib/schedule/home";
 import type { RoundGroup } from "@/lib/schedule/roundGroups";
 import { useSeoulToday } from "@/lib/schedule/useSeoulToday";
 import { HomeSection } from "./HomeSection";
 import { RoundGroupCard } from "./RoundGroupCard";
+import { SummaryTiles, type SummaryTile } from "./SummaryTiles";
 
 /** 마감까지 이 일수 이하면 강조 */
 const URGENT_DAYS = 2;
+
+const SECTION_IDS = { open: "open-registrations", upcoming: "upcoming-registrations", exams: "exams-this-month" } as const;
 
 function examHighlight(daysUntilStart: number, isNotOver: boolean): string {
   if (daysUntilStart > 0) return formatDday(daysUntilStart);
   return isNotOver ? "진행 중" : "종료";
 }
 
-/** 오늘 기준 접수 중 / 다가오는 접수 / 이번 달 시험. 현재 날짜가 필요해 브라우저에서 그린다 */
-export function HomeSchedule({ groups }: { groups: RoundGroup[] }) {
-  const today = useSeoulToday();
-  // 실제 목록은 거의 항상 한 화면보다 길다. 자리표시를 한 화면 높이로 잡아 두면 아래 영역이 화면 밖에 있어 밀려도 CLS가 생기지 않는다.
-  if (!today) return <div className="min-h-screen animate-pulse rounded-2xl bg-zinc-100" aria-hidden />;
+interface HomeScheduleProps {
+  groups: RoundGroup[];
+  /** 맨 위 왼쪽 영역(검색 등). 요약 타일 옆에 놓는다 */
+  hero: ReactNode;
+}
 
-  const month = Number(today.slice(5, 7));
-  const open = openRegistrations(groups, today);
-  const upcoming = upcomingRegistrations(groups, today);
-  const exams = examsThisMonth(groups, today);
+/** 오늘 기준 요약 + 접수 중 / 다가오는 접수 / 이번 달 시험. 현재 날짜가 필요해 브라우저에서 계산한다 */
+export function HomeSchedule({ groups, hero }: HomeScheduleProps) {
+  const today = useSeoulToday();
+
+  const open = today ? openRegistrations(groups, today) : [];
+  const upcoming = today ? upcomingRegistrations(groups, today) : [];
+  const exams = today ? examsThisMonth(groups, today) : [];
+  const month = today ? Number(today.slice(5, 7)) : null;
+
+  const tiles: SummaryTile[] = [
+    { targetId: SECTION_IDS.open, label: "지금 원서접수 중", count: today ? open.length : null, caption: "마감 전에 접수하세요" },
+    { targetId: SECTION_IDS.upcoming, label: "다가오는 접수", count: today ? upcoming.length : null, caption: `${UPCOMING_REGISTRATION_DAYS}일 안에 시작` },
+    { targetId: SECTION_IDS.exams, label: month ? `${month}월 시험` : "이번 달 시험", count: today ? exams.length : null, caption: "이번 달에 걸친 시험" },
+  ];
 
   return (
-    <div className="space-y-10">
-      <HomeSection
-        title="지금 원서접수 중"
-        description="마감이 가까운 순입니다."
-        emptyMessage="지금 원서접수 중인 시험이 없습니다."
-        items={open.map(({ group, window, days }) => (
-          <RoundGroupCard
-            key={`${group.key}-${window.kind}`}
-            group={group}
-            kind={window.kind}
-            period={window.period}
-            highlight={days === 0 ? "오늘 마감" : `마감 ${formatDday(days)}`}
-            isUrgent={days <= URGENT_DAYS}
+    <div className="space-y-12">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+        {hero}
+        <SummaryTiles tiles={tiles} />
+      </div>
+
+      {/* 날짜를 알기 전엔 한 화면 높이의 자리표시: 아래 영역이 화면 밖에서 밀려 CLS가 생기지 않게 */}
+      {!today ? (
+        <div className="skeleton min-h-screen rounded-card" aria-hidden />
+      ) : (
+        <>
+          <HomeSection
+            id={SECTION_IDS.open}
+            title="지금 원서접수 중"
+            description="마감이 가까운 순입니다."
+            emptyMessage="지금 원서접수 중인 시험이 없습니다."
+            items={open.map(({ group, window, days }) => (
+              <RoundGroupCard
+                key={`${group.key}-${window.kind}`}
+                group={group}
+                kind={window.kind}
+                period={window.period}
+                highlight={days === 0 ? "오늘 마감" : `마감 ${formatDday(days)}`}
+                isUrgent={days <= URGENT_DAYS}
+              />
+            ))}
           />
-        ))}
-      />
-      <HomeSection
-        title="다가오는 접수"
-        description={`${UPCOMING_REGISTRATION_DAYS}일 안에 원서접수가 시작됩니다.`}
-        emptyMessage={`${UPCOMING_REGISTRATION_DAYS}일 안에 시작하는 원서접수가 없습니다. 내년 일정은 공고되면 자동으로 반영됩니다.`}
-        items={upcoming.map(({ group, window, days }) => (
-          <RoundGroupCard
-            key={`${group.key}-${window.kind}`}
-            group={group}
-            kind={window.kind}
-            period={window.period}
-            highlight={formatDday(days)}
+          <HomeSection
+            id={SECTION_IDS.upcoming}
+            title="다가오는 접수"
+            description={`${UPCOMING_REGISTRATION_DAYS}일 안에 원서접수가 시작됩니다.`}
+            emptyMessage={`${UPCOMING_REGISTRATION_DAYS}일 안에 시작하는 원서접수가 없습니다. 내년 일정은 공고되면 자동으로 반영됩니다.`}
+            items={upcoming.map(({ group, window, days }) => (
+              <RoundGroupCard key={`${group.key}-${window.kind}`} group={group} kind={window.kind} period={window.period} highlight={formatDday(days)} />
+            ))}
           />
-        ))}
-      />
-      <HomeSection
-        title={`${month}월 시험`}
-        description="이번 달에 시험 기간이 걸친 회차입니다."
-        emptyMessage="이번 달에는 시험이 없습니다."
-        items={exams.map(({ group, window, days }) => (
-          <RoundGroupCard
-            key={`${group.key}-${window.kind}`}
-            group={group}
-            kind={window.kind}
-            period={window.period}
-            highlight={examHighlight(days, window.period.end >= today)}
+          <HomeSection
+            id={SECTION_IDS.exams}
+            title={`${month}월 시험`}
+            description="이번 달에 시험 기간이 걸친 회차입니다."
+            emptyMessage="이번 달에는 시험이 없습니다."
+            items={exams.map(({ group, window, days }) => (
+              <RoundGroupCard
+                key={`${group.key}-${window.kind}`}
+                group={group}
+                kind={window.kind}
+                period={window.period}
+                highlight={examHighlight(days, window.period.end >= today)}
+              />
+            ))}
           />
-        ))}
-      />
+        </>
+      )}
     </div>
   );
 }
