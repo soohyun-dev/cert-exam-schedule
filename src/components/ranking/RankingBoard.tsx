@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useState } from "react";
 import { GradeFilter } from "@/components/calendar/GradeFilter";
 import { TECHNICAL_GRADES, type Grade } from "@/lib/data/types";
@@ -40,28 +41,13 @@ export function RankingBoard({ entries }: { entries: RankingEntry[] }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div
-          role="tablist"
-          aria-label="정렬 기준"
-          className="flex gap-1 rounded-2xl bg-line/70 p-1 lg:w-[420px]"
-        >
-          {ORDERS.map(({ order: value, label }) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={order === value}
-              onClick={() => resetPaging(setOrder)(value)}
-              className={`flex-1 rounded-xl px-2 py-2 text-sm font-semibold transition-all ${
-                order === value
-                  ? "bg-white text-ink shadow-[0_1px_3px_rgba(16,24,20,0.12)]"
-                  : "text-sub hover:text-ink"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          label="정렬 기준"
+          options={ORDERS.map(({ order: value, label }) => ({ value, label }))}
+          value={order}
+          onChange={resetPaging(setOrder)}
+          className="lg:w-[420px]"
+        />
         <GradeFilter value={grade} onChange={resetPaging(setGrade)} grades={TECHNICAL_GRADES} />
       </div>
       {order !== "examinees" && (
