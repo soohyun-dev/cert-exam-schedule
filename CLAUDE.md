@@ -5,7 +5,6 @@
 국가기술자격(기능사·산업기사·기사·기능장·기술사)과 국가전문자격(세무사·공인노무사 등 100종목) 시험일정을 종목별로 보여주는 정적 사이트.
 Next.js 16 (App Router, 정적 내보내기 `output: "export"` → `out/`) + TypeScript + Tailwind v4.
 호스팅은 Cloudflare 무료 플랜 정적 파일(`wrangler.jsonc`, Worker 코드 없음), 주소 https://exammoa.kr (www도 같은 사이트, canonical은 exammoa.kr).
-옛 주소 `cert-exam-schedule.vercel.app`은 `vercel.json` redirects로 새 주소에 영구 이동만 하고, Vercel은 `vercel.json`이 바뀐 main 커밋에서만 빌드함.
 데이터는 GitHub Actions가 매일 확인해 `data/snapshot.json`에 커밋하고, 사이트는 그 파일만 읽는다.
 
 ## 명령어
@@ -54,7 +53,7 @@ docs/API.md         API 실제 동작 기록
 - 데이터 흐름(통계): 같은 Actions에서 `scripts/refresh-stats.ts` → `stats/refresh.ts` → `data/stats.json`. 순위는 `displayYear`(전 종목 수집을 마친 해)만 보여주고, 새 해 수집 중엔 예전 해를 유지함.
 - 데이터 흐름(사이트): `repository.ts`가 스냅샷을 읽음 → 페이지. **사이트 코드에서 API를 직접 부르지 말 것.**
 - 상태 배지·D-day는 **클라이언트에서** 현재 날짜로 계산함(`useSeoulToday`). 페이지는 하루 동안 캐시되므로 서버에서 계산하면 자정 경계가 틀림.
-- **페이지 무게**: 종목 페이지 600여 개가 배포마다 모두 저장되어 Vercel 배포 용량을 차지함. 전 종목 목록처럼 큰 데이터를 레이아웃·공용 컴포넌트에 넣지 말고 정적 JSON(`/api/search-index` 등)으로 빼서 필요할 때 받음(`useStaticJson`). `e2e/page-weight.spec.ts`가 종목 페이지 120KB 상한을 지킴.
+- **페이지 무게**: 종목 페이지 600여 개를 사람이 열 때마다 받으므로 가볍게 유지함. 전 종목 목록처럼 큰 데이터를 레이아웃·공용 컴포넌트에 넣지 말고 정적 JSON(`/api/search-index` 등)으로 빼서 필요할 때 받음(`useStaticJson`). `e2e/page-weight.spec.ts`가 종목 페이지 120KB 상한을 지킴.
 - 정적 생성: 페이지·`/api/ics/[slug]` 피드·종목별 OG 이미지 모두 `generateStaticParams` + `dynamicParams = false`로 빌드 때 만든다. 정적 내보내기라 라우트 핸들러·메타데이터 파일(아이콘·robots·sitemap·OG)은 `dynamic = "force-static"`이 필요하고, 요청을 읽는 기능(쿠키·헤더·검색 파라미터 서버 처리·ISR·미들웨어)은 쓸 수 없음. 응답 헤더(Content-Type·캐시)는 라우트가 아니라 `public/_headers`에서 정함.
 - 클라이언트에서 그리는 영역(오늘 날짜 필요)은 자리표시를 실제와 같은 크기로 잡아 CLS를 막는다. 밝은 화면만 지원함(다크 모드 없음, `dark:` 클래스 쓰지 말 것). 로고는 `src/lib/brand/logo.ts`의 SVG 하나를 헤더·아이콘·OG 이미지가 같이 씀.
 - 디자인 시스템(자체 제작, 특정 서비스 UI·폰트·로고를 복제하지 않음): 색은 `globals.css` `@theme` 토큰만 씀 — `ink/sub/faint/line/canvas`, 민트·초록 `brand/brand-strong/brand-soft/brand-bright`, `info/warn/bad`(+`-soft`). Tailwind 기본 회색·색상 팔레트(zinc, emerald 등)를 직접 쓰지 말 것. `faint`는 장식 전용(글자에 쓰면 대비 부족).

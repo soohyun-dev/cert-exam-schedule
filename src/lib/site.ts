@@ -1,13 +1,8 @@
 const LOCAL_SITE_URL = "http://localhost:3000";
 
-/**
- * 사이트 절대 주소. 직접 지정(NEXT_PUBLIC_SITE_URL)이 먼저이고,
- * 없으면 Vercel이 빌드 때 넣어 주는 운영 도메인(VERCEL_PROJECT_PRODUCTION_URL, 프로토콜 없음)을 쓴다.
- */
+/** 사이트 절대 주소. 배포 워크플로가 저장소 Variables SITE_URL을 NEXT_PUBLIC_SITE_URL로 넣고, 없으면(로컬) localhost */
 function resolveSiteUrl(): string {
-  const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  const url = process.env.NEXT_PUBLIC_SITE_URL || (vercelDomain ? `https://${vercelDomain}` : LOCAL_SITE_URL);
-  return url.replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL || LOCAL_SITE_URL).replace(/\/$/, "");
 }
 
 export const SITE = {
