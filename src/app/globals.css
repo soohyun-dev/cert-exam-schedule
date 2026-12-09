@@ -61,6 +61,15 @@
     background: var(--color-canvas);
   }
 
+  /*
+   * 모바일에서 맨 위·맨 아래를 넘겨 당기면 페이지 전체가 고무줄처럼 끌려 나오는 것(iOS 바운스, 안드로이드 당겨서 새로고침)을 막는다.
+   * 고정된 하단 탭바·사이드바까지 같이 끌려가 화면이 벗어나 보이던 원인.
+   */
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+
   body {
     background: var(--color-canvas);
     color: var(--color-ink);
