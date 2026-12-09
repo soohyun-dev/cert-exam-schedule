@@ -44,6 +44,11 @@ export function breadcrumbJsonLd(items: Breadcrumb[]): JsonLd {
   };
 }
 
+/** 사이트 이름 (구글 검색 결과의 사이트 이름 표시에 쓰임). 메인 페이지에만 넣는다 */
+export function websiteJsonLd(site: { name: string; alternateName: string; url: string }): JsonLd {
+  return { "@context": SCHEMA_CONTEXT, "@type": "WebSite", name: site.name, alternateName: site.alternateName, url: `${site.url}/` };
+}
+
 /** 순위 목록 (검색 결과에 목록으로 보일 수 있게) */
 export function itemListJsonLd(name: string, items: Breadcrumb[]): JsonLd {
   return {

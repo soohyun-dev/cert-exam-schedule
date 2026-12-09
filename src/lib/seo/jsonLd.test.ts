@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFixture } from "@/test/fixtures";
 import { normalizeRounds, parseScheduleJson } from "../data/schedule";
 import type { Qualification } from "../data/types";
-import { breadcrumbJsonLd, examEventsJsonLd, serializeJsonLd } from "./jsonLd";
+import { breadcrumbJsonLd, examEventsJsonLd, serializeJsonLd, websiteJsonLd } from "./jsonLd";
 
 const ELECTRICAL: Qualification = { jmCd: "1150", name: "전기기사", slug: "전기기사", grade: "기사", field: "", subField: "" };
 const rounds = normalizeRounds(parseScheduleJson(readFixture("schd-2026-T-jm1150.json")).items);
@@ -45,5 +45,17 @@ describe("serializeJsonLd", () => {
     const text = serializeJsonLd({ name: "</script><script>alert(1)</script>" });
     expect(text).not.toContain("<");
     expect(JSON.parse(text).name).toBe("</script><script>alert(1)</script>");
+  });
+});
+
+describe("websiteJsonLd", () => {
+  it("사이트 이름과 다른 이름, 메인 주소", () => {
+    expect(websiteJsonLd({ name: "시험달력", alternateName: "자격증 시험일정", url: "https://example.com" })).toEqual({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "시험달력",
+      alternateName: "자격증 시험일정",
+      url: "https://example.com/",
+    });
   });
 });
