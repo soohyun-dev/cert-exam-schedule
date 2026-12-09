@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { cache } from "react";
 import { oldest } from "./api";
-import { getEntry, parseSnapshot, type Snapshot } from "./snapshot";
+import { getEntry, lastCheckedAt, parseSnapshot, type Snapshot } from "./snapshot";
 import { COMMON_ALIASES, type SearchItem } from "../search/searchQualifications";
 import { toCalendarEvents, type CalendarEvent } from "../calendar/events";
 import { buildRoundGroups, type RoundGroup } from "../schedule/roundGroups";
@@ -20,6 +20,26 @@ import type { ExamRound, Qualification } from "./types";
 const SNAPSHOT_PATH = path.join(process.cwd(), "data", "snapshot.json");
 
 const loadSnapshot = cache((): Snapshot => parseSnapshot(readFileSync(SNAPSHOT_PATH, "utf8")));
+
+export interface DataStatus {
+  /** 마지막으로 공식 API에서 변경 여부를 확인한 시각 (ISO) */
+  checkedAt: string;
+  /** 마지막 전체 갱신 시각 (ISO) */
+  refreshedAt: string;
+  years: number[];
+  qualificationCount: number;
+}
+
+/** 화면에 보여줄 데이터 상태 (언제 확인했고 얼마나 담고 있는지) */
+export function getDataStatus(): DataStatus {
+  const snapshot = loadSnapshot();
+  return {
+    checkedAt: lastCheckedAt(snapshot),
+    refreshedAt: snapshot.refreshedAt,
+    years: snapshot.years,
+    qualificationCount: snapshot.qualifications.length,
+  };
+}
 
 /** 마지막 전체 갱신 시각 (ISO) */
 export function getRefreshedAt(): string {

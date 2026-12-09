@@ -44,7 +44,7 @@ export function HomeSchedule({ groups, hero }: HomeScheduleProps) {
     <div className="space-y-12">
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         {hero}
-        <SummaryTiles tiles={tiles} />
+        <SummaryTiles tiles={tiles} today={today} />
       </div>
 
       {/* 날짜를 알기 전엔 한 화면 높이의 자리표시: 아래 영역이 화면 밖에서 밀려 CLS가 생기지 않게 */}

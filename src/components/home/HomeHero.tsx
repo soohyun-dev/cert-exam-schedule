@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FreshnessPill } from "@/components/freshness/FreshnessPill";
 import { QualificationSearch } from "@/components/search/QualificationSearch";
 import { toSlug } from "@/lib/data/qualifications";
 import type { SearchItem } from "@/lib/search/searchQualifications";
@@ -9,13 +10,16 @@ const HERO_POPULAR_COUNT = 10;
 interface HomeHeroProps {
   searchItems: SearchItem[];
   popularNames: readonly string[];
+  /** 공식 API에서 마지막으로 확인한 시각 */
+  checkedAt: string;
 }
 
 /** 메인 맨 위: 소개 문구, 종목 검색, 자주 찾는 종목 */
-export function HomeHero({ searchItems, popularNames }: HomeHeroProps) {
+export function HomeHero({ searchItems, popularNames, checkedAt }: HomeHeroProps) {
   return (
     <section className="relative min-w-0 rounded-card bg-gradient-to-br from-brand-soft via-white to-white p-6 sm:p-8" aria-labelledby="home-title">
-      <p className="text-[13px] font-semibold text-brand-strong">원서접수부터 합격발표까지</p>
+      <FreshnessPill checkedAt={checkedAt} />
+      <p className="mt-5 text-[13px] font-semibold text-brand-strong">원서접수부터 합격발표까지</p>
       <h1 id="home-title" className="mt-1 text-[26px] leading-tight font-bold tracking-tight sm:text-[32px]">
         국가기술자격 시험일정
       </h1>

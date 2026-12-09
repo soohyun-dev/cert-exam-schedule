@@ -52,6 +52,14 @@ export function monthRangeOf(date: IsoDate): { start: IsoDate; end: IsoDate } {
 }
 
 /** 날짜에 일수를 더한다 */
+/** 시각이 오늘로부터 며칠 전인지: "오늘" / "어제" / "N일 전" */
+export function relativeDayLabel(instant: string, today: IsoDate): string {
+  const days = daysBetween(toSeoulDate(new Date(instant)), today);
+  if (days <= 0) return "오늘";
+  if (days === 1) return "어제";
+  return `${days}일 전`;
+}
+
 export function addDays(date: IsoDate, days: number): IsoDate {
   const [y, m, d] = date.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
