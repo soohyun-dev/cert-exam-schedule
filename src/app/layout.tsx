@@ -6,7 +6,8 @@ import { SITE } from "@/lib/site";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 
-const HOME_TITLE = `${SITE.name} | 기능사·산업기사·기사 원서접수·시험일·합격발표`;
+// 브랜드 이름에 없는 핵심 검색어("자격증 시험일정")를 메인 제목에 둔다
+const HOME_TITLE = `${SITE.name} | 자격증 시험일정 한눈에 · 원서접수·시험일·합격발표`;
 
 export const metadata: Metadata = {
   ...pageMetadata({ title: HOME_TITLE, description: SITE.description, path: "/" }),

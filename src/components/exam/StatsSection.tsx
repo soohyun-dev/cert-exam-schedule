@@ -16,11 +16,18 @@ export function StatsSection({ name, stats }: { name: string; stats: Qualificati
         <h2 id="stats-heading" className="text-lg font-bold">
           {stats.year}년 응시 현황
         </h2>
-        {stats.rank && (
-          <Link href="/ranking" className="text-sm font-semibold text-brand-strong hover:underline">
-            응시자 전체 {stats.rank.overall}위 →
-          </Link>
-        )}
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          {stats.rank && (
+            <Link href="/ranking/popular" className="text-sm font-semibold text-brand-strong hover:underline">
+              응시자 전체 {stats.rank.overall}위 →
+            </Link>
+          )}
+          {stats.difficultyRank && (
+            <Link href="/ranking/hardest" className="text-sm font-semibold text-brand-strong hover:underline">
+              합격률 낮은 순 {stats.difficultyRank.overall}위 / {stats.difficultyRank.total}개 →
+            </Link>
+          )}
+        </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">

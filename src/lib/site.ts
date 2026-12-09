@@ -11,7 +11,12 @@ function resolveSiteUrl(): string {
 }
 
 export const SITE = {
-  name: "자격증 시험일정",
+  name: "시험모아",
+  /**
+   * 검색엔진에 알려 주는 다른 이름. 사람들이 실제로 치는 말("자격증 시험일정")이라
+   * 브랜드 이름에 없는 핵심 검색어를 사이트 이름 정보로 보완한다.
+   */
+  alternateName: "자격증 시험일정",
   description: "기능사·기사·기술사 국가기술자격과 세무사·공인노무사 등 국가전문자격 시험일정(원서접수, 시험일, 합격발표)을 종목별로 한눈에.",
   url: resolveSiteUrl(),
   qnetUrl: "https://www.q-net.or.kr",

@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { PageHeader } from "@/components/ui/headers";
 import { RankingBoard } from "@/components/ranking/RankingBoard";
 import { LastUpdated } from "@/components/common/LastUpdated";
 import { getRanking } from "@/lib/data/repository";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { RANKING_TOPICS, TOPIC_TOP_COUNT } from "@/lib/stats/topics";
 
 const STATS_SOURCE_URL = "https://www.data.go.kr/data/15025329/openapi.do";
 
@@ -31,6 +33,20 @@ export default function RankingPage() {
         }
         description="응시자가 많은 국가기술자격 종목 순위입니다. 필기 응시자 기준이며, 필기가 없는 종목은 실기 응시자로 셉니다."
       />
+
+      {ranking && (
+        <nav aria-label="순위 주제" className="flex flex-wrap gap-2">
+          {RANKING_TOPICS.map((topic) => (
+            <Link
+              key={topic.slug}
+              href={`/ranking/${topic.slug}`}
+              className="press inline-block rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-sub shadow-[0_0_0_1px_var(--color-line)] hover:text-ink"
+            >
+              {topic.shortTitle} TOP {TOPIC_TOP_COUNT} →
+            </Link>
+          ))}
+        </nav>
+      )}
 
       {ranking ? (
         <RankingBoard entries={ranking.entries} />

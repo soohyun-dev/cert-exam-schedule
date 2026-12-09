@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { difficultyRankOf } from "../stats/topics";
 import path from "node:path";
 import { cache } from "react";
 import { oldest } from "./api";
@@ -210,6 +211,8 @@ export interface QualificationStats {
   /** 최근 5년 (과거 → 최근) */
   history: { year: number; written: YearCounts | null; practical: YearCounts | null }[];
   rank: ReturnType<typeof rankOf>;
+  /** 합격률 낮은 순 순위. 응시자가 적어 합격률 순위 대상이 아니면 null */
+  difficultyRank: ReturnType<typeof difficultyRankOf>;
 }
 
 /** 종목 상세용 응시 통계. 데이터가 없으면 null */
@@ -227,6 +230,7 @@ export function getQualificationStats(jmCd: string): QualificationStats | null {
     practical: countsFor(entry.practical, year),
     history: years.map((y) => ({ year: y, written: countsFor(entry.written, y), practical: countsFor(entry.practical, y) })),
     rank: rankOf(ranking.entries, jmCd),
+    difficultyRank: difficultyRankOf(ranking.entries, jmCd),
   };
 }
 

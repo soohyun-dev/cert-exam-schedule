@@ -30,6 +30,6 @@ test.describe("응시자 순위", () => {
     await page.goto(`/exam/${encodeURIComponent("전기기사")}`);
     const section = page.getByRole("region", { name: /응시 현황/ });
     await expect(section.getByText("필기 응시자", { exact: true })).toBeVisible();
-    await expect(section.getByRole("link", { name: /응시자 전체 \d+위/ })).toHaveAttribute("href", "/ranking");
+    await expect(section.getByRole("link", { name: /응시자 전체 \d+위/ })).toHaveAttribute("href", "/ranking/popular");
   });
 });

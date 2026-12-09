@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { examPagePath, getQualifications, getRefreshedAt } from "@/lib/data/repository";
 import { SITE } from "@/lib/site";
+import { RANKING_TOPICS } from "@/lib/stats/topics";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // 일정이 바뀌면 스냅샷이 갱신되고 재배포되므로, 데이터 갱신 시각을 수정일로 쓴다
@@ -8,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
     { url: SITE.url, lastModified, changeFrequency: "daily", priority: 1 },
     { url: `${SITE.url}/ranking`, lastModified, changeFrequency: "monthly", priority: 0.8 },
+    ...RANKING_TOPICS.map((topic) => ({ url: `${SITE.url}/ranking/${topic.slug}`, lastModified, changeFrequency: "monthly" as const, priority: 0.8 })),
     { url: `${SITE.url}/compare`, lastModified, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE.url}/calendar`, lastModified, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE.url}/about`, changeFrequency: "yearly", priority: 0.3 },
