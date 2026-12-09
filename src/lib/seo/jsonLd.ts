@@ -44,6 +44,16 @@ export function breadcrumbJsonLd(items: Breadcrumb[]): JsonLd {
   };
 }
 
+/** 순위 목록 (검색 결과에 목록으로 보일 수 있게) */
+export function itemListJsonLd(name: string, items: Breadcrumb[]): JsonLd {
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@type": "ItemList",
+    name,
+    itemListElement: items.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.name, url: item.url })),
+  };
+}
+
 /** <script type="application/ld+json">에 넣을 문자열. '<'를 이스케이프해 스크립트 탈출(XSS)을 막는다 */
 export function serializeJsonLd(data: JsonLd | JsonLd[]): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
