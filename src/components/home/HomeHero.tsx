@@ -15,15 +15,29 @@ interface HomeHeroProps {
 }
 
 /** 메인 맨 위: 소개 문구, 종목 검색, 자주 찾는 종목 */
-export function HomeHero({ searchItems, popularNames, checkedAt }: HomeHeroProps) {
+export function HomeHero({
+  searchItems,
+  popularNames,
+  checkedAt,
+}: HomeHeroProps) {
   return (
-    <section className="relative min-w-0 rounded-card bg-gradient-to-br from-brand-soft via-white to-white p-6 sm:p-8" aria-labelledby="home-title">
+    <section
+      className="relative min-w-0 rounded-card bg-gradient-to-br from-brand-soft via-white to-white p-6 sm:p-8"
+      aria-labelledby="home-title"
+    >
       <FreshnessPill checkedAt={checkedAt} />
-      <p className="mt-5 text-[13px] font-semibold text-brand-strong">원서접수부터 합격발표까지</p>
-      <h1 id="home-title" className="mt-1 text-[26px] leading-tight font-bold tracking-tight sm:text-[32px]">
+      <p className="mt-5 text-[13px] font-semibold text-brand-strong">
+        원서접수부터 합격발표까지
+      </p>
+      <h1
+        id="home-title"
+        className="mt-1 text-[26px] leading-tight font-bold tracking-tight sm:text-[32px]"
+      >
         국가기술자격 시험일정
       </h1>
-      <p className="mt-2 text-[15px] text-sub">기능사·산업기사·기사·기술사 일정을 종목별로 한눈에 확인하세요.</p>
+      <p className="mt-2 text-[15px] text-sub">
+        기능사·산업기사·기사·기술사 일정을 종목별로 한눈에 확인하세요.
+      </p>
       <div className="mt-6">
         <QualificationSearch items={searchItems} />
       </div>
@@ -33,7 +47,10 @@ export function HomeHero({ searchItems, popularNames, checkedAt }: HomeHeroProps
         <ul className="-mx-6 mt-2 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
           {popularNames.slice(0, HERO_POPULAR_COUNT).map((name) => (
             <li key={name} className="shrink-0">
-              <Link href={`/exam/${toSlug(name)}`} className="press inline-block rounded-full bg-white px-3 py-1.5 text-sm font-medium shadow-[0_0_0_1px_var(--color-line)] hover:bg-canvas">
+              <Link
+                href={`/exam/${toSlug(name)}`}
+                className="press inline-block rounded-full bg-white px-3 py-1.5 text-sm font-medium shadow-[0_0_0_1px_var(--color-line)] hover:bg-canvas"
+              >
                 {name}
               </Link>
             </li>

@@ -2,22 +2,76 @@
 
 import type { ReactNode } from "react";
 import { formatDday } from "@/lib/schedule/date";
-import { examsThisMonth, openRegistrations, UPCOMING_REGISTRATION_DAYS, upcomingRegistrations } from "@/lib/schedule/home";
+import {
+  examsThisMonth,
+  openRegistrations,
+  splitExamsByState,
+  UPCOMING_REGISTRATION_DAYS,
+  upcomingRegistrations,
+  type GroupWindow,
+} from "@/lib/schedule/home";
+import type { ExamKind } from "@/lib/schedule/windows";
+import type { IsoDate } from "@/lib/data/types";
 import type { RoundGroup } from "@/lib/schedule/roundGroups";
 import { useSeoulToday } from "@/lib/schedule/useSeoulToday";
 import { MyExams } from "@/components/favorites/MyExams";
-import { HomeSection } from "./HomeSection";
-import { RoundGroupCard } from "./RoundGroupCard";
+import { HomeSection, type HomeSubgroup } from "./HomeSection";
+import { RoundGroupCard, type CardTone } from "./RoundGroupCard";
 import { SummaryTiles, type SummaryTile } from "./SummaryTiles";
 
 /** 마감까지 이 일수 이하면 강조 */
 const URGENT_DAYS = 2;
 
-const SECTION_IDS = { open: "open-registrations", upcoming: "upcoming-registrations", exams: "exams-this-month" } as const;
+const SECTION_IDS = {
+  open: "open-registrations",
+  upcoming: "upcoming-registrations",
+  exams: "exams-this-month",
+} as const;
 
-function examHighlight(daysUntilStart: number, isNotOver: boolean): string {
-  if (daysUntilStart > 0) return formatDday(daysUntilStart);
-  return isNotOver ? "진행 중" : "종료";
+function examCards(
+  items: GroupWindow<ExamKind>[],
+  highlight: (days: number) => string,
+  tone: CardTone,
+) {
+  return items.map(({ group, window, days }) => (
+    <RoundGroupCard
+      key={`${group.key}-${window.kind}`}
+      group={group}
+      kind={window.kind}
+      period={window.period}
+      highlight={highlight(days)}
+      tone={tone}
+    />
+  ));
+}
+
+/** 이번 달 시험: 진행 중 → 예정 → 끝난 시험(접어 둠) 순서로 나눠 한눈에 구분되게 */
+function examSubgroups(
+  items: GroupWindow<ExamKind>[],
+  today: IsoDate,
+): HomeSubgroup[] {
+  const split = splitExamsByState(items, today);
+  return [
+    {
+      key: "ongoing",
+      label: "진행 중",
+      dotClass: "bg-brand",
+      items: examCards(split.ongoing, () => "진행 중", "live"),
+    },
+    {
+      key: "upcoming",
+      label: "예정",
+      dotClass: "bg-info",
+      items: examCards(split.upcoming, formatDday, "soon"),
+    },
+    {
+      key: "ended",
+      label: "끝난 시험",
+      dotClass: "bg-faint",
+      items: examCards(split.ended, () => "종료", "done"),
+      isInitiallyCollapsed: true,
+    },
+  ];
 }
 
 interface HomeScheduleProps {
@@ -36,9 +90,24 @@ export function HomeSchedule({ groups, hero }: HomeScheduleProps) {
   const month = today ? Number(today.slice(5, 7)) : null;
 
   const tiles: SummaryTile[] = [
-    { targetId: SECTION_IDS.open, label: "지금 원서접수 중", count: today ? open.length : null, caption: "마감 전에 접수하세요" },
-    { targetId: SECTION_IDS.upcoming, label: "다가오는 접수", count: today ? upcoming.length : null, caption: `${UPCOMING_REGISTRATION_DAYS}일 안에 시작` },
-    { targetId: SECTION_IDS.exams, label: month ? `${month}월 시험` : "이번 달 시험", count: today ? exams.length : null, caption: "이번 달에 걸친 시험" },
+    {
+      targetId: SECTION_IDS.open,
+      label: "지금 원서접수 중",
+      count: today ? open.length : null,
+      caption: "마감 전에 접수하세요",
+    },
+    {
+      targetId: SECTION_IDS.upcoming,
+      label: "다가오는 접수",
+      count: today ? upcoming.length : null,
+      caption: `${UPCOMING_REGISTRATION_DAYS}일 안에 시작`,
+    },
+    {
+      targetId: SECTION_IDS.exams,
+      label: month ? `${month}월 시험` : "이번 달 시험",
+      count: today ? exams.length : null,
+      caption: "이번 달에 걸친 시험",
+    },
   ];
 
   return (
@@ -65,8 +134,10 @@ export function HomeSchedule({ groups, hero }: HomeScheduleProps) {
                 group={group}
                 kind={window.kind}
                 period={window.period}
-                highlight={days === 0 ? "오늘 마감" : `마감 ${formatDday(days)}`}
-                isUrgent={days <= URGENT_DAYS}
+                highlight={
+                  days === 0 ? "오늘 마감" : `마감 ${formatDday(days)}`
+                }
+                tone={days <= URGENT_DAYS ? "urgent" : "live"}
               />
             ))}
           />
@@ -76,7 +147,14 @@ export function HomeSchedule({ groups, hero }: HomeScheduleProps) {
             description={`${UPCOMING_REGISTRATION_DAYS}일 안에 원서접수가 시작됩니다.`}
             emptyMessage={`${UPCOMING_REGISTRATION_DAYS}일 안에 시작하는 원서접수가 없습니다. 내년 일정은 공고되면 자동으로 반영됩니다.`}
             items={upcoming.map(({ group, window, days }) => (
-              <RoundGroupCard key={`${group.key}-${window.kind}`} group={group} kind={window.kind} period={window.period} highlight={formatDday(days)} />
+              <RoundGroupCard
+                key={`${group.key}-${window.kind}`}
+                group={group}
+                kind={window.kind}
+                period={window.period}
+                highlight={formatDday(days)}
+                tone="soon"
+              />
             ))}
           />
           <HomeSection
@@ -84,15 +162,7 @@ export function HomeSchedule({ groups, hero }: HomeScheduleProps) {
             title={`${month}월 시험`}
             description="이번 달에 시험 기간이 걸친 회차입니다."
             emptyMessage="이번 달에는 시험이 없습니다."
-            items={exams.map(({ group, window, days }) => (
-              <RoundGroupCard
-                key={`${group.key}-${window.kind}`}
-                group={group}
-                kind={window.kind}
-                period={window.period}
-                highlight={examHighlight(days, window.period.end >= today)}
-              />
-            ))}
+            subgroups={examSubgroups(exams, today)}
           />
         </>
       )}

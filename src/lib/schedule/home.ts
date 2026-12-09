@@ -36,6 +36,21 @@ export function upcomingRegistrations(
     .sort((a, b) => a.days - b.days);
 }
 
+export type ExamState = "ongoing" | "upcoming" | "ended";
+
+/** 오늘 기준 시험 상태. 시작·종료일 포함 */
+export function examStateOf(period: { start: IsoDate; end: IsoDate }, today: IsoDate): ExamState {
+  if (period.end < today) return "ended";
+  return period.start <= today ? "ongoing" : "upcoming";
+}
+
+/** 이번 달 시험을 진행 중 / 예정 / 끝남으로 나눈다 (순서는 유지) */
+export function splitExamsByState(items: GroupWindow<ExamKind>[], today: IsoDate): Record<ExamState, GroupWindow<ExamKind>[]> {
+  const result: Record<ExamState, GroupWindow<ExamKind>[]> = { ongoing: [], upcoming: [], ended: [] };
+  for (const item of items) result[examStateOf(item.window.period, today)].push(item);
+  return result;
+}
+
 /** 이번 달에 시험 기간이 걸친 회차. 진행 중·예정을 시작순으로 먼저, 끝난 시험은 뒤에 */
 export function examsThisMonth(groups: RoundGroup[], today: IsoDate): GroupWindow<ExamKind>[] {
   const month = monthRangeOf(today);

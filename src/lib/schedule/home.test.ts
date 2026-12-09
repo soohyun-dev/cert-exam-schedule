@@ -3,7 +3,7 @@ import { readFixture } from "@/test/fixtures";
 import { normalizeRounds, parseScheduleJson } from "../data/schedule";
 import type { Qualification } from "../data/types";
 import { addDays, monthRangeOf } from "./date";
-import { examsThisMonth, openRegistrations, upcomingRegistrations } from "./home";
+import { examStateOf, examsThisMonth, openRegistrations, splitExamsByState, upcomingRegistrations } from "./home";
 import { buildRoundGroups } from "./roundGroups";
 
 const roundsOf = (fixture: string) => normalizeRounds(parseScheduleJson(readFixture(fixture)).items);
@@ -66,6 +66,24 @@ describe("examsThisMonth", () => {
     // 2026년 5월: 기사 1회 실기(04.18~05.06, 종료), 기사 2회 필기(05.09~05.29), 기능사 2회 실기(05.30~06.14)
     const exams = examsThisMonth(groups, "2026-05-10").map((e) => `${e.group.title} ${e.window.kind}`);
     expect(exams).toEqual(["기사 2026년 제2회 필기시험", "기능사 2026년 제2회 실기시험", "기사 2026년 제1회 실기시험"]);
+  });
+});
+
+describe("splitExamsByState", () => {
+  it("진행 중·예정·끝남으로 나눈다 (시작·종료일 포함)", () => {
+    const split = splitExamsByState(examsThisMonth(groups, "2026-05-10"), "2026-05-10");
+    const titles = (items: typeof split.ongoing) => items.map((e) => `${e.group.title} ${e.window.kind}`);
+    expect(titles(split.ongoing)).toEqual(["기사 2026년 제2회 필기시험"]);
+    expect(titles(split.upcoming)).toEqual(["기능사 2026년 제2회 실기시험"]);
+    expect(titles(split.ended)).toEqual(["기사 2026년 제1회 실기시험"]);
+  });
+
+  it("examStateOf: 시작일·종료일 당일은 진행 중", () => {
+    const period = { start: "2026-05-09", end: "2026-05-29" };
+    expect(examStateOf(period, "2026-05-08")).toBe("upcoming");
+    expect(examStateOf(period, "2026-05-09")).toBe("ongoing");
+    expect(examStateOf(period, "2026-05-29")).toBe("ongoing");
+    expect(examStateOf(period, "2026-05-30")).toBe("ended");
   });
 });
 
