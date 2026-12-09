@@ -1,8 +1,10 @@
 {
   "version": 1,
-  "refreshedAt": "2026-12-08T11:57:20.658Z",
+  "refreshedAt": "2026-12-09T02:02:10.478Z",
+  "checkedAt": "2026-12-09T02:02:10.478Z",
+  "pairRefreshedAt": {"2026":"2026-12-08T11:57:20.658Z","2027":"2026-12-08T11:57:20.658Z","S:2026":"2026-12-09T02:02:10.478Z","S:2027":"2026-12-09T02:02:10.478Z"},
   "years": [2026,2027],
-  "yearDigests": {"2026":"ebe0adf29a61c9a5","2027":"830fc69eaf1ca653"},
+  "yearDigests": {"2026":"ebe0adf29a61c9a5","2027":"830fc69eaf1ca653","S:2026":"2d8d29bc8bfe318d","S:2027":"5af8c70398c70b74"},
   "qualifications": [
     {"jmCd":"0752","name":"가스기술사","slug":"가스기술사","grade":"기술사","field":"안전관리","subField":"안전관리"},
     {"jmCd":"0080","name":"건설기계기술사","slug":"건설기계기술사","grade":"기술사","field":"기계","subField":"기계장비설비.설치"},
@@ -516,7 +518,107 @@
     {"jmCd":"7970","name":"화약취급기능사","slug":"화약취급기능사","grade":"기능사","field":"광업자원","subField":"채광"},
     {"jmCd":"6560","name":"화학분석기능사","slug":"화학분석기능사","grade":"기능사","field":"화학","subField":"화공"},
     {"jmCd":"7625","name":"화훼장식기능사","slug":"화훼장식기능사","grade":"기능사","field":"농림어업","subField":"농업"},
-    {"jmCd":"7918","name":"환경기능사","slug":"환경기능사","grade":"기능사","field":"환경.에너지","subField":"환경"}
+    {"jmCd":"7918","name":"환경기능사","slug":"환경기능사","grade":"기능사","field":"환경.에너지","subField":"환경"},
+    {"jmCd":"9500","name":"공인노무사","slug":"공인노무사","grade":"전문자격","field":"공인노무사","subField":""},
+    {"jmCd":"9503","name":"가맹거래사","slug":"가맹거래사","grade":"전문자격","field":"가맹거래사","subField":""},
+    {"jmCd":"9630","name":"공인중개사","slug":"공인중개사","grade":"전문자격","field":"공인중개사","subField":""},
+    {"jmCd":"9502","name":"기계경비지도사","slug":"기계경비지도사","grade":"전문자격","field":"경비지도사","subField":""},
+    {"jmCd":"9501","name":"일반경비지도사","slug":"일반경비지도사","grade":"전문자격","field":"경비지도사","subField":""},
+    {"jmCd":"9641","name":"세무사","slug":"세무사","grade":"전문자격","field":"세무사","subField":""},
+    {"jmCd":"9640","name":"관세사","slug":"관세사","grade":"전문자격","field":"관세사","subField":""},
+    {"jmCd":"9722","name":"외국어번역행정사","slug":"외국어번역행정사","grade":"전문자격","field":"행정사","subField":""},
+    {"jmCd":"9721","name":"일반행정사","slug":"일반행정사","grade":"전문자격","field":"행정사","subField":""},
+    {"jmCd":"9723","name":"해사행정사","slug":"해사행정사","grade":"전문자격","field":"행정사","subField":""},
+    {"jmCd":"9657","name":"소방안전교육사","slug":"소방안전교육사","grade":"전문자격","field":"소방안전교육사","subField":""},
+    {"jmCd":"9658","name":"소방시설관리사","slug":"소방시설관리사","grade":"전문자격","field":"소방시설관리사","subField":""},
+    {"jmCd":"9659","name":"박물관및미술관준학예사","slug":"박물관및미술관준학예사","grade":"전문자격","field":"박물관 및 미술관 준학예사","subField":""},
+    {"jmCd":"9660","name":"한국어교육능력검정시험","slug":"한국어교육능력검정시험","grade":"전문자격","field":"한국어교육능력검정시험","subField":""},
+    {"jmCd":"9625","name":"관광통역안내사(독어)","slug":"관광통역안내사-독어","grade":"전문자격","field":"관광통역안내사","subField":""},
+    {"jmCd":"9627","name":"관광통역안내사(러시아어)","slug":"관광통역안내사-러시아어","grade":"전문자격","field":"관광통역안내사","subField":""},
+    {"jmCd":"9634","name":"관광통역안내사(말레이/인도네시아어)","slug":"관광통역안내사-말레이-인도네시아어","grade":"전문자격","field":"관광통역안내사","subField":""},
+    {"jmCd":"9633","name":"관광통역안내사(베트남어)","slug":"관광통역안내사-베트남어","grade":"전문자격","field":"관광통역안내사","subField":""},
+    {"jmCd":"9624","name":"관광통역안내사(불어)","slug":"관광통역안내사-불어","grade":"전문자격","field":"관광통역안내사","subField":""},
+    {"jmCd":"9626","name":"관광통역안내사(스페인어)","slug":"관광통역안내사-스페인어","grade":"전문자격","field":"관광통역안내사","subField":""},
+    {"jmCd":"9635","name":"관광통역안내사(아랍어)","slug":"관광통역안내사-아랍어","grade":"전문자격","field":"관광통역안내사","subField":""},
+    {"jmCd":"9661","name":"관광통역안내사(영어)","slug":"관광통역안내사-영어","grade":"전문자격","field":"관광통역안내사","subField":""},
+    {"jmCd":"9631","name":"관광통역안내사(이탈리아어)","slug":"관광통역안내사-이탈리아어","grade":"전문자격","field":"관광통역안내사","subField":""},
+    {"jmCd":"9628","name":"관광통역안내사(일본어)","slug":"관광통역안내사-일본어","grade":"전문자격","field":"관광통역안내사","subField":""},
+    {"jmCd":"9629","name":"관광통역안내사(중국어)","slug":"관광통역안내사-중국어","grade":"전문자격","field":"관광통역안내사","subField":""},
+    {"jmCd":"9632","name":"관광통역안내사(태국어)","slug":"관광통역안내사-태국어","grade":"전문자격","field":"관광통역안내사","subField":""},
+    {"jmCd":"9663","name":"호텔관리사","slug":"호텔관리사","grade":"전문자격","field":"호텔관리사","subField":""},
+    {"jmCd":"9662","name":"호텔경영사","slug":"호텔경영사","grade":"전문자격","field":"호텔경영사","subField":""},
+    {"jmCd":"9664","name":"국내여행안내사","slug":"국내여행안내사","grade":"전문자격","field":"국내여행안내사","subField":""},
+    {"jmCd":"9665","name":"호텔서비스사","slug":"호텔서비스사","grade":"전문자격","field":"호텔서비스사","subField":""},
+    {"jmCd":"9667","name":"국가유산수리기술자(단청)","slug":"국가유산수리기술자-단청","grade":"전문자격","field":"국가유산수리기술자","subField":""},
+    {"jmCd":"9666","name":"국가유산수리기술자(보수)","slug":"국가유산수리기술자-보수","grade":"전문자격","field":"국가유산수리기술자","subField":""},
+    {"jmCd":"9670","name":"국가유산수리기술자(보존과학)","slug":"국가유산수리기술자-보존과학","grade":"전문자격","field":"국가유산수리기술자","subField":""},
+    {"jmCd":"9671","name":"국가유산수리기술자(식물보호)","slug":"국가유산수리기술자-식물보호","grade":"전문자격","field":"국가유산수리기술자","subField":""},
+    {"jmCd":"9668","name":"국가유산수리기술자(실측설계)","slug":"국가유산수리기술자-실측설계","grade":"전문자격","field":"국가유산수리기술자","subField":""},
+    {"jmCd":"9669","name":"국가유산수리기술자(조경)","slug":"국가유산수리기술자-조경","grade":"전문자격","field":"국가유산수리기술자","subField":""},
+    {"jmCd":"9674","name":"국가유산수리기능자(가공석공)","slug":"국가유산수리기능자-가공석공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9672","name":"국가유산수리기능자(대목수)","slug":"국가유산수리기능자-대목수","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9685","name":"국가유산수리기능자(도금공)","slug":"국가유산수리기능자-도금공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9677","name":"국가유산수리기능자(드잡이공)","slug":"국가유산수리기능자-드잡이공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9706","name":"국가유산수리기능자(모사공)","slug":"국가유산수리기능자-모사공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9682","name":"국가유산수리기능자(목조각공)","slug":"국가유산수리기능자-목조각공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9693","name":"국가유산수리기능자(박제및표본제작공)","slug":"국가유산수리기능자-박제및표본제작공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9678","name":"국가유산수리기능자(번와와공)","slug":"국가유산수리기능자-번와와공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9690","name":"국가유산수리기능자(보존처리공)","slug":"국가유산수리기능자-보존처리공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9683","name":"국가유산수리기능자(석조각공)","slug":"국가유산수리기능자-석조각공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9688","name":"국가유산수리기능자(세척공)","slug":"국가유산수리기능자-세척공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9673","name":"국가유산수리기능자(소목수)","slug":"국가유산수리기능자-소목수","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9691","name":"국가유산수리기능자(식물보호공)","slug":"국가유산수리기능자-식물보호공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9692","name":"국가유산수리기능자(실측설계사보)","slug":"국가유산수리기능자-실측설계사보","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9675","name":"국가유산수리기능자(쌓기석공)","slug":"국가유산수리기능자-쌓기석공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9694","name":"국가유산수리기능자(온돌공)","slug":"국가유산수리기능자-온돌공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9679","name":"국가유산수리기능자(제작와공)","slug":"국가유산수리기능자-제작와공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9687","name":"국가유산수리기능자(조경공)","slug":"국가유산수리기능자-조경공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9681","name":"국가유산수리기능자(철물공)","slug":"국가유산수리기능자-철물공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9684","name":"국가유산수리기능자(칠공)","slug":"국가유산수리기능자-칠공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9686","name":"국가유산수리기능자(표구공)","slug":"국가유산수리기능자-표구공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9680","name":"국가유산수리기능자(한식미장공)","slug":"국가유산수리기능자-한식미장공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9676","name":"국가유산수리기능자(화공)","slug":"국가유산수리기능자-화공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9689","name":"국가유산수리기능자(훈증공)","slug":"국가유산수리기능자-훈증공","grade":"전문자격","field":"국가유산수리기능자","subField":""},
+    {"jmCd":"9695","name":"농산물품질관리사","slug":"농산물품질관리사","grade":"전문자격","field":"농산물품질관리사","subField":""},
+    {"jmCd":"9697","name":"경매사(수산)","slug":"경매사-수산","grade":"전문자격","field":"경매사","subField":""},
+    {"jmCd":"9700","name":"경매사(약용)","slug":"경매사-약용","grade":"전문자격","field":"경매사","subField":""},
+    {"jmCd":"9728","name":"경매사(양곡)","slug":"경매사-양곡","grade":"전문자격","field":"경매사","subField":""},
+    {"jmCd":"9696","name":"경매사(청과)","slug":"경매사-청과","grade":"전문자격","field":"경매사","subField":""},
+    {"jmCd":"9698","name":"경매사(축산)","slug":"경매사-축산","grade":"전문자격","field":"경매사","subField":""},
+    {"jmCd":"9699","name":"경매사(화훼)","slug":"경매사-화훼","grade":"전문자격","field":"경매사","subField":""},
+    {"jmCd":"9705","name":"경영지도사(1차공통)","slug":"경영지도사-1차공통","grade":"전문자격","field":"경영지도사","subField":""},
+    {"jmCd":"9704","name":"경영지도사(마케팅)","slug":"경영지도사-마케팅","grade":"전문자격","field":"경영지도사","subField":""},
+    {"jmCd":"9703","name":"경영지도사(생산관리)","slug":"경영지도사-생산관리","grade":"전문자격","field":"경영지도사","subField":""},
+    {"jmCd":"9701","name":"경영지도사(인적자원관리)","slug":"경영지도사-인적자원관리","grade":"전문자격","field":"경영지도사","subField":""},
+    {"jmCd":"9702","name":"경영지도사(재무관리)","slug":"경영지도사-재무관리","grade":"전문자격","field":"경영지도사","subField":""},
+    {"jmCd":"9729","name":"기술지도사(1차공통)","slug":"기술지도사-1차공통","grade":"전문자격","field":"기술지도사","subField":""},
+    {"jmCd":"9758","name":"기술지도사(기술혁신관리)","slug":"기술지도사-기술혁신관리","grade":"전문자격","field":"기술지도사","subField":""},
+    {"jmCd":"9759","name":"기술지도사(정보기술관리)","slug":"기술지도사-정보기술관리","grade":"전문자격","field":"기술지도사","subField":""},
+    {"jmCd":"9737","name":"변리사","slug":"변리사","grade":"전문자격","field":"변리사","subField":""},
+    {"jmCd":"9738","name":"사회복지사 1급","slug":"사회복지사-1급","grade":"전문자격","field":"사회복지사 1급","subField":""},
+    {"jmCd":"9739","name":"정수시설운영관리사1급","slug":"정수시설운영관리사1급","grade":"전문자격","field":"정수시설운영관리사","subField":""},
+    {"jmCd":"9740","name":"정수시설운영관리사2급","slug":"정수시설운영관리사2급","grade":"전문자격","field":"정수시설운영관리사","subField":""},
+    {"jmCd":"9741","name":"정수시설운영관리사3급","slug":"정수시설운영관리사3급","grade":"전문자격","field":"정수시설운영관리사","subField":""},
+    {"jmCd":"9714","name":"산업안전지도사(건설안전)","slug":"산업안전지도사-건설안전","grade":"전문자격","field":"산업안전지도사","subField":""},
+    {"jmCd":"9711","name":"산업안전지도사(기계안전)","slug":"산업안전지도사-기계안전","grade":"전문자격","field":"산업안전지도사","subField":""},
+    {"jmCd":"9712","name":"산업안전지도사(전기안전)","slug":"산업안전지도사-전기안전","grade":"전문자격","field":"산업안전지도사","subField":""},
+    {"jmCd":"9713","name":"산업안전지도사(화공안전)","slug":"산업안전지도사-화공안전","grade":"전문자격","field":"산업안전지도사","subField":""},
+    {"jmCd":"9716","name":"산업보건지도사(산업위생공학)","slug":"산업보건지도사-산업위생공학","grade":"전문자격","field":"산업보건지도사","subField":""},
+    {"jmCd":"9715","name":"산업보건지도사(직업환경의학)","slug":"산업보건지도사-직업환경의학","grade":"전문자격","field":"산업보건지도사","subField":""},
+    {"jmCd":"9744","name":"주택관리사보","slug":"주택관리사보","grade":"전문자격","field":"주택관리사보","subField":""},
+    {"jmCd":"9745","name":"감정평가사","slug":"감정평가사","grade":"전문자격","field":"감정평가사","subField":""},
+    {"jmCd":"9746","name":"물류관리사","slug":"물류관리사","grade":"전문자격","field":"물류관리사","subField":""},
+    {"jmCd":"9747","name":"검수사","slug":"검수사","grade":"전문자격","field":"검수사","subField":""},
+    {"jmCd":"9748","name":"검량사","slug":"검량사","grade":"전문자격","field":"검량사","subField":""},
+    {"jmCd":"9749","name":"감정사","slug":"감정사","grade":"전문자격","field":"감정사","subField":""},
+    {"jmCd":"9750","name":"1급 청소년지도사","slug":"1급-청소년지도사","grade":"전문자격","field":"청소년지도사","subField":""},
+    {"jmCd":"9751","name":"2급 청소년지도사","slug":"2급-청소년지도사","grade":"전문자격","field":"청소년지도사","subField":""},
+    {"jmCd":"9752","name":"3급 청소년지도사","slug":"3급-청소년지도사","grade":"전문자격","field":"청소년지도사","subField":""},
+    {"jmCd":"9753","name":"1급 청소년상담사","slug":"1급-청소년상담사","grade":"전문자격","field":"청소년상담사","subField":""},
+    {"jmCd":"9754","name":"2급 청소년상담사","slug":"2급-청소년상담사","grade":"전문자격","field":"청소년상담사","subField":""},
+    {"jmCd":"9755","name":"3급 청소년상담사","slug":"3급-청소년상담사","grade":"전문자격","field":"청소년상담사","subField":""},
+    {"jmCd":"9762","name":"수산물품질관리사","slug":"수산물품질관리사","grade":"전문자격","field":"수산물품질관리사","subField":""},
+    {"jmCd":"9763","name":"손해평가사","slug":"손해평가사","grade":"전문자격","field":"손해평가사","subField":""}
   ],
   "schedules": {
     "0011": {
@@ -5077,6 +5179,33 @@
       "2027": { "rounds": [
       ] }
     },
+    "9500": {
+      "2026": { "rounds": [
+        {"year":2026,"round":35,"description":"전문자격 (2026년도 35회)","writtenReg":{"start":"2026-03-30","end":"2026-04-03"},"writtenRegExtra":null,"writtenExam":{"start":"2026-05-23","end":"2026-05-23"},"writtenPass":"2026-06-24","practicalReg":{"start":"2026-07-13","end":"2026-07-20"},"practicalExam":{"start":"2026-08-29","end":"2026-08-30"},"finalPass":"2026-12-09","stages":[{"label":"1차","reg":{"start":"2026-03-30","end":"2026-04-03"},"exam":{"start":"2026-05-23","end":"2026-05-23"},"pass":"2026-06-24"},{"label":"2차","reg":{"start":"2026-07-13","end":"2026-07-20"},"exam":{"start":"2026-08-29","end":"2026-08-30"},"pass":"2026-11-18"},{"label":"3차","reg":{"start":"2026-07-13","end":"2026-07-20"},"exam":{"start":"2026-11-27","end":"2026-11-27"},"pass":"2026-12-09"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9501": {
+      "2026": { "rounds": [
+        {"year":2026,"round":28,"description":"전문자격 (2026년도 28회)","writtenReg":{"start":"2026-09-14","end":"2026-11-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-21","end":"2026-11-21"},"writtenPass":"2026-12-31","practicalReg":{"start":"2026-09-14","end":"2026-11-13"},"practicalExam":{"start":"2026-11-21","end":"2026-11-21"},"finalPass":"2026-12-31","stages":[{"label":"1차","reg":{"start":"2026-09-14","end":"2026-11-13"},"exam":{"start":"2026-11-21","end":"2026-11-21"},"pass":"2026-12-31"},{"label":"2차","reg":{"start":"2026-09-14","end":"2026-11-13"},"exam":{"start":"2026-11-21","end":"2026-11-21"},"pass":"2026-12-31"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9502": {
+      "2026": { "rounds": [
+        {"year":2026,"round":28,"description":"전문자격 (2026년도 28회)","writtenReg":{"start":"2026-09-14","end":"2026-11-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-21","end":"2026-11-21"},"writtenPass":"2026-12-31","practicalReg":{"start":"2026-09-14","end":"2026-11-13"},"practicalExam":{"start":"2026-11-21","end":"2026-11-21"},"finalPass":"2026-12-31","stages":[{"label":"1차","reg":{"start":"2026-09-14","end":"2026-11-13"},"exam":{"start":"2026-11-21","end":"2026-11-21"},"pass":"2026-12-31"},{"label":"2차","reg":{"start":"2026-09-14","end":"2026-11-13"},"exam":{"start":"2026-11-21","end":"2026-11-21"},"pass":"2026-12-31"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9503": {
+      "2026": { "rounds": [
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
     "9510": {
       "2026": { "rounds": [
         {"year":2026,"round":3,"description":"국가기술자격 기사 (2026년도 제3회)","writtenReg":{"start":"2026-07-20","end":"2026-07-23"},"writtenRegExtra":{"start":"2026-08-01","end":"2026-08-02"},"writtenExam":{"start":"2026-08-07","end":"2026-09-01"},"writtenPass":"2026-09-09","practicalReg":{"start":"2026-09-21","end":"2026-10-19"},"practicalExam":{"start":"2026-10-24","end":"2026-11-15"},"finalPass":"2026-12-11"}
@@ -5186,6 +5315,680 @@
     "9547": {
       "2026": { "rounds": [
         {"year":2026,"round":2,"description":"국가기술자격 기사 (2026년도 제2회)","writtenReg":{"start":"2026-04-20","end":"2026-04-23"},"writtenRegExtra":{"start":"2026-05-03","end":"2026-05-04"},"writtenExam":{"start":"2026-05-09","end":"2026-05-29"},"writtenPass":"2026-06-10","practicalReg":{"start":"2026-06-22","end":"2026-07-13"},"practicalExam":{"start":"2026-07-18","end":"2026-08-05"},"finalPass":"2026-09-04"}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9624": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-07-06","end":"2026-07-10"},"writtenRegExtra":null,"writtenExam":{"start":"2026-09-05","end":"2026-09-05"},"writtenPass":"2026-10-21","practicalReg":{"start":"2026-07-06","end":"2026-07-10"},"practicalExam":{"start":"2026-11-14","end":"2026-11-15"},"finalPass":"2026-12-16","stages":[{"label":"필기","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-09-05","end":"2026-09-05"},"pass":"2026-10-21"},{"label":"면접","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-11-14","end":"2026-11-15"},"pass":"2026-12-16"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9625": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-07-06","end":"2026-07-10"},"writtenRegExtra":null,"writtenExam":{"start":"2026-09-05","end":"2026-09-05"},"writtenPass":"2026-10-21","practicalReg":{"start":"2026-07-06","end":"2026-07-10"},"practicalExam":{"start":"2026-11-14","end":"2026-11-15"},"finalPass":"2026-12-16","stages":[{"label":"필기","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-09-05","end":"2026-09-05"},"pass":"2026-10-21"},{"label":"면접","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-11-14","end":"2026-11-15"},"pass":"2026-12-16"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9626": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-07-06","end":"2026-07-10"},"writtenRegExtra":null,"writtenExam":{"start":"2026-09-05","end":"2026-09-05"},"writtenPass":"2026-10-21","practicalReg":{"start":"2026-07-06","end":"2026-07-10"},"practicalExam":{"start":"2026-11-14","end":"2026-11-15"},"finalPass":"2026-12-16","stages":[{"label":"필기","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-09-05","end":"2026-09-05"},"pass":"2026-10-21"},{"label":"면접","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-11-14","end":"2026-11-15"},"pass":"2026-12-16"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9627": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-07-06","end":"2026-07-10"},"writtenRegExtra":null,"writtenExam":{"start":"2026-09-05","end":"2026-09-05"},"writtenPass":"2026-10-21","practicalReg":{"start":"2026-07-06","end":"2026-07-10"},"practicalExam":{"start":"2026-11-14","end":"2026-11-15"},"finalPass":"2026-12-16","stages":[{"label":"필기","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-09-05","end":"2026-09-05"},"pass":"2026-10-21"},{"label":"면접","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-11-14","end":"2026-11-15"},"pass":"2026-12-16"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9628": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-07-06","end":"2026-07-10"},"writtenRegExtra":null,"writtenExam":{"start":"2026-09-05","end":"2026-09-05"},"writtenPass":"2026-10-21","practicalReg":{"start":"2026-07-06","end":"2026-07-10"},"practicalExam":{"start":"2026-11-14","end":"2026-11-15"},"finalPass":"2026-12-16","stages":[{"label":"필기","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-09-05","end":"2026-09-05"},"pass":"2026-10-21"},{"label":"면접","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-11-14","end":"2026-11-15"},"pass":"2026-12-16"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9629": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-07-06","end":"2026-07-10"},"writtenRegExtra":null,"writtenExam":{"start":"2026-09-05","end":"2026-09-05"},"writtenPass":"2026-10-21","practicalReg":{"start":"2026-07-06","end":"2026-07-10"},"practicalExam":{"start":"2026-11-14","end":"2026-11-15"},"finalPass":"2026-12-16","stages":[{"label":"필기","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-09-05","end":"2026-09-05"},"pass":"2026-10-21"},{"label":"면접","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-11-14","end":"2026-11-15"},"pass":"2026-12-16"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9630": {
+      "2026": { "rounds": [
+        {"year":2026,"round":37,"description":"전문자격 (2026년도 37회)","writtenReg":{"start":"2026-08-03","end":"2026-10-02"},"writtenRegExtra":null,"writtenExam":{"start":"2026-10-31","end":"2026-10-31"},"writtenPass":"2026-12-02","practicalReg":{"start":"2026-08-03","end":"2026-10-02"},"practicalExam":{"start":"2026-10-31","end":"2026-10-31"},"finalPass":"2026-12-02","stages":[{"label":"1차","reg":{"start":"2026-08-03","end":"2026-10-02"},"exam":{"start":"2026-10-31","end":"2026-10-31"},"pass":"2026-12-02"},{"label":"2차","reg":{"start":"2026-08-03","end":"2026-10-02"},"exam":{"start":"2026-10-31","end":"2026-10-31"},"pass":"2026-12-02"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9631": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-07-06","end":"2026-07-10"},"writtenRegExtra":null,"writtenExam":{"start":"2026-09-05","end":"2026-09-05"},"writtenPass":"2026-10-21","practicalReg":{"start":"2026-07-06","end":"2026-07-10"},"practicalExam":{"start":"2026-11-14","end":"2026-11-15"},"finalPass":"2026-12-16","stages":[{"label":"필기","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-09-05","end":"2026-09-05"},"pass":"2026-10-21"},{"label":"면접","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-11-14","end":"2026-11-15"},"pass":"2026-12-16"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9632": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-07-06","end":"2026-07-10"},"writtenRegExtra":null,"writtenExam":{"start":"2026-09-05","end":"2026-09-05"},"writtenPass":"2026-10-21","practicalReg":{"start":"2026-07-06","end":"2026-07-10"},"practicalExam":{"start":"2026-11-14","end":"2026-11-15"},"finalPass":"2026-12-16","stages":[{"label":"필기","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-09-05","end":"2026-09-05"},"pass":"2026-10-21"},{"label":"면접","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-11-14","end":"2026-11-15"},"pass":"2026-12-16"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9633": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-07-06","end":"2026-07-10"},"writtenRegExtra":null,"writtenExam":{"start":"2026-09-05","end":"2026-09-05"},"writtenPass":"2026-10-21","practicalReg":{"start":"2026-07-06","end":"2026-07-10"},"practicalExam":{"start":"2026-11-14","end":"2026-11-15"},"finalPass":"2026-12-16","stages":[{"label":"필기","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-09-05","end":"2026-09-05"},"pass":"2026-10-21"},{"label":"면접","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-11-14","end":"2026-11-15"},"pass":"2026-12-16"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9634": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-07-06","end":"2026-07-10"},"writtenRegExtra":null,"writtenExam":{"start":"2026-09-05","end":"2026-09-05"},"writtenPass":"2026-10-21","practicalReg":{"start":"2026-07-06","end":"2026-07-10"},"practicalExam":{"start":"2026-11-14","end":"2026-11-15"},"finalPass":"2026-12-16","stages":[{"label":"필기","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-09-05","end":"2026-09-05"},"pass":"2026-10-21"},{"label":"면접","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-11-14","end":"2026-11-15"},"pass":"2026-12-16"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9635": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-07-06","end":"2026-07-10"},"writtenRegExtra":null,"writtenExam":{"start":"2026-09-05","end":"2026-09-05"},"writtenPass":"2026-10-21","practicalReg":{"start":"2026-07-06","end":"2026-07-10"},"practicalExam":{"start":"2026-11-14","end":"2026-11-15"},"finalPass":"2026-12-16","stages":[{"label":"필기","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-09-05","end":"2026-09-05"},"pass":"2026-10-21"},{"label":"면접","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-11-14","end":"2026-11-15"},"pass":"2026-12-16"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9640": {
+      "2026": { "rounds": [
+        {"year":2026,"round":43,"description":"전문자격 (2026년도 43회)","writtenReg":{"start":"2026-02-02","end":"2026-03-06"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-14","end":"2026-03-14"},"writtenPass":"2026-04-15","practicalReg":{"start":"2026-05-11","end":"2026-06-05"},"practicalExam":{"start":"2026-06-13","end":"2026-06-13"},"finalPass":"2026-10-14","stages":[{"label":"1차","reg":{"start":"2026-02-02","end":"2026-03-06"},"exam":{"start":"2026-03-14","end":"2026-03-14"},"pass":"2026-04-15"},{"label":"2차","reg":{"start":"2026-05-11","end":"2026-06-05"},"exam":{"start":"2026-06-13","end":"2026-06-13"},"pass":"2026-10-14"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9641": {
+      "2026": { "rounds": [
+        {"year":2026,"round":63,"description":"전문자격 (2026년도 63회)","writtenReg":{"start":"2026-03-23","end":"2026-03-27"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-25","end":"2026-04-25"},"writtenPass":"2026-05-27","practicalReg":{"start":"2026-06-15","end":"2026-06-19"},"practicalExam":{"start":"2026-07-18","end":"2026-07-18"},"finalPass":"2026-10-28","stages":[{"label":"1차","reg":{"start":"2026-03-23","end":"2026-03-27"},"exam":{"start":"2026-04-25","end":"2026-04-25"},"pass":"2026-05-27"},{"label":"2차","reg":{"start":"2026-06-15","end":"2026-06-19"},"exam":{"start":"2026-07-18","end":"2026-07-18"},"pass":"2026-10-28"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9657": {
+      "2026": { "rounds": [
+        {"year":2026,"round":12,"description":"전문자격 (2026년도 12회)","writtenReg":{"start":"2026-06-08","end":"2026-08-07"},"writtenRegExtra":null,"writtenExam":{"start":"2026-08-15","end":"2026-08-15"},"writtenPass":"2026-10-14","practicalReg":{"start":"2026-06-08","end":"2026-08-07"},"practicalExam":{"start":"2026-08-15","end":"2026-08-15"},"finalPass":"2026-12-09","stages":[{"label":"1차","reg":{"start":"2026-06-08","end":"2026-08-07"},"exam":{"start":"2026-08-15","end":"2026-08-15"},"pass":"2026-10-14"},{"label":"2차","reg":{"start":"2026-06-08","end":"2026-08-07"},"exam":{"start":"2026-08-15","end":"2026-08-15"},"pass":"2026-12-09"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9658": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-03-30","end":"2026-04-24"},"writtenRegExtra":null,"writtenExam":{"start":"2026-05-02","end":"2026-05-02"},"writtenPass":"2026-06-04","practicalReg":{"start":"2026-07-27","end":"2026-08-28"},"practicalExam":{"start":"2026-09-05","end":"2026-09-05"},"finalPass":"2026-12-09","stages":[{"label":"1차","reg":{"start":"2026-03-30","end":"2026-04-24"},"exam":{"start":"2026-05-02","end":"2026-05-02"},"pass":"2026-06-04"},{"label":"2차","reg":{"start":"2026-07-27","end":"2026-08-28"},"exam":{"start":"2026-09-05","end":"2026-09-05"},"pass":"2026-12-09"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9659": {
+      "2026": { "rounds": [
+        {"year":2026,"round":27,"description":"전문자격 (2026년도 27회)","writtenReg":{"start":"2026-10-12","end":"2026-10-16"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-14","end":"2026-11-14"},"writtenPass":"2026-12-23","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"1차","reg":{"start":"2026-10-12","end":"2026-10-16"},"exam":{"start":"2026-11-14","end":"2026-11-14"},"pass":"2026-12-23"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9660": {
+      "2026": { "rounds": [
+        {"year":2026,"round":21,"description":"전문자격 (2026년도 21회)","writtenReg":{"start":"2026-07-06","end":"2026-07-31"},"writtenRegExtra":null,"writtenExam":{"start":"2026-08-08","end":"2026-08-08"},"writtenPass":"2026-09-16","practicalReg":{"start":"2026-10-19","end":"2026-10-23"},"practicalExam":{"start":"2026-11-07","end":"2026-11-07"},"finalPass":"2026-11-25","stages":[{"label":"필기","reg":{"start":"2026-07-06","end":"2026-07-31"},"exam":{"start":"2026-08-08","end":"2026-08-08"},"pass":"2026-09-16"},{"label":"면접","reg":{"start":"2026-10-19","end":"2026-10-23"},"exam":{"start":"2026-11-07","end":"2026-11-07"},"pass":"2026-11-25"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9661": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-07-06","end":"2026-07-10"},"writtenRegExtra":null,"writtenExam":{"start":"2026-09-05","end":"2026-09-05"},"writtenPass":"2026-10-21","practicalReg":{"start":"2026-07-06","end":"2026-07-10"},"practicalExam":{"start":"2026-11-14","end":"2026-11-15"},"finalPass":"2026-12-16","stages":[{"label":"필기","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-09-05","end":"2026-09-05"},"pass":"2026-10-21"},{"label":"면접","reg":{"start":"2026-07-06","end":"2026-07-10"},"exam":{"start":"2026-11-14","end":"2026-11-15"},"pass":"2026-12-16"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9662": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-09-14","end":"2026-10-30"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-07","end":"2026-11-07"},"writtenPass":"2026-12-02","practicalReg":{"start":"2026-09-14","end":"2026-10-30"},"practicalExam":{"start":"2026-12-12","end":"2026-12-12"},"finalPass":"2026-12-30","stages":[{"label":"필기","reg":{"start":"2026-09-14","end":"2026-10-30"},"exam":{"start":"2026-11-07","end":"2026-11-07"},"pass":"2026-12-02"},{"label":"면접","reg":{"start":"2026-09-14","end":"2026-10-30"},"exam":{"start":"2026-12-12","end":"2026-12-12"},"pass":"2026-12-30"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9663": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-09-14","end":"2026-10-30"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-07","end":"2026-11-07"},"writtenPass":"2026-12-02","practicalReg":{"start":"2026-09-14","end":"2026-10-30"},"practicalExam":{"start":"2026-12-12","end":"2026-12-12"},"finalPass":"2026-12-30","stages":[{"label":"필기","reg":{"start":"2026-09-14","end":"2026-10-30"},"exam":{"start":"2026-11-07","end":"2026-11-07"},"pass":"2026-12-02"},{"label":"면접","reg":{"start":"2026-09-14","end":"2026-10-30"},"exam":{"start":"2026-12-12","end":"2026-12-12"},"pass":"2026-12-30"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9664": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-09-14","end":"2026-10-30"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-07","end":"2026-11-07"},"writtenPass":"2026-12-02","practicalReg":{"start":"2026-09-14","end":"2026-10-30"},"practicalExam":{"start":"2026-12-12","end":"2026-12-12"},"finalPass":"2026-12-30","stages":[{"label":"필기","reg":{"start":"2026-09-14","end":"2026-10-30"},"exam":{"start":"2026-11-07","end":"2026-11-07"},"pass":"2026-12-02"},{"label":"면접","reg":{"start":"2026-09-14","end":"2026-10-30"},"exam":{"start":"2026-12-12","end":"2026-12-12"},"pass":"2026-12-30"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9665": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-09-14","end":"2026-10-30"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-07","end":"2026-11-07"},"writtenPass":"2026-12-02","practicalReg":{"start":"2026-09-14","end":"2026-10-30"},"practicalExam":{"start":"2026-12-12","end":"2026-12-12"},"finalPass":"2026-12-30","stages":[{"label":"필기","reg":{"start":"2026-09-14","end":"2026-10-30"},"exam":{"start":"2026-11-07","end":"2026-11-07"},"pass":"2026-12-02"},{"label":"면접","reg":{"start":"2026-09-14","end":"2026-10-30"},"exam":{"start":"2026-12-12","end":"2026-12-12"},"pass":"2026-12-30"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9666": {
+      "2026": { "rounds": [
+        {"year":2026,"round":44,"description":"전문자격 (2026년도 44회)","writtenReg":{"start":"2026-02-23","end":"2026-02-27"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-21","end":"2026-03-21"},"writtenPass":"2026-05-13","practicalReg":{"start":"2026-06-22","end":"2026-06-26"},"practicalExam":{"start":"2026-07-25","end":"2026-07-25"},"finalPass":"2026-08-12","stages":[{"label":"필기","reg":{"start":"2026-02-23","end":"2026-02-27"},"exam":{"start":"2026-03-21","end":"2026-03-21"},"pass":"2026-05-13"},{"label":"면접","reg":{"start":"2026-06-22","end":"2026-06-26"},"exam":{"start":"2026-07-25","end":"2026-07-25"},"pass":"2026-08-12"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9667": {
+      "2026": { "rounds": [
+        {"year":2026,"round":44,"description":"전문자격 (2026년도 44회)","writtenReg":{"start":"2026-02-23","end":"2026-02-27"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-21","end":"2026-03-21"},"writtenPass":"2026-05-13","practicalReg":{"start":"2026-06-22","end":"2026-06-26"},"practicalExam":{"start":"2026-07-25","end":"2026-07-25"},"finalPass":"2026-08-12","stages":[{"label":"필기","reg":{"start":"2026-02-23","end":"2026-02-27"},"exam":{"start":"2026-03-21","end":"2026-03-21"},"pass":"2026-05-13"},{"label":"면접","reg":{"start":"2026-06-22","end":"2026-06-26"},"exam":{"start":"2026-07-25","end":"2026-07-25"},"pass":"2026-08-12"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9668": {
+      "2026": { "rounds": [
+        {"year":2026,"round":44,"description":"전문자격 (2026년도 44회)","writtenReg":{"start":"2026-02-23","end":"2026-02-27"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-21","end":"2026-03-21"},"writtenPass":"2026-05-13","practicalReg":{"start":"2026-06-22","end":"2026-06-26"},"practicalExam":{"start":"2026-07-25","end":"2026-07-25"},"finalPass":"2026-08-12","stages":[{"label":"필기","reg":{"start":"2026-02-23","end":"2026-02-27"},"exam":{"start":"2026-03-21","end":"2026-03-21"},"pass":"2026-05-13"},{"label":"면접","reg":{"start":"2026-06-22","end":"2026-06-26"},"exam":{"start":"2026-07-25","end":"2026-07-25"},"pass":"2026-08-12"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9669": {
+      "2026": { "rounds": [
+        {"year":2026,"round":44,"description":"전문자격 (2026년도 44회)","writtenReg":{"start":"2026-02-23","end":"2026-02-27"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-21","end":"2026-03-21"},"writtenPass":"2026-05-13","practicalReg":{"start":"2026-06-22","end":"2026-06-26"},"practicalExam":{"start":"2026-07-25","end":"2026-07-25"},"finalPass":"2026-08-12","stages":[{"label":"필기","reg":{"start":"2026-02-23","end":"2026-02-27"},"exam":{"start":"2026-03-21","end":"2026-03-21"},"pass":"2026-05-13"},{"label":"면접","reg":{"start":"2026-06-22","end":"2026-06-26"},"exam":{"start":"2026-07-25","end":"2026-07-25"},"pass":"2026-08-12"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9670": {
+      "2026": { "rounds": [
+        {"year":2026,"round":44,"description":"전문자격 (2026년도 44회)","writtenReg":{"start":"2026-02-23","end":"2026-02-27"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-21","end":"2026-03-21"},"writtenPass":"2026-05-13","practicalReg":{"start":"2026-06-22","end":"2026-06-26"},"practicalExam":{"start":"2026-07-25","end":"2026-07-25"},"finalPass":"2026-08-12","stages":[{"label":"필기","reg":{"start":"2026-02-23","end":"2026-02-27"},"exam":{"start":"2026-03-21","end":"2026-03-21"},"pass":"2026-05-13"},{"label":"면접","reg":{"start":"2026-06-22","end":"2026-06-26"},"exam":{"start":"2026-07-25","end":"2026-07-25"},"pass":"2026-08-12"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9671": {
+      "2026": { "rounds": [
+        {"year":2026,"round":44,"description":"전문자격 (2026년도 44회)","writtenReg":{"start":"2026-02-23","end":"2026-02-27"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-21","end":"2026-03-21"},"writtenPass":"2026-05-13","practicalReg":{"start":"2026-06-22","end":"2026-06-26"},"practicalExam":{"start":"2026-07-25","end":"2026-07-25"},"finalPass":"2026-08-12","stages":[{"label":"필기","reg":{"start":"2026-02-23","end":"2026-02-27"},"exam":{"start":"2026-03-21","end":"2026-03-21"},"pass":"2026-05-13"},{"label":"면접","reg":{"start":"2026-06-22","end":"2026-06-26"},"exam":{"start":"2026-07-25","end":"2026-07-25"},"pass":"2026-08-12"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9672": {
+      "2026": { "rounds": [
+        {"year":2026,"round":1,"description":"전문자격 (2026년도 1회)","writtenReg":{"start":"2026-02-09","end":"2026-02-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-11","end":"2026-04-24"},"writtenPass":"2026-05-27","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-02-09","end":"2026-02-13"},"exam":{"start":"2026-04-11","end":"2026-04-24"},"pass":"2026-05-27"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9673": {
+      "2026": { "rounds": [
+        {"year":2026,"round":1,"description":"전문자격 (2026년도 1회)","writtenReg":{"start":"2026-02-09","end":"2026-02-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-11","end":"2026-04-24"},"writtenPass":"2026-05-27","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-02-09","end":"2026-02-13"},"exam":{"start":"2026-04-11","end":"2026-04-24"},"pass":"2026-05-27"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9674": {
+      "2026": { "rounds": [
+        {"year":2026,"round":1,"description":"전문자격 (2026년도 1회)","writtenReg":{"start":"2026-02-09","end":"2026-02-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-11","end":"2026-04-24"},"writtenPass":"2026-05-27","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-02-09","end":"2026-02-13"},"exam":{"start":"2026-04-11","end":"2026-04-24"},"pass":"2026-05-27"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9675": {
+      "2026": { "rounds": [
+        {"year":2026,"round":1,"description":"전문자격 (2026년도 1회)","writtenReg":{"start":"2026-02-09","end":"2026-02-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-11","end":"2026-04-24"},"writtenPass":"2026-05-27","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-02-09","end":"2026-02-13"},"exam":{"start":"2026-04-11","end":"2026-04-24"},"pass":"2026-05-27"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9676": {
+      "2026": { "rounds": [
+        {"year":2026,"round":2,"description":"전문자격 (2026년도 2회)","writtenReg":{"start":"2026-05-11","end":"2026-05-15"},"writtenRegExtra":null,"writtenExam":{"start":"2026-06-26","end":"2026-07-16"},"writtenPass":"2026-08-19","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-05-11","end":"2026-05-15"},"exam":{"start":"2026-06-26","end":"2026-07-16"},"pass":"2026-08-19"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9677": {
+      "2026": { "rounds": [
+        {"year":2026,"round":1,"description":"전문자격 (2026년도 1회)","writtenReg":{"start":"2026-02-09","end":"2026-02-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-11","end":"2026-04-24"},"writtenPass":"2026-05-27","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-02-09","end":"2026-02-13"},"exam":{"start":"2026-04-11","end":"2026-04-24"},"pass":"2026-05-27"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9678": {
+      "2026": { "rounds": [
+        {"year":2026,"round":1,"description":"전문자격 (2026년도 1회)","writtenReg":{"start":"2026-02-09","end":"2026-02-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-11","end":"2026-04-24"},"writtenPass":"2026-05-27","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-02-09","end":"2026-02-13"},"exam":{"start":"2026-04-11","end":"2026-04-24"},"pass":"2026-05-27"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9679": {
+      "2026": { "rounds": [
+        {"year":2026,"round":1,"description":"전문자격 (2026년도 1회)","writtenReg":{"start":"2026-02-09","end":"2026-02-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-11","end":"2026-04-24"},"writtenPass":"2026-05-27","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-02-09","end":"2026-02-13"},"exam":{"start":"2026-04-11","end":"2026-04-24"},"pass":"2026-05-27"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9680": {
+      "2026": { "rounds": [
+        {"year":2026,"round":1,"description":"전문자격 (2026년도 1회)","writtenReg":{"start":"2026-02-09","end":"2026-02-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-11","end":"2026-04-24"},"writtenPass":"2026-05-27","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-02-09","end":"2026-02-13"},"exam":{"start":"2026-04-11","end":"2026-04-24"},"pass":"2026-05-27"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9681": {
+      "2026": { "rounds": [
+        {"year":2026,"round":2,"description":"전문자격 (2026년도 2회)","writtenReg":{"start":"2026-05-11","end":"2026-05-15"},"writtenRegExtra":null,"writtenExam":{"start":"2026-06-26","end":"2026-07-16"},"writtenPass":"2026-08-19","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-05-11","end":"2026-05-15"},"exam":{"start":"2026-06-26","end":"2026-07-16"},"pass":"2026-08-19"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9682": {
+      "2026": { "rounds": [
+        {"year":2026,"round":1,"description":"전문자격 (2026년도 1회)","writtenReg":{"start":"2026-02-09","end":"2026-02-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-11","end":"2026-04-24"},"writtenPass":"2026-05-27","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-02-09","end":"2026-02-13"},"exam":{"start":"2026-04-11","end":"2026-04-24"},"pass":"2026-05-27"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9683": {
+      "2026": { "rounds": [
+        {"year":2026,"round":1,"description":"전문자격 (2026년도 1회)","writtenReg":{"start":"2026-02-09","end":"2026-02-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-11","end":"2026-04-24"},"writtenPass":"2026-05-27","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-02-09","end":"2026-02-13"},"exam":{"start":"2026-04-11","end":"2026-04-24"},"pass":"2026-05-27"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9684": {
+      "2026": { "rounds": [
+        {"year":2026,"round":2,"description":"전문자격 (2026년도 2회)","writtenReg":{"start":"2026-05-11","end":"2026-05-15"},"writtenRegExtra":null,"writtenExam":{"start":"2026-06-26","end":"2026-07-16"},"writtenPass":"2026-08-19","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-05-11","end":"2026-05-15"},"exam":{"start":"2026-06-26","end":"2026-07-16"},"pass":"2026-08-19"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9685": {
+      "2026": { "rounds": [
+        {"year":2026,"round":2,"description":"전문자격 (2026년도 2회)","writtenReg":{"start":"2026-05-11","end":"2026-05-15"},"writtenRegExtra":null,"writtenExam":{"start":"2026-06-26","end":"2026-07-16"},"writtenPass":"2026-08-19","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-05-11","end":"2026-05-15"},"exam":{"start":"2026-06-26","end":"2026-07-16"},"pass":"2026-08-19"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9686": {
+      "2026": { "rounds": [
+        {"year":2026,"round":2,"description":"전문자격 (2026년도 2회)","writtenReg":{"start":"2026-05-11","end":"2026-05-15"},"writtenRegExtra":null,"writtenExam":{"start":"2026-06-26","end":"2026-07-16"},"writtenPass":"2026-08-19","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-05-11","end":"2026-05-15"},"exam":{"start":"2026-06-26","end":"2026-07-16"},"pass":"2026-08-19"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9687": {
+      "2026": { "rounds": [
+        {"year":2026,"round":1,"description":"전문자격 (2026년도 1회)","writtenReg":{"start":"2026-02-09","end":"2026-02-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-11","end":"2026-04-24"},"writtenPass":"2026-05-27","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-02-09","end":"2026-02-13"},"exam":{"start":"2026-04-11","end":"2026-04-24"},"pass":"2026-05-27"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9688": {
+      "2026": { "rounds": [
+        {"year":2026,"round":1,"description":"전문자격 (2026년도 1회)","writtenReg":{"start":"2026-02-09","end":"2026-02-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-11","end":"2026-04-24"},"writtenPass":"2026-05-27","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-02-09","end":"2026-02-13"},"exam":{"start":"2026-04-11","end":"2026-04-24"},"pass":"2026-05-27"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9689": {
+      "2026": { "rounds": [
+        {"year":2026,"round":1,"description":"전문자격 (2026년도 1회)","writtenReg":{"start":"2026-02-09","end":"2026-02-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-11","end":"2026-04-24"},"writtenPass":"2026-05-27","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-02-09","end":"2026-02-13"},"exam":{"start":"2026-04-11","end":"2026-04-24"},"pass":"2026-05-27"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9690": {
+      "2026": { "rounds": [
+        {"year":2026,"round":2,"description":"전문자격 (2026년도 2회)","writtenReg":{"start":"2026-05-11","end":"2026-05-15"},"writtenRegExtra":null,"writtenExam":{"start":"2026-06-26","end":"2026-07-16"},"writtenPass":"2026-08-19","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-05-11","end":"2026-05-15"},"exam":{"start":"2026-06-26","end":"2026-07-16"},"pass":"2026-08-19"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9691": {
+      "2026": { "rounds": [
+        {"year":2026,"round":1,"description":"전문자격 (2026년도 1회)","writtenReg":{"start":"2026-02-09","end":"2026-02-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-11","end":"2026-04-24"},"writtenPass":"2026-05-27","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-02-09","end":"2026-02-13"},"exam":{"start":"2026-04-11","end":"2026-04-24"},"pass":"2026-05-27"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9692": {
+      "2026": { "rounds": [
+        {"year":2026,"round":1,"description":"전문자격 (2026년도 1회)","writtenReg":{"start":"2026-02-09","end":"2026-02-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-11","end":"2026-04-24"},"writtenPass":"2026-05-27","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-02-09","end":"2026-02-13"},"exam":{"start":"2026-04-11","end":"2026-04-24"},"pass":"2026-05-27"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9693": {
+      "2026": { "rounds": [
+        {"year":2026,"round":2,"description":"전문자격 (2026년도 2회)","writtenReg":{"start":"2026-05-11","end":"2026-05-15"},"writtenRegExtra":null,"writtenExam":{"start":"2026-06-26","end":"2026-07-16"},"writtenPass":"2026-08-19","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-05-11","end":"2026-05-15"},"exam":{"start":"2026-06-26","end":"2026-07-16"},"pass":"2026-08-19"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9694": {
+      "2026": { "rounds": [
+        {"year":2026,"round":1,"description":"전문자격 (2026년도 1회)","writtenReg":{"start":"2026-02-09","end":"2026-02-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-11","end":"2026-04-24"},"writtenPass":"2026-05-27","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-02-09","end":"2026-02-13"},"exam":{"start":"2026-04-11","end":"2026-04-24"},"pass":"2026-05-27"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9695": {
+      "2026": { "rounds": [
+        {"year":2026,"round":23,"description":"전문자격 (2026년도 23회)","writtenReg":{"start":"2026-02-23","end":"2026-03-27"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-04","end":"2026-04-04"},"writtenPass":"2026-05-06","practicalReg":{"start":"2026-05-18","end":"2026-06-26"},"practicalExam":{"start":"2026-07-04","end":"2026-07-04"},"finalPass":"2026-08-12","stages":[{"label":"1차","reg":{"start":"2026-02-23","end":"2026-03-27"},"exam":{"start":"2026-04-04","end":"2026-04-04"},"pass":"2026-05-06"},{"label":"2차","reg":{"start":"2026-05-18","end":"2026-06-26"},"exam":{"start":"2026-07-04","end":"2026-07-04"},"pass":"2026-08-12"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9696": {
+      "2026": { "rounds": [
+        {"year":2026,"round":24,"description":"전문자격 (2026년도 24회)","writtenReg":{"start":"2026-02-02","end":"2026-02-27"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-07","end":"2026-03-07"},"writtenPass":"2026-04-08","practicalReg":{"start":"2026-05-18","end":"2026-05-22"},"practicalExam":{"start":"2026-06-20","end":"2026-06-20"},"finalPass":"2026-07-15","stages":[{"label":"1차","reg":{"start":"2026-02-02","end":"2026-02-27"},"exam":{"start":"2026-03-07","end":"2026-03-07"},"pass":"2026-04-08"},{"label":"2차","reg":{"start":"2026-05-18","end":"2026-05-22"},"exam":{"start":"2026-06-20","end":"2026-06-20"},"pass":"2026-07-15"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9697": {
+      "2026": { "rounds": [
+        {"year":2026,"round":24,"description":"전문자격 (2026년도 24회)","writtenReg":{"start":"2026-02-02","end":"2026-02-27"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-07","end":"2026-03-07"},"writtenPass":"2026-04-08","practicalReg":{"start":"2026-05-18","end":"2026-05-22"},"practicalExam":{"start":"2026-06-20","end":"2026-06-20"},"finalPass":"2026-07-15","stages":[{"label":"1차","reg":{"start":"2026-02-02","end":"2026-02-27"},"exam":{"start":"2026-03-07","end":"2026-03-07"},"pass":"2026-04-08"},{"label":"2차","reg":{"start":"2026-05-18","end":"2026-05-22"},"exam":{"start":"2026-06-20","end":"2026-06-20"},"pass":"2026-07-15"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9698": {
+      "2026": { "rounds": [
+        {"year":2026,"round":24,"description":"전문자격 (2026년도 24회)","writtenReg":{"start":"2026-02-02","end":"2026-02-27"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-07","end":"2026-03-07"},"writtenPass":"2026-04-08","practicalReg":{"start":"2026-05-18","end":"2026-05-22"},"practicalExam":{"start":"2026-06-20","end":"2026-06-20"},"finalPass":"2026-07-15","stages":[{"label":"1차","reg":{"start":"2026-02-02","end":"2026-02-27"},"exam":{"start":"2026-03-07","end":"2026-03-07"},"pass":"2026-04-08"},{"label":"2차","reg":{"start":"2026-05-18","end":"2026-05-22"},"exam":{"start":"2026-06-20","end":"2026-06-20"},"pass":"2026-07-15"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9699": {
+      "2026": { "rounds": [
+        {"year":2026,"round":24,"description":"전문자격 (2026년도 24회)","writtenReg":{"start":"2026-02-02","end":"2026-02-27"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-07","end":"2026-03-07"},"writtenPass":"2026-04-08","practicalReg":{"start":"2026-05-18","end":"2026-05-22"},"practicalExam":{"start":"2026-06-20","end":"2026-06-20"},"finalPass":"2026-07-15","stages":[{"label":"1차","reg":{"start":"2026-02-02","end":"2026-02-27"},"exam":{"start":"2026-03-07","end":"2026-03-07"},"pass":"2026-04-08"},{"label":"2차","reg":{"start":"2026-05-18","end":"2026-05-22"},"exam":{"start":"2026-06-20","end":"2026-06-20"},"pass":"2026-07-15"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9700": {
+      "2026": { "rounds": [
+        {"year":2026,"round":24,"description":"전문자격 (2026년도 24회)","writtenReg":{"start":"2026-02-02","end":"2026-02-27"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-07","end":"2026-03-07"},"writtenPass":"2026-04-08","practicalReg":{"start":"2026-05-18","end":"2026-05-22"},"practicalExam":{"start":"2026-06-20","end":"2026-06-20"},"finalPass":"2026-07-15","stages":[{"label":"1차","reg":{"start":"2026-02-02","end":"2026-02-27"},"exam":{"start":"2026-03-07","end":"2026-03-07"},"pass":"2026-04-08"},{"label":"2차","reg":{"start":"2026-05-18","end":"2026-05-22"},"exam":{"start":"2026-06-20","end":"2026-06-20"},"pass":"2026-07-15"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9701": {
+      "2026": { "rounds": [
+        {"year":2026,"round":41,"description":"전문자격 (2026년도 41회)","writtenReg":{"start":"2026-06-15","end":"2026-06-19"},"writtenRegExtra":null,"writtenExam":{"start":"2026-07-11","end":"2026-07-11"},"writtenPass":"2026-10-07","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"2차","reg":{"start":"2026-06-15","end":"2026-06-19"},"exam":{"start":"2026-07-11","end":"2026-07-11"},"pass":"2026-10-07"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9702": {
+      "2026": { "rounds": [
+        {"year":2026,"round":41,"description":"전문자격 (2026년도 41회)","writtenReg":{"start":"2026-06-15","end":"2026-06-19"},"writtenRegExtra":null,"writtenExam":{"start":"2026-07-11","end":"2026-07-11"},"writtenPass":"2026-10-07","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"2차","reg":{"start":"2026-06-15","end":"2026-06-19"},"exam":{"start":"2026-07-11","end":"2026-07-11"},"pass":"2026-10-07"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9703": {
+      "2026": { "rounds": [
+        {"year":2026,"round":41,"description":"전문자격 (2026년도 41회)","writtenReg":{"start":"2026-06-15","end":"2026-06-19"},"writtenRegExtra":null,"writtenExam":{"start":"2026-07-11","end":"2026-07-11"},"writtenPass":"2026-10-07","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"2차","reg":{"start":"2026-06-15","end":"2026-06-19"},"exam":{"start":"2026-07-11","end":"2026-07-11"},"pass":"2026-10-07"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9704": {
+      "2026": { "rounds": [
+        {"year":2026,"round":41,"description":"전문자격 (2026년도 41회)","writtenReg":{"start":"2026-06-15","end":"2026-06-19"},"writtenRegExtra":null,"writtenExam":{"start":"2026-07-11","end":"2026-07-11"},"writtenPass":"2026-10-07","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"2차","reg":{"start":"2026-06-15","end":"2026-06-19"},"exam":{"start":"2026-07-11","end":"2026-07-11"},"pass":"2026-10-07"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9705": {
+      "2026": { "rounds": [
+        {"year":2026,"round":41,"description":"전문자격 (2026년도 41회)","writtenReg":{"start":"2026-03-09","end":"2026-03-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-11","end":"2026-04-11"},"writtenPass":"2026-05-13","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"1차","reg":{"start":"2026-03-09","end":"2026-03-13"},"exam":{"start":"2026-04-11","end":"2026-04-11"},"pass":"2026-05-13"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9706": {
+      "2026": { "rounds": [
+        {"year":2026,"round":2,"description":"전문자격 (2026년도 2회)","writtenReg":{"start":"2026-05-11","end":"2026-05-15"},"writtenRegExtra":null,"writtenExam":{"start":"2026-06-26","end":"2026-07-16"},"writtenPass":"2026-08-19","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"실기","reg":{"start":"2026-05-11","end":"2026-05-15"},"exam":{"start":"2026-06-26","end":"2026-07-16"},"pass":"2026-08-19"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9711": {
+      "2026": { "rounds": [
+        {"year":2026,"round":16,"description":"전문자격 (2026년도 16회)","writtenReg":{"start":"2026-02-23","end":"2026-03-20"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-28","end":"2026-03-28"},"writtenPass":"2026-04-29","practicalReg":{"start":"2026-05-11","end":"2026-05-29"},"practicalExam":{"start":"2026-06-06","end":"2026-06-06"},"finalPass":"2026-09-23","stages":[{"label":"1차","reg":{"start":"2026-02-23","end":"2026-03-20"},"exam":{"start":"2026-03-28","end":"2026-03-28"},"pass":"2026-04-29"},{"label":"2차","reg":{"start":"2026-05-11","end":"2026-05-29"},"exam":{"start":"2026-06-06","end":"2026-06-06"},"pass":"2026-07-22"},{"label":"3차","reg":{"start":"2026-05-11","end":"2026-05-29"},"exam":{"start":"2026-08-12","end":"2026-08-15"},"pass":"2026-09-23"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9712": {
+      "2026": { "rounds": [
+        {"year":2026,"round":16,"description":"전문자격 (2026년도 16회)","writtenReg":{"start":"2026-02-23","end":"2026-03-20"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-28","end":"2026-03-28"},"writtenPass":"2026-04-29","practicalReg":{"start":"2026-05-11","end":"2026-05-29"},"practicalExam":{"start":"2026-06-06","end":"2026-06-06"},"finalPass":"2026-09-23","stages":[{"label":"1차","reg":{"start":"2026-02-23","end":"2026-03-20"},"exam":{"start":"2026-03-28","end":"2026-03-28"},"pass":"2026-04-29"},{"label":"2차","reg":{"start":"2026-05-11","end":"2026-05-29"},"exam":{"start":"2026-06-06","end":"2026-06-06"},"pass":"2026-07-22"},{"label":"3차","reg":{"start":"2026-05-11","end":"2026-05-29"},"exam":{"start":"2026-08-12","end":"2026-08-15"},"pass":"2026-09-23"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9713": {
+      "2026": { "rounds": [
+        {"year":2026,"round":16,"description":"전문자격 (2026년도 16회)","writtenReg":{"start":"2026-02-23","end":"2026-03-20"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-28","end":"2026-03-28"},"writtenPass":"2026-04-29","practicalReg":{"start":"2026-05-11","end":"2026-05-29"},"practicalExam":{"start":"2026-06-06","end":"2026-06-06"},"finalPass":"2026-09-23","stages":[{"label":"1차","reg":{"start":"2026-02-23","end":"2026-03-20"},"exam":{"start":"2026-03-28","end":"2026-03-28"},"pass":"2026-04-29"},{"label":"2차","reg":{"start":"2026-05-11","end":"2026-05-29"},"exam":{"start":"2026-06-06","end":"2026-06-06"},"pass":"2026-07-22"},{"label":"3차","reg":{"start":"2026-05-11","end":"2026-05-29"},"exam":{"start":"2026-08-12","end":"2026-08-15"},"pass":"2026-09-23"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9714": {
+      "2026": { "rounds": [
+        {"year":2026,"round":16,"description":"전문자격 (2026년도 16회)","writtenReg":{"start":"2026-02-23","end":"2026-03-20"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-28","end":"2026-03-28"},"writtenPass":"2026-04-29","practicalReg":{"start":"2026-05-11","end":"2026-05-29"},"practicalExam":{"start":"2026-06-06","end":"2026-06-06"},"finalPass":"2026-09-23","stages":[{"label":"1차","reg":{"start":"2026-02-23","end":"2026-03-20"},"exam":{"start":"2026-03-28","end":"2026-03-28"},"pass":"2026-04-29"},{"label":"2차","reg":{"start":"2026-05-11","end":"2026-05-29"},"exam":{"start":"2026-06-06","end":"2026-06-06"},"pass":"2026-07-22"},{"label":"3차","reg":{"start":"2026-05-11","end":"2026-05-29"},"exam":{"start":"2026-08-12","end":"2026-08-15"},"pass":"2026-09-23"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9715": {
+      "2026": { "rounds": [
+        {"year":2026,"round":16,"description":"전문자격 (2026년도 16회)","writtenReg":{"start":"2026-02-23","end":"2026-03-20"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-28","end":"2026-03-28"},"writtenPass":"2026-04-29","practicalReg":{"start":"2026-05-11","end":"2026-05-29"},"practicalExam":{"start":"2026-06-06","end":"2026-06-06"},"finalPass":"2026-09-23","stages":[{"label":"1차","reg":{"start":"2026-02-23","end":"2026-03-20"},"exam":{"start":"2026-03-28","end":"2026-03-28"},"pass":"2026-04-29"},{"label":"2차","reg":{"start":"2026-05-11","end":"2026-05-29"},"exam":{"start":"2026-06-06","end":"2026-06-06"},"pass":"2026-07-22"},{"label":"3차","reg":{"start":"2026-05-11","end":"2026-05-29"},"exam":{"start":"2026-08-12","end":"2026-08-15"},"pass":"2026-09-23"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9716": {
+      "2026": { "rounds": [
+        {"year":2026,"round":16,"description":"전문자격 (2026년도 16회)","writtenReg":{"start":"2026-02-23","end":"2026-03-20"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-28","end":"2026-03-28"},"writtenPass":"2026-04-29","practicalReg":{"start":"2026-05-11","end":"2026-05-29"},"practicalExam":{"start":"2026-06-06","end":"2026-06-06"},"finalPass":"2026-09-23","stages":[{"label":"1차","reg":{"start":"2026-02-23","end":"2026-03-20"},"exam":{"start":"2026-03-28","end":"2026-03-28"},"pass":"2026-04-29"},{"label":"2차","reg":{"start":"2026-05-11","end":"2026-05-29"},"exam":{"start":"2026-06-06","end":"2026-06-06"},"pass":"2026-07-22"},{"label":"3차","reg":{"start":"2026-05-11","end":"2026-05-29"},"exam":{"start":"2026-08-12","end":"2026-08-15"},"pass":"2026-09-23"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9721": {
+      "2026": { "rounds": [
+        {"year":2026,"round":14,"description":"전문자격 (2026년도 14회)","writtenReg":{"start":"2026-04-13","end":"2026-04-17"},"writtenRegExtra":null,"writtenExam":{"start":"2026-05-30","end":"2026-05-30"},"writtenPass":"2026-07-01","practicalReg":{"start":"2026-07-27","end":"2026-07-31"},"practicalExam":{"start":"2026-10-03","end":"2026-10-03"},"finalPass":"2026-12-16","stages":[{"label":"1차","reg":{"start":"2026-04-13","end":"2026-04-17"},"exam":{"start":"2026-05-30","end":"2026-05-30"},"pass":"2026-07-01"},{"label":"2차","reg":{"start":"2026-07-27","end":"2026-07-31"},"exam":{"start":"2026-10-03","end":"2026-10-03"},"pass":"2026-12-16"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9722": {
+      "2026": { "rounds": [
+        {"year":2026,"round":14,"description":"전문자격 (2026년도 14회)","writtenReg":{"start":"2026-04-13","end":"2026-04-17"},"writtenRegExtra":null,"writtenExam":{"start":"2026-05-30","end":"2026-05-30"},"writtenPass":"2026-07-01","practicalReg":{"start":"2026-07-27","end":"2026-07-31"},"practicalExam":{"start":"2026-10-03","end":"2026-10-03"},"finalPass":"2026-12-16","stages":[{"label":"1차","reg":{"start":"2026-04-13","end":"2026-04-17"},"exam":{"start":"2026-05-30","end":"2026-05-30"},"pass":"2026-07-01"},{"label":"2차","reg":{"start":"2026-07-27","end":"2026-07-31"},"exam":{"start":"2026-10-03","end":"2026-10-03"},"pass":"2026-12-16"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9723": {
+      "2026": { "rounds": [
+        {"year":2026,"round":14,"description":"전문자격 (2026년도 14회)","writtenReg":{"start":"2026-04-13","end":"2026-04-17"},"writtenRegExtra":null,"writtenExam":{"start":"2026-05-30","end":"2026-05-30"},"writtenPass":"2026-07-01","practicalReg":{"start":"2026-07-27","end":"2026-07-31"},"practicalExam":{"start":"2026-10-03","end":"2026-10-03"},"finalPass":"2026-12-16","stages":[{"label":"1차","reg":{"start":"2026-04-13","end":"2026-04-17"},"exam":{"start":"2026-05-30","end":"2026-05-30"},"pass":"2026-07-01"},{"label":"2차","reg":{"start":"2026-07-27","end":"2026-07-31"},"exam":{"start":"2026-10-03","end":"2026-10-03"},"pass":"2026-12-16"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9728": {
+      "2026": { "rounds": [
+        {"year":2026,"round":24,"description":"전문자격 (2026년도 24회)","writtenReg":{"start":"2026-02-02","end":"2026-02-27"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-07","end":"2026-03-07"},"writtenPass":"2026-04-08","practicalReg":{"start":"2026-05-18","end":"2026-05-22"},"practicalExam":{"start":"2026-06-20","end":"2026-06-20"},"finalPass":"2026-07-15","stages":[{"label":"1차","reg":{"start":"2026-02-02","end":"2026-02-27"},"exam":{"start":"2026-03-07","end":"2026-03-07"},"pass":"2026-04-08"},{"label":"2차","reg":{"start":"2026-05-18","end":"2026-05-22"},"exam":{"start":"2026-06-20","end":"2026-06-20"},"pass":"2026-07-15"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9729": {
+      "2026": { "rounds": [
+        {"year":2026,"round":41,"description":"전문자격 (2026년도 41회)","writtenReg":{"start":"2026-03-09","end":"2026-03-13"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-11","end":"2026-04-11"},"writtenPass":"2026-05-13","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"1차","reg":{"start":"2026-03-09","end":"2026-03-13"},"exam":{"start":"2026-04-11","end":"2026-04-11"},"pass":"2026-05-13"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9737": {
+      "2026": { "rounds": [
+        {"year":2026,"round":63,"description":"전문자격 (2026년도 63회)","writtenReg":{"start":"2026-01-12","end":"2026-01-16"},"writtenRegExtra":null,"writtenExam":{"start":"2026-02-28","end":"2026-02-28"},"writtenPass":"2026-03-25","practicalReg":{"start":"2026-04-20","end":"2026-04-24"},"practicalExam":{"start":"2026-07-31","end":"2026-08-01"},"finalPass":"2026-10-28","stages":[{"label":"1차","reg":{"start":"2026-01-12","end":"2026-01-16"},"exam":{"start":"2026-02-28","end":"2026-02-28"},"pass":"2026-03-25"},{"label":"2차","reg":{"start":"2026-04-20","end":"2026-04-24"},"exam":{"start":"2026-07-31","end":"2026-08-01"},"pass":"2026-10-28"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9738": {
+      "2026": { "rounds": [
+      ] },
+      "2027": { "rounds": [
+        {"year":2027,"round":25,"description":"전문자격 (2027년도 25회)","writtenReg":{"start":"2026-12-07","end":"2027-01-08"},"writtenRegExtra":null,"writtenExam":{"start":"2027-01-16","end":"2027-01-16"},"writtenPass":"2027-03-24","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"필기","reg":{"start":"2026-12-07","end":"2027-01-08"},"exam":{"start":"2027-01-16","end":"2027-01-16"},"pass":"2027-03-24"}]}
+      ] }
+    },
+    "9739": {
+      "2026": { "rounds": [
+        {"year":2026,"round":40,"description":"전문자격 (2026년도 40회)","writtenReg":{"start":"2026-07-06","end":"2026-07-31"},"writtenRegExtra":null,"writtenExam":{"start":"2026-08-08","end":"2026-08-08"},"writtenPass":"2026-11-04","practicalReg":{"start":"2026-07-06","end":"2026-07-31"},"practicalExam":{"start":"2026-08-08","end":"2026-08-08"},"finalPass":"2026-11-04","stages":[{"label":"1차","reg":{"start":"2026-07-06","end":"2026-07-31"},"exam":{"start":"2026-08-08","end":"2026-08-08"},"pass":"2026-11-04"},{"label":"2차","reg":{"start":"2026-07-06","end":"2026-07-31"},"exam":{"start":"2026-08-08","end":"2026-08-08"},"pass":"2026-11-04"}]}
+      ] },
+      "2027": { "rounds": [
+        {"year":2027,"round":41,"description":"전문자격 (2027년도 41회)","writtenReg":{"start":"2027-01-18","end":"2027-02-12"},"writtenRegExtra":null,"writtenExam":{"start":"2027-02-20","end":"2027-02-20"},"writtenPass":"2027-04-28","practicalReg":{"start":"2027-01-18","end":"2027-02-12"},"practicalExam":{"start":"2027-02-20","end":"2027-02-20"},"finalPass":"2027-04-28","stages":[{"label":"1차","reg":{"start":"2027-01-18","end":"2027-02-12"},"exam":{"start":"2027-02-20","end":"2027-02-20"},"pass":"2027-04-28"},{"label":"2차","reg":{"start":"2027-01-18","end":"2027-02-12"},"exam":{"start":"2027-02-20","end":"2027-02-20"},"pass":"2027-04-28"}]}
+      ] }
+    },
+    "9740": {
+      "2026": { "rounds": [
+        {"year":2026,"round":40,"description":"전문자격 (2026년도 40회)","writtenReg":{"start":"2026-07-06","end":"2026-07-31"},"writtenRegExtra":null,"writtenExam":{"start":"2026-08-08","end":"2026-08-08"},"writtenPass":"2026-11-04","practicalReg":{"start":"2026-07-06","end":"2026-07-31"},"practicalExam":{"start":"2026-08-08","end":"2026-08-08"},"finalPass":"2026-11-04","stages":[{"label":"1차","reg":{"start":"2026-07-06","end":"2026-07-31"},"exam":{"start":"2026-08-08","end":"2026-08-08"},"pass":"2026-11-04"},{"label":"2차","reg":{"start":"2026-07-06","end":"2026-07-31"},"exam":{"start":"2026-08-08","end":"2026-08-08"},"pass":"2026-11-04"}]}
+      ] },
+      "2027": { "rounds": [
+        {"year":2027,"round":41,"description":"전문자격 (2027년도 41회)","writtenReg":{"start":"2027-01-18","end":"2027-02-12"},"writtenRegExtra":null,"writtenExam":{"start":"2027-02-20","end":"2027-02-20"},"writtenPass":"2027-04-28","practicalReg":{"start":"2027-01-18","end":"2027-02-12"},"practicalExam":{"start":"2027-02-20","end":"2027-02-20"},"finalPass":"2027-04-28","stages":[{"label":"1차","reg":{"start":"2027-01-18","end":"2027-02-12"},"exam":{"start":"2027-02-20","end":"2027-02-20"},"pass":"2027-04-28"},{"label":"2차","reg":{"start":"2027-01-18","end":"2027-02-12"},"exam":{"start":"2027-02-20","end":"2027-02-20"},"pass":"2027-04-28"}]}
+      ] }
+    },
+    "9741": {
+      "2026": { "rounds": [
+        {"year":2026,"round":40,"description":"전문자격 (2026년도 40회)","writtenReg":{"start":"2026-07-06","end":"2026-07-31"},"writtenRegExtra":null,"writtenExam":{"start":"2026-08-08","end":"2026-08-08"},"writtenPass":"2026-11-04","practicalReg":{"start":"2026-07-06","end":"2026-07-31"},"practicalExam":{"start":"2026-08-08","end":"2026-08-08"},"finalPass":"2026-11-04","stages":[{"label":"1차","reg":{"start":"2026-07-06","end":"2026-07-31"},"exam":{"start":"2026-08-08","end":"2026-08-08"},"pass":"2026-11-04"},{"label":"2차","reg":{"start":"2026-07-06","end":"2026-07-31"},"exam":{"start":"2026-08-08","end":"2026-08-08"},"pass":"2026-11-04"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9744": {
+      "2026": { "rounds": [
+        {"year":2026,"round":29,"description":"전문자격 (2026년도 29회)","writtenReg":{"start":"2026-05-11","end":"2026-06-19"},"writtenRegExtra":null,"writtenExam":{"start":"2026-06-27","end":"2026-06-27"},"writtenPass":"2026-07-29","practicalReg":{"start":"2026-08-10","end":"2026-09-11"},"practicalExam":{"start":"2026-09-19","end":"2026-09-19"},"finalPass":"2026-12-02","stages":[{"label":"1차","reg":{"start":"2026-05-11","end":"2026-06-19"},"exam":{"start":"2026-06-27","end":"2026-06-27"},"pass":"2026-07-29"},{"label":"2차","reg":{"start":"2026-08-10","end":"2026-09-11"},"exam":{"start":"2026-09-19","end":"2026-09-19"},"pass":"2026-12-02"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9745": {
+      "2026": { "rounds": [
+        {"year":2026,"round":37,"description":"전문자격 (2026년도 37회)","writtenReg":{"start":"2026-02-02","end":"2026-02-06"},"writtenRegExtra":null,"writtenExam":{"start":"2026-04-04","end":"2026-04-04"},"writtenPass":"2026-05-06","practicalReg":{"start":"2026-05-18","end":"2026-05-22"},"practicalExam":{"start":"2026-07-04","end":"2026-07-04"},"finalPass":"2026-10-21","stages":[{"label":"1차","reg":{"start":"2026-02-02","end":"2026-02-06"},"exam":{"start":"2026-04-04","end":"2026-04-04"},"pass":"2026-05-06"},{"label":"2차","reg":{"start":"2026-05-18","end":"2026-05-22"},"exam":{"start":"2026-07-04","end":"2026-07-04"},"pass":"2026-10-21"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9746": {
+      "2026": { "rounds": [
+        {"year":2026,"round":30,"description":"전문자격 (2026년도 30회)","writtenReg":{"start":"2026-06-22","end":"2026-07-17"},"writtenRegExtra":null,"writtenExam":{"start":"2026-07-25","end":"2026-07-25"},"writtenPass":"2026-08-26","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"필기","reg":{"start":"2026-06-22","end":"2026-07-17"},"exam":{"start":"2026-07-25","end":"2026-07-25"},"pass":"2026-08-26"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9747": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-04-20","end":"2026-05-22"},"writtenRegExtra":null,"writtenExam":{"start":"2026-05-30","end":"2026-05-30"},"writtenPass":"2026-07-01","practicalReg":{"start":"2026-04-20","end":"2026-05-22"},"practicalExam":{"start":"2026-08-21","end":"2026-08-21"},"finalPass":"2026-09-16","stages":[{"label":"필기","reg":{"start":"2026-04-20","end":"2026-05-22"},"exam":{"start":"2026-05-30","end":"2026-05-30"},"pass":"2026-07-01"},{"label":"면접","reg":{"start":"2026-04-20","end":"2026-05-22"},"exam":{"start":"2026-08-21","end":"2026-08-21"},"pass":"2026-09-16"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9748": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-04-20","end":"2026-05-22"},"writtenRegExtra":null,"writtenExam":{"start":"2026-05-30","end":"2026-05-30"},"writtenPass":"2026-07-01","practicalReg":{"start":"2026-04-20","end":"2026-05-22"},"practicalExam":{"start":"2026-08-21","end":"2026-08-21"},"finalPass":"2026-09-16","stages":[{"label":"필기","reg":{"start":"2026-04-20","end":"2026-05-22"},"exam":{"start":"2026-05-30","end":"2026-05-30"},"pass":"2026-07-01"},{"label":"면접","reg":{"start":"2026-04-20","end":"2026-05-22"},"exam":{"start":"2026-08-21","end":"2026-08-21"},"pass":"2026-09-16"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9749": {
+      "2026": { "rounds": [
+        {"year":2026,"round":26,"description":"전문자격 (2026년도 26회)","writtenReg":{"start":"2026-04-20","end":"2026-05-22"},"writtenRegExtra":null,"writtenExam":{"start":"2026-05-30","end":"2026-05-30"},"writtenPass":"2026-07-01","practicalReg":{"start":"2026-04-20","end":"2026-05-22"},"practicalExam":{"start":"2026-08-21","end":"2026-08-21"},"finalPass":"2026-09-16","stages":[{"label":"필기","reg":{"start":"2026-04-20","end":"2026-05-22"},"exam":{"start":"2026-05-30","end":"2026-05-30"},"pass":"2026-07-01"},{"label":"면접","reg":{"start":"2026-04-20","end":"2026-05-22"},"exam":{"start":"2026-08-21","end":"2026-08-21"},"pass":"2026-09-16"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9750": {
+      "2026": { "rounds": [
+        {"year":2026,"round":34,"description":"전문자격 (2026년도 34회)","writtenReg":{"start":"2026-06-29","end":"2026-08-14"},"writtenRegExtra":null,"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-11-04","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"필기","reg":{"start":"2026-06-29","end":"2026-08-14"},"exam":{"start":"2026-08-22","end":"2026-08-22"},"pass":"2026-11-04"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9751": {
+      "2026": { "rounds": [
+        {"year":2026,"round":34,"description":"전문자격 (2026년도 34회)","writtenReg":{"start":"2026-06-29","end":"2026-08-14"},"writtenRegExtra":null,"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-11-04","practicalReg":{"start":"2026-11-16","end":"2026-11-20"},"practicalExam":{"start":"2026-12-07","end":"2026-12-12"},"finalPass":"2026-12-30","stages":[{"label":"필기","reg":{"start":"2026-06-29","end":"2026-08-14"},"exam":{"start":"2026-08-22","end":"2026-08-22"},"pass":"2026-11-04"},{"label":"면접","reg":{"start":"2026-11-16","end":"2026-11-20"},"exam":{"start":"2026-12-07","end":"2026-12-12"},"pass":"2026-12-30"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9752": {
+      "2026": { "rounds": [
+        {"year":2026,"round":34,"description":"전문자격 (2026년도 34회)","writtenReg":{"start":"2026-06-29","end":"2026-08-14"},"writtenRegExtra":null,"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-11-04","practicalReg":{"start":"2026-11-16","end":"2026-11-20"},"practicalExam":{"start":"2026-12-07","end":"2026-12-12"},"finalPass":"2026-12-30","stages":[{"label":"필기","reg":{"start":"2026-06-29","end":"2026-08-14"},"exam":{"start":"2026-08-22","end":"2026-08-22"},"pass":"2026-11-04"},{"label":"면접","reg":{"start":"2026-11-16","end":"2026-11-20"},"exam":{"start":"2026-12-07","end":"2026-12-12"},"pass":"2026-12-30"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9753": {
+      "2026": { "rounds": [
+        {"year":2026,"round":25,"description":"전문자격 (2026년도 25회)","writtenReg":{"start":"2026-07-20","end":"2026-09-04"},"writtenRegExtra":null,"writtenExam":{"start":"2026-09-12","end":"2026-09-12"},"writtenPass":"2026-10-21","practicalReg":{"start":"2026-11-02","end":"2026-11-06"},"practicalExam":{"start":"2026-11-30","end":"2026-12-05"},"finalPass":"2026-12-23","stages":[{"label":"필기","reg":{"start":"2026-07-20","end":"2026-09-04"},"exam":{"start":"2026-09-12","end":"2026-09-12"},"pass":"2026-10-21"},{"label":"면접","reg":{"start":"2026-11-02","end":"2026-11-06"},"exam":{"start":"2026-11-30","end":"2026-12-05"},"pass":"2026-12-23"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9754": {
+      "2026": { "rounds": [
+        {"year":2026,"round":25,"description":"전문자격 (2026년도 25회)","writtenReg":{"start":"2026-07-20","end":"2026-09-04"},"writtenRegExtra":null,"writtenExam":{"start":"2026-09-12","end":"2026-09-12"},"writtenPass":"2026-10-21","practicalReg":{"start":"2026-11-02","end":"2026-11-06"},"practicalExam":{"start":"2026-11-30","end":"2026-12-05"},"finalPass":"2026-12-23","stages":[{"label":"필기","reg":{"start":"2026-07-20","end":"2026-09-04"},"exam":{"start":"2026-09-12","end":"2026-09-12"},"pass":"2026-10-21"},{"label":"면접","reg":{"start":"2026-11-02","end":"2026-11-06"},"exam":{"start":"2026-11-30","end":"2026-12-05"},"pass":"2026-12-23"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9755": {
+      "2026": { "rounds": [
+        {"year":2026,"round":25,"description":"전문자격 (2026년도 25회)","writtenReg":{"start":"2026-07-20","end":"2026-09-04"},"writtenRegExtra":null,"writtenExam":{"start":"2026-09-12","end":"2026-09-12"},"writtenPass":"2026-10-21","practicalReg":{"start":"2026-11-02","end":"2026-11-06"},"practicalExam":{"start":"2026-11-30","end":"2026-12-05"},"finalPass":"2026-12-23","stages":[{"label":"필기","reg":{"start":"2026-07-20","end":"2026-09-04"},"exam":{"start":"2026-09-12","end":"2026-09-12"},"pass":"2026-10-21"},{"label":"면접","reg":{"start":"2026-11-02","end":"2026-11-06"},"exam":{"start":"2026-11-30","end":"2026-12-05"},"pass":"2026-12-23"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9758": {
+      "2026": { "rounds": [
+        {"year":2026,"round":41,"description":"전문자격 (2026년도 41회)","writtenReg":{"start":"2026-06-15","end":"2026-06-19"},"writtenRegExtra":null,"writtenExam":{"start":"2026-07-11","end":"2026-07-11"},"writtenPass":"2026-10-07","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"2차","reg":{"start":"2026-06-15","end":"2026-06-19"},"exam":{"start":"2026-07-11","end":"2026-07-11"},"pass":"2026-10-07"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9759": {
+      "2026": { "rounds": [
+        {"year":2026,"round":41,"description":"전문자격 (2026년도 41회)","writtenReg":{"start":"2026-06-15","end":"2026-06-19"},"writtenRegExtra":null,"writtenExam":{"start":"2026-07-11","end":"2026-07-11"},"writtenPass":"2026-10-07","practicalReg":null,"practicalExam":null,"finalPass":null,"stages":[{"label":"2차","reg":{"start":"2026-06-15","end":"2026-06-19"},"exam":{"start":"2026-07-11","end":"2026-07-11"},"pass":"2026-10-07"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9762": {
+      "2026": { "rounds": [
+        {"year":2026,"round":12,"description":"전문자격 (2026년도 12회)","writtenReg":{"start":"2026-04-06","end":"2026-05-01"},"writtenRegExtra":null,"writtenExam":{"start":"2026-05-09","end":"2026-05-09"},"writtenPass":"2026-06-10","practicalReg":{"start":"2026-08-10","end":"2026-09-11"},"practicalExam":{"start":"2026-09-19","end":"2026-09-19"},"finalPass":"2026-10-28","stages":[{"label":"1차","reg":{"start":"2026-04-06","end":"2026-05-01"},"exam":{"start":"2026-05-09","end":"2026-05-09"},"pass":"2026-06-10"},{"label":"2차","reg":{"start":"2026-08-10","end":"2026-09-11"},"exam":{"start":"2026-09-19","end":"2026-09-19"},"pass":"2026-10-28"}]}
+      ] },
+      "2027": { "rounds": [
+      ] }
+    },
+    "9763": {
+      "2026": { "rounds": [
+        {"year":2026,"round":12,"description":"전문자격 (2026년도 12회)","writtenReg":{"start":"2026-04-06","end":"2026-05-01"},"writtenRegExtra":null,"writtenExam":{"start":"2026-05-09","end":"2026-05-09"},"writtenPass":"2026-06-10","practicalReg":{"start":"2026-07-20","end":"2026-08-21"},"practicalExam":{"start":"2026-08-29","end":"2026-08-29"},"finalPass":"2026-11-18","stages":[{"label":"1차","reg":{"start":"2026-04-06","end":"2026-05-01"},"exam":{"start":"2026-05-09","end":"2026-05-09"},"pass":"2026-06-10"},{"label":"2차","reg":{"start":"2026-07-20","end":"2026-08-21"},"exam":{"start":"2026-08-29","end":"2026-08-29"},"pass":"2026-11-18"}]}
       ] },
       "2027": { "rounds": [
       ] }
