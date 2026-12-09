@@ -2,13 +2,11 @@ import Link from "next/link";
 import { FreshnessPill } from "@/components/freshness/FreshnessPill";
 import { QualificationSearch } from "@/components/search/QualificationSearch";
 import { toSlug } from "@/lib/data/qualifications";
-import type { SearchItem } from "@/lib/search/searchQualifications";
 
 /** 검색창 아래 바로가기로 둘 인기 종목 수 */
 const HERO_POPULAR_COUNT = 10;
 
 interface HomeHeroProps {
-  searchItems: SearchItem[];
   popularNames: readonly string[];
   /** 인기 국가전문자격 */
   professionalNames: readonly string[];
@@ -18,7 +16,6 @@ interface HomeHeroProps {
 
 /** 메인 맨 위: 소개 문구, 종목 검색, 자주 찾는 종목 */
 export function HomeHero({
-  searchItems,
   popularNames,
   professionalNames,
   checkedAt,
@@ -42,7 +39,7 @@ export function HomeHero({
         기능사·기사·기술사부터 세무사·공인노무사 같은 전문자격까지, 일정을 종목별로 한눈에 확인하세요.
       </p>
       <div className="mt-6">
-        <QualificationSearch items={searchItems} />
+        <QualificationSearch />
       </div>
       <div className="mt-5 space-y-3">
         <ShortcutRow title="자주 찾는 종목" names={popularNames.slice(0, HERO_POPULAR_COUNT)} />

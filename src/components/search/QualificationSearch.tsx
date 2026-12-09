@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState, type KeyboardEvent } from "react";
 import { searchQualifications, type SearchItem } from "@/lib/search/searchQualifications";
+import { useSearchIndex } from "@/lib/search/useSearchIndex";
 
 const RESULT_LIMIT = 8;
+const EMPTY_ITEMS: SearchItem[] = [];
 
 /** hero: 메인 큰 검색창 / sidebar: 사이드바용 작은 검색창 (접근 이름도 달라 한 화면에 둘이 있어도 구분됨) */
 const VARIANTS = {
@@ -27,24 +29,31 @@ const VARIANTS = {
 } as const;
 
 interface QualificationSearchProps {
-  items: SearchItem[];
+  /** 주지 않으면 처음 포커스할 때 전체 종목 색인을 받는다 (페이지마다 색인을 넣지 않으려고) */
+  items?: SearchItem[];
   variant?: keyof typeof VARIANTS;
   /** 주면 종목 상세로 이동하지 않고 고른 종목을 넘긴다 (예: 비교에 추가) */
   onSelect?: (item: SearchItem) => void;
 }
 
 /** 종목 검색 (완성형·초성·줄임말). 결과를 고르면 종목 상세로 이동 */
-export function QualificationSearch({ items, variant = "hero", onSelect }: QualificationSearchProps) {
+export function QualificationSearch({ items: givenItems, variant = "hero", onSelect }: QualificationSearchProps) {
   const style = VARIANTS[variant];
   const router = useRouter();
   const listId = useId();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
+  const [wasFocused, setWasFocused] = useState(false);
+
+  const index = useSearchIndex(!givenItems && wasFocused);
+  const items = givenItems ?? (index.state === "ready" ? index.data : EMPTY_ITEMS);
+  const isIndexLoading = !givenItems && index.state === "loading";
 
   const results = useMemo(() => searchQualifications(items, query, RESULT_LIMIT), [items, query]);
   const isListVisible = isOpen && results.length > 0;
-  const hasNoResult = isOpen && query.trim() !== "" && results.length === 0;
+  const hasQuery = isOpen && query.trim() !== "";
+  const hasNoResult = hasQuery && results.length === 0 && !isIndexLoading;
 
   const changeQuery = (value: string) => {
     setQuery(value);
@@ -95,7 +104,11 @@ export function QualificationSearch({ items, variant = "hero", onSelect }: Quali
         placeholder={style.placeholder}
         value={query}
         onChange={(e) => changeQuery(e.target.value)}
-        onFocus={() => setIsOpen(true)}
+        onFocus={() => {
+          setIsOpen(true);
+          setWasFocused(true);
+        }}
+        onPointerEnter={() => setWasFocused(true)} // 마우스를 올리면 미리 받아 둔다
         onBlur={() => setIsOpen(false)}
         onKeyDown={handleKeyDown}
         className={`w-full border border-line bg-white shadow-[0_1px_2px_rgba(16,24,20,0.04)] outline-none placeholder:text-sub focus:border-brand focus:ring-4 focus:ring-brand/15 ${style.input}`}
@@ -125,6 +138,11 @@ export function QualificationSearch({ items, variant = "hero", onSelect }: Quali
             </li>
           ))}
         </ul>
+      )}
+      {hasQuery && isIndexLoading && (
+        <p className="absolute z-40 mt-2 w-full rounded-card bg-white px-4 py-3 text-sm text-sub shadow-[0_12px_32px_rgba(16,24,20,0.12)]">
+          종목 목록을 불러오는 중…
+        </p>
       )}
       {hasNoResult && (
         <p className="absolute z-40 mt-2 w-full rounded-card bg-white px-4 py-3 text-sm text-sub shadow-[0_12px_32px_rgba(16,24,20,0.12)]">

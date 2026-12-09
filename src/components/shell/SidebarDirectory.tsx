@@ -1,50 +1,29 @@
-import Link from "next/link";
 import type { Grade, Qualification } from "@/lib/data/types";
 import { GRADES } from "@/lib/data/types";
+import { SidebarDirectoryGroup } from "./SidebarDirectoryGroup";
 
-/** 등급별로 접었다 펴는 전체 종목 목록. 서버에서 그려 모든 페이지에서 내부 링크로도 쓰인다 */
+/**
+ * 등급별로 접었다 펴는 전체 종목 목록. 서버는 등급별 개수만 그리고, 종목 링크는 처음 펼칠 때 색인을 받아 그린다.
+ * (모든 페이지에 600여 개 링크를 넣으면 페이지마다 200KB 이상 늘어 배포 용량이 커짐. 전체 링크는 메인의 등급별 목록에 있음)
+ */
 export function SidebarDirectory({ qualifications }: { qualifications: Qualification[] }) {
-  const byGrade = groupByGrade(qualifications);
+  const counts = countByGrade(qualifications);
   return (
     <section aria-labelledby="sidebar-directory">
       <h2 id="sidebar-directory" className="px-3 pb-2 text-xs font-semibold text-sub">
         전체 종목
       </h2>
       <div className="space-y-0.5">
-        {GRADES.map((grade) => {
-          const items = byGrade.get(grade) ?? [];
-          if (items.length === 0) return null;
-          return (
-            <details key={grade} className="group">
-              <summary className="press flex items-center justify-between rounded-xl px-3 py-2 text-sm font-semibold text-ink/80 hover:bg-canvas hover:text-ink [&::-webkit-details-marker]:hidden">
-                <span>
-                  {grade} <span className="num ml-0.5 text-xs font-medium text-sub">{items.length}</span>
-                </span>
-                <span className="text-xs text-sub transition-transform group-open:rotate-90" aria-hidden>
-                  ›
-                </span>
-              </summary>
-              <ul className="my-1 ml-3 space-y-0.5 border-l border-line pl-2">
-                {items.map((q) => (
-                  <li key={q.slug}>
-                    <Link href={`/exam/${q.slug}`} className="block truncate rounded-lg px-2 py-1.5 text-[13px] text-ink/75 hover:bg-canvas hover:text-ink">
-                      {q.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          );
-        })}
+        {GRADES.filter((grade) => counts.get(grade)).map((grade) => (
+          <SidebarDirectoryGroup key={grade} grade={grade} count={counts.get(grade) ?? 0} />
+        ))}
       </div>
     </section>
   );
 }
 
-function groupByGrade(qualifications: Qualification[]): Map<Grade, Qualification[]> {
-  const byGrade = new Map<Grade, Qualification[]>();
-  for (const q of [...qualifications].sort((a, b) => a.name.localeCompare(b.name, "ko"))) {
-    byGrade.set(q.grade, [...(byGrade.get(q.grade) ?? []), q]);
-  }
-  return byGrade;
+function countByGrade(qualifications: Qualification[]): Map<Grade, number> {
+  const counts = new Map<Grade, number>();
+  for (const q of qualifications) counts.set(q.grade, (counts.get(q.grade) ?? 0) + 1);
+  return counts;
 }

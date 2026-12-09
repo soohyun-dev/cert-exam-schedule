@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { SidebarFavorites } from "@/components/favorites/SidebarFavorites";
 import { QualificationSearch } from "@/components/search/QualificationSearch";
-import { getQualifications, getSearchItems } from "@/lib/data/repository";
+import { getQualifications } from "@/lib/data/repository";
 import { SITE } from "@/lib/site";
 import { MobileMenuButton } from "./MobileMenuButton";
 import { SidebarDirectory } from "./SidebarDirectory";
@@ -21,7 +21,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link href="/" aria-label={`${SITE.name} 홈`} className="press ml-1 inline-flex rounded-xl">
             <Logo />
           </Link>
-          <QualificationSearch items={getSearchItems()} variant="sidebar" />
+          <QualificationSearch variant="sidebar" />
         </div>
         <nav aria-label="주 메뉴" className="flex-1 space-y-8 overflow-y-auto px-3 pb-6">
           <SideNav />
