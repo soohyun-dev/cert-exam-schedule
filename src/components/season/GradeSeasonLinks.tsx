@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { getSeasonYears, seasonPagePath } from "@/lib/data/repository";
+import { getSeasonYears } from "@/lib/data/repository";
 import type { Grade } from "@/lib/data/types";
-import { gradeTitleOf } from "@/lib/schedule/season";
+import { gradeTitleOf, seasonPagePath } from "@/lib/schedule/season";
 
 /** 종목 페이지 옆: 같은 등급의 올해·내년 전체 일정 페이지로 */
 export function GradeSeasonLinks({ grade, year }: { grade: Grade; year: number }) {

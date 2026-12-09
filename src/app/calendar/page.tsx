@@ -2,7 +2,8 @@ import { YearCalendar } from "@/components/calendar/YearCalendar";
 import { LastUpdated } from "@/components/common/LastUpdated";
 import { PageHeader } from "@/components/ui/headers";
 import Link from "next/link";
-import { getRefreshedAt, getRoundGroups, getSeasonYears, seasonPagePath } from "@/lib/data/repository";
+import { getRefreshedAt, getRoundGroups, getSeasonYears } from "@/lib/data/repository";
+import { seasonPagePath } from "@/lib/schedule/season";
 import { seoulYear } from "@/lib/schedule/date";
 import { pageMetadata } from "@/lib/seo/metadata";
 

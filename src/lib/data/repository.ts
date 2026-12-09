@@ -13,7 +13,7 @@ import { buildRanking, countsFor, rankOf, type RankingEntry } from "../stats/ran
 import { parseStatsSnapshot } from "../stats/refresh";
 import type { StatsSnapshot, YearCounts } from "../stats/types";
 import { POPULAR_QUALIFICATIONS } from "./popular";
-import { GRADES, type ExamRound, type Grade, type Qualification } from "./types";
+import { GRADES, type ExamRound, type Qualification } from "./types";
 
 /*
  * 사이트는 GitHub Actions가 커밋한 data/snapshot.json만 읽는다 (빌드 때 API 호출 없음).
@@ -122,10 +122,6 @@ export function getYearSeason(year: number): YearSeason | null {
     groups: regularGroups(entries, POPULAR_QUALIFICATIONS),
     grades: GRADES.map((grade) => gradeSeason(entries, grade, POPULAR_QUALIFICATIONS)),
   };
-}
-
-export function seasonPagePath(year: number, grade?: Grade): string {
-  return grade ? `/schedule/${year}/${encodeURIComponent(grade)}` : `/schedule/${year}`;
 }
 
 /** 즐겨찾기 화면용: 같은 회차는 한 번만 담고, 종목은 회차 번호 목록으로 가리킨다 (전송량 줄이기) */

@@ -31,4 +31,18 @@ test.describe("연도별 시험일정", () => {
     await links.first().click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^\d{4} 기사 시험일정$/);
   });
+
+  test("월별 원서접수: 맨 위에 지금 할 일, 달을 고르면 그 달만 보인다", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: /^\d{4} 시험일정$/ }).first().click();
+
+    await expect(page.getByText(/지금 접수 중|다음 원서접수까지|원서접수는 모두 끝났어요/).first()).toBeVisible();
+    const months = page.getByRole("group", { name: "월 선택" }).getByRole("button", { disabled: false });
+    const target = months.last();
+    const label = (await target.textContent())!.match(/^\d+월/)![0];
+    await target.click();
+    await expect(target).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("heading", { name: new RegExp(`^${label} 원서접수`) })).toBeVisible();
+    await expect(page.getByRole("region", { name: /원서접수 \d+건/ }).filter({ visible: true })).toHaveCount(1);
+  });
 });

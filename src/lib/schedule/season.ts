@@ -1,4 +1,5 @@
 import type { ExamRound, Grade, IsoDate, Period } from "../data/types";
+import { daysBetween } from "./date";
 import { buildRoundGroups, type QualificationRounds, type RoundGroup } from "./roundGroups";
 import { stagesOf } from "./stages";
 
@@ -55,32 +56,86 @@ export function gradeSeason(entries: QualificationRounds[], grade: Grade, popula
   };
 }
 
-export interface MonthlyRegistration {
-  group: RoundGroup;
-  /** 예: "필기 원서접수", "1차 원서접수" */
-  label: string;
+/** 월별 원서접수 한 줄. 클라이언트 컴포넌트로 넘기므로 직렬화할 수 있는 값만 */
+export interface RegistrationRow {
+  key: string;
+  /** 묶음 이름. 예: "기사·산업기사" */
+  groupLabel: string;
+  /** 예: "제1회 필기 원서접수" */
+  title: string;
   period: Period;
+  /** 누르면 갈 등급 페이지 */
+  href: string;
 }
 
 export interface RegistrationMonth {
   /** 1~12 */
   month: number;
-  items: MonthlyRegistration[];
+  rows: RegistrationRow[];
 }
 
 /** 원서접수 시작일이 그해에 있는 접수를 월별로 (예: "1월 자격증 원서접수" 검색용) */
 export function registrationsByMonth(groups: RoundGroup[], year: number): RegistrationMonth[] {
-  const items = groups
-    .flatMap((group) => stagesOf(group.round).flatMap((stage) => stage.registrations.map((r) => ({ group, label: r.label, period: r.period }))))
-    .filter((item) => item.period.start.startsWith(`${year}-`))
-    .sort((a, b) => a.period.start.localeCompare(b.period.start) || a.group.title.localeCompare(b.group.title, "ko"));
+  const rows = groups
+    .flatMap((group) =>
+      stagesOf(group.round).flatMap((stage) =>
+        stage.registrations.map((r) => ({
+          key: `${group.key}-${r.uidKey}`,
+          groupLabel: group.label,
+          title: `제${group.round.round}회 ${r.label}`,
+          period: r.period,
+          href: seasonPagePath(year, group.grades[0]),
+        })),
+      ),
+    )
+    .filter((row) => row.period.start.startsWith(`${year}-`))
+    .sort((a, b) => a.period.start.localeCompare(b.period.start) || a.groupLabel.localeCompare(b.groupLabel, "ko"));
 
-  const months = new Map<number, MonthlyRegistration[]>();
-  for (const item of items) {
-    const month = Number(item.period.start.slice(5, 7));
-    months.set(month, [...(months.get(month) ?? []), item]);
+  const months = new Map<number, RegistrationRow[]>();
+  for (const row of rows) {
+    const month = Number(row.period.start.slice(5, 7));
+    months.set(month, [...(months.get(month) ?? []), row]);
   }
-  return [...months.entries()].map(([month, monthItems]) => ({ month, items: monthItems }));
+  return [...months.entries()].map(([month, monthRows]) => ({ month, rows: monthRows }));
+}
+
+export type RegistrationState = { kind: "open"; daysLeft: number } | { kind: "upcoming"; daysUntil: number } | { kind: "closed" };
+
+/** 오늘 기준 접수 상태. 시작·마감 당일은 접수 중 */
+export function registrationStateOn(period: Period, today: IsoDate): RegistrationState {
+  if (today < period.start) return { kind: "upcoming", daysUntil: daysBetween(today, period.start) };
+  if (today > period.end) return { kind: "closed" };
+  return { kind: "open", daysLeft: daysBetween(today, period.end) };
+}
+
+/**
+ * 처음 펼쳐 둘 달: 그해라면 이번 달(접수가 없으면 다음 접수가 있는 달, 다 지났으면 마지막 달),
+ * 그해가 아니면 첫 달.
+ */
+export function defaultMonthOn(months: RegistrationMonth[], year: number, today: IsoDate): number | null {
+  if (months.length === 0) return null;
+  if (Number(today.slice(0, 4)) !== year) return months[0].month;
+  const thisMonth = Number(today.slice(5, 7));
+  return (months.find((m) => m.month >= thisMonth) ?? months[months.length - 1]).month;
+}
+
+export interface RegistrationHighlight {
+  /** 지금 접수 중 (마감 빠른 순) */
+  open: RegistrationRow[];
+  /** 접수 중이 없을 때 가장 가까운 다음 접수 */
+  next: RegistrationRow | null;
+}
+
+/** 맨 위 "지금 할 일": 접수 중인 것, 없으면 다음 접수 */
+export function registrationHighlightOn(months: RegistrationMonth[], today: IsoDate): RegistrationHighlight {
+  const rows = months.flatMap((m) => m.rows);
+  const open = rows.filter((row) => registrationStateOn(row.period, today).kind === "open").sort((a, b) => a.period.end.localeCompare(b.period.end));
+  const next = open.length > 0 ? null : (rows.find((row) => row.period.start > today) ?? null);
+  return { open, next };
+}
+
+export function seasonPagePath(year: number, grade?: Grade): string {
+  return grade ? `/schedule/${year}/${encodeURIComponent(grade)}` : `/schedule/${year}`;
 }
 
 /** 페이지 제목용 등급 이름: 국가전문자격은 "전문자격"만으로는 검색어와 달라 풀어 쓴다 */

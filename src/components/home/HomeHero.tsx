@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FreshnessPill } from "@/components/freshness/FreshnessPill";
 import { QualificationSearch } from "@/components/search/QualificationSearch";
 import { toSlug } from "@/lib/data/qualifications";
-import { seasonPagePath } from "@/lib/data/repository";
+import { seasonPagePath } from "@/lib/schedule/season";
 
 /** 검색창 아래 바로가기로 둘 인기 종목 수 */
 const HERO_POPULAR_COUNT = 10;

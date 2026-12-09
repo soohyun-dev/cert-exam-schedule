@@ -2,9 +2,8 @@ import Link from "next/link";
 import { ShareButton } from "@/components/common/ShareButton";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { PageHeader } from "@/components/ui/headers";
-import { seasonPagePath } from "@/lib/data/repository";
 import type { Qualification } from "@/lib/data/types";
-import { gradeTitleOf } from "@/lib/schedule/season";
+import { gradeTitleOf, seasonPagePath } from "@/lib/schedule/season";
 
 export function ExamHeader({ qualification, year }: { qualification: Qualification; year: number }) {
   const { name, grade, field, subField } = qualification;
