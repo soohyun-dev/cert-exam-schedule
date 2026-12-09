@@ -1,37 +1,48 @@
 import { createHash } from "node:crypto";
 import type { RawScheduleItem } from "./schedule";
-import { announcedGradeOf, getEntry, SNAPSHOT_VERSION, type AnnouncedGrade, type ScheduleEntry, type Snapshot } from "./snapshot";
-import type { ExamRound, Qualification } from "./types";
+import { announcedGradeOf, getEntry, SNAPSHOT_VERSION, type ScheduleEntry, type Snapshot } from "./snapshot";
+import { categoryOf, type ExamRound, type Qualification, type QualificationCategory } from "./types";
 
-/** 목록에 드러나지 않는 종목별 변경을 잡기 위해, 변경이 없어도 이 주기로 전체 갱신 */
+/** 목록에 드러나지 않는 종목별 변경을 잡기 위해, 변경이 없어도 이 주기로 그 (구분, 연도)를 다시 받는다 */
 export const FULL_REFRESH_INTERVAL_DAYS = 7;
 const DAY_MS = 86_400_000;
+/** 매일 확인하는 자격 구분: 국가기술(T), 국가전문(S) */
+export const CATEGORIES: QualificationCategory[] = ["T", "S"];
 
 export interface RefreshFetchers {
   qualifications(): Promise<Qualification[]>;
-  /** 연도 전체 일정 목록 (종목 필터 없음, 몇 번의 호출) */
-  yearItems(year: number): Promise<RawScheduleItem[]>;
+  /** 연도·구분 전체 일정 목록 (종목 필터 없음, 몇 번의 호출) */
+  yearItems(year: number, category: QualificationCategory): Promise<RawScheduleItem[]>;
   /** 종목별 일정 (호출 1번 이상) */
-  examRounds(year: number, jmCd: string): Promise<ExamRound[]>;
+  examRounds(year: number, jmCd: string, category: QualificationCategory): Promise<ExamRound[]>;
 }
 
 export interface YearCheck {
+  category: QualificationCategory;
   year: number;
   /** 목록 조회 실패 시 null */
   items: RawScheduleItem[] | null;
   digest: string | null;
 }
 
+/** 스냅샷의 지문·갱신 시각 키. 국가기술자격은 예전 스냅샷과 같은 "2026", 국가전문자격은 "S:2026" */
+export function pairKey(category: QualificationCategory, year: number): string {
+  return category === "T" ? String(year) : `${category}:${year}`;
+}
+
+const keyOf = (check: Pick<YearCheck, "category" | "year">) => pairKey(check.category, check.year);
+
 /* ---------- 1단계: 매일 가벼운 확인 ---------- */
 
-export async function checkYears(years: number[], fetchers: RefreshFetchers): Promise<YearCheck[]> {
+export async function checkYears(years: number[], fetchers: RefreshFetchers, categories = CATEGORIES): Promise<YearCheck[]> {
+  const pairs = categories.flatMap((category) => years.map((year) => ({ category, year })));
   return Promise.all(
-    years.map(async (year) => {
+    pairs.map(async ({ category, year }) => {
       try {
-        const items = await fetchers.yearItems(year);
-        return { year, items, digest: digestOf(items) };
+        const items = await fetchers.yearItems(year, category);
+        return { category, year, items, digest: digestOf(items) };
       } catch {
-        return { year, items: null, digest: null };
+        return { category, year, items: null, digest: null };
       }
     }),
   );
@@ -43,30 +54,51 @@ export function digestOf(items: RawScheduleItem[]): string {
   return createHash("sha256").update(rows.join("\n")).digest("hex").slice(0, 16);
 }
 
-export type RefreshReason = "no-snapshot" | "year-changed" | "schedule-changed" | "incomplete" | "interval-elapsed";
+export type RefreshReason = "no-snapshot" | "new" | "schedule-changed" | "incomplete" | "interval-elapsed" | "forced";
 
-/** 전체 갱신이 필요하면 이유를, 아니면 null */
-export function fullRefreshReason(previous: Snapshot | null, checks: YearCheck[], now: Date): RefreshReason | null {
-  if (!previous) return "no-snapshot";
-  if (previous.years.join() !== checks.map((c) => c.year).join()) return "year-changed";
+/** 다시 받을 (구분, 연도)와 그 이유. 바뀐 곳만 받아 하루 호출 한도를 아낀다 */
+export type RefreshPlan = Map<string, RefreshReason>;
 
-  const isChanged = checks.some((c) => c.digest !== null && c.digest !== previous.yearDigests[String(c.year)]);
-  if (isChanged) return "schedule-changed";
-  if (hasIncompleteEntries(previous)) return "incomplete";
+/** 모든 (구분, 연도)를 같은 이유로 */
+export function planAll(checks: YearCheck[], reason: RefreshReason): RefreshPlan {
+  return new Map(checks.map((c) => [keyOf(c), reason]));
+}
 
-  const daysSinceRefresh = (now.getTime() - Date.parse(previous.refreshedAt)) / DAY_MS;
-  if (daysSinceRefresh >= FULL_REFRESH_INTERVAL_DAYS) return "interval-elapsed";
+export function refreshPlan(previous: Snapshot | null, checks: YearCheck[], now: Date): RefreshPlan {
+  if (!previous) return planAll(checks, "no-snapshot");
+  const plan: RefreshPlan = new Map();
+  for (const check of checks) {
+    const reason = pairReason(previous, check, now);
+    if (reason) plan.set(keyOf(check), reason);
+  }
+  return plan;
+}
+
+function pairReason(previous: Snapshot, check: YearCheck, now: Date): RefreshReason | null {
+  // 목록 조회에 실패하면 변경 여부를 알 수 없으니 예전 데이터를 그대로 둔다
+  if (check.digest === null) return null;
+  const key = keyOf(check);
+  const previousDigest = previous.yearDigests[key];
+  if (previousDigest === undefined) return "new";
+  if (check.digest !== previousDigest) return "schedule-changed";
+  if (hasIncompleteEntries(previous, check)) return "incomplete";
+
+  const refreshedAt = previous.pairRefreshedAt?.[key] ?? previous.refreshedAt;
+  if ((now.getTime() - Date.parse(refreshedAt)) / DAY_MS >= FULL_REFRESH_INTERVAL_DAYS) return "interval-elapsed";
   return null;
 }
 
-/** 지난 갱신에서 실패·한도 초과로 예전 데이터나 빈 데이터로 남은 항목이 있는지 */
-function hasIncompleteEntries(snapshot: Snapshot): boolean {
-  return Object.values(snapshot.schedules).some((byYear) =>
-    Object.values(byYear).some((entry) => entry.unavailable || entry.fetchedAt !== undefined),
-  );
+/** 지난 갱신에서 실패·한도 초과로 예전 데이터나 빈 데이터로 남은 항목이 이 (구분, 연도)에 있는지 */
+function hasIncompleteEntries(snapshot: Snapshot, check: YearCheck): boolean {
+  return snapshot.qualifications
+    .filter((q) => categoryOf(q.grade) === check.category)
+    .some((q) => isIncomplete(getEntry(snapshot, q.jmCd, check.year)));
 }
 
-/** 모든 연도 목록을 받아 왔는지 (하나라도 실패하면 "확인했다"고 기록하지 않는다) */
+const isIncomplete = (entry: ScheduleEntry | undefined) =>
+  entry !== undefined && (entry.unavailable === true || entry.fetchedAt !== undefined);
+
+/** 모든 (구분, 연도) 목록을 받아 왔는지 (하나라도 실패하면 "확인했다"고 기록하지 않는다) */
 export function isCheckComplete(checks: YearCheck[]): boolean {
   return checks.every((c) => c.items !== null);
 }
@@ -76,13 +108,15 @@ export function markChecked(snapshot: Snapshot, now: Date): Snapshot {
   return { ...snapshot, checkedAt: now.toISOString() };
 }
 
-/* ---------- 2단계: 전체 갱신 ---------- */
+/* ---------- 2단계: 바뀐 (구분, 연도)만 다시 받기 ---------- */
 
 export interface FullRefreshOptions {
   previous: Snapshot | null;
   checks: YearCheck[];
   fetchers: RefreshFetchers;
   now: Date;
+  /** 다시 받을 (구분, 연도). 없으면 전부 */
+  plan?: RefreshPlan;
   /** 종목별 조회 최대 횟수 (일일 한도 보호). 넘으면 나머지는 예전 데이터 유지 */
   maxExamCalls: number;
   /** 먼저 갱신할 종목명 (한도에 걸려도 인기 종목은 최신으로) */
@@ -99,16 +133,27 @@ export interface FullRefreshReport {
 
 export async function runFullRefresh(options: FullRefreshOptions): Promise<{ snapshot: Snapshot; report: FullRefreshReport }> {
   const { previous, checks, fetchers, now } = options;
+  const plan = options.plan ?? planAll(checks, "forced");
   const refreshedAt = now.toISOString();
   const qualifications = await fetchQualificationsOrPrevious(fetchers, previous);
-  const ordered = orderByPriority(qualifications, options.priorityNames ?? []);
-  const report: FullRefreshReport = { examCalls: 0, failed: [], skippedByBudget: [] };
+  const ordered = orderForRefresh(qualifications, options.priorityNames ?? [], previous, checks);
+  const report: FullRefreshReport = {
+    examCalls: 0,
+    failed: [],
+    skippedByBudget: [],
+  };
   const schedules: Snapshot["schedules"] = {};
 
-  for (const check of checks) {
-    const announced = check.items ? announcedGrades(check.items) : null;
-    for (const qualification of ordered) {
-      const entry = await refreshEntry({ qualification, check, announced, options, report, refreshedAt });
+  for (const qualification of ordered) {
+    for (const check of checks.filter((c) => c.category === categoryOf(qualification.grade))) {
+      const isPlanned = plan.has(keyOf(check));
+      const entry = await refreshEntry({
+        qualification,
+        check,
+        isPlanned,
+        options,
+        report,
+      });
       (schedules[qualification.jmCd] ??= {})[String(check.year)] = entry;
     }
   }
@@ -118,15 +163,30 @@ export async function runFullRefresh(options: FullRefreshOptions): Promise<{ sna
       version: SNAPSHOT_VERSION,
       refreshedAt,
       checkedAt: isCheckComplete(checks) ? refreshedAt : previous?.checkedAt,
-      years: checks.map((c) => c.year),
-      yearDigests: Object.fromEntries(
-        checks.map((c) => [String(c.year), c.digest ?? previous?.yearDigests[String(c.year)] ?? ""]),
-      ),
+      pairRefreshedAt: nextPairRefreshedAt(previous, checks, plan, refreshedAt),
+      years: [...new Set(checks.map((c) => c.year))].sort(),
+      yearDigests: Object.fromEntries(checks.map((c) => [keyOf(c), c.digest ?? previous?.yearDigests[keyOf(c)] ?? ""])),
       qualifications,
       schedules,
     },
     report,
   };
+}
+
+/** 이번에 다시 받은 (구분, 연도)만 시각을 새로 쓰고, 나머지는 예전 시각 유지 */
+function nextPairRefreshedAt(
+  previous: Snapshot | null,
+  checks: YearCheck[],
+  plan: RefreshPlan,
+  refreshedAt: string,
+): Record<string, string> {
+  return Object.fromEntries(
+    checks.map((c) => {
+      const key = keyOf(c);
+      const wasRefreshed = plan.has(key) && c.items !== null;
+      return [key, wasRefreshed ? refreshedAt : (previous?.pairRefreshedAt?.[key] ?? previous?.refreshedAt ?? refreshedAt)];
+    }),
+  );
 }
 
 async function fetchQualificationsOrPrevious(fetchers: RefreshFetchers, previous: Snapshot | null) {
@@ -138,12 +198,27 @@ async function fetchQualificationsOrPrevious(fetchers: RefreshFetchers, previous
   }
 }
 
-function orderByPriority(qualifications: Qualification[], priorityNames: string[]): Qualification[] {
-  const rank = (q: Qualification) => {
+/**
+ * 조회 순서: 인기 종목 → 지난번에 못 받은 종목(실패·한도 초과·새 종목) → 나머지.
+ * 한도에 걸려 밀린 종목이 다음 날 먼저 받아지도록 해서, 매번 같은 종목만 밀리지 않게 한다.
+ */
+function orderForRefresh(
+  qualifications: Qualification[],
+  priorityNames: string[],
+  previous: Snapshot | null,
+  checks: YearCheck[],
+): Qualification[] {
+  const priority = (q: Qualification) => {
     const index = priorityNames.indexOf(q.name);
     return index === -1 ? priorityNames.length : index;
   };
-  return [...qualifications].sort((a, b) => rank(a) - rank(b));
+  const isStale = (q: Qualification) =>
+    checks.some(
+      (c) =>
+        c.category === categoryOf(q.grade) &&
+        (getEntry(previous, q.jmCd, c.year) === undefined || isIncomplete(getEntry(previous, q.jmCd, c.year))),
+    );
+  return [...qualifications].sort((a, b) => priority(a) - priority(b) || Number(isStale(b)) - Number(isStale(a)));
 }
 
 /** description "국가기술자격 기사 (2026년도 제1회)"에서 공고된 등급을 모은다 */
@@ -156,26 +231,35 @@ export function announcedGrades(items: RawScheduleItem[]): Set<string> {
   return grades;
 }
 
+/**
+ * 그해 이 종목 일정이 공고됐을 수 있는지.
+ * 국가기술자격은 목록에 등급이 나와 판단할 수 있고, 국가전문자격은 종목명이 없어 목록이 비어 있지 않으면 모두 조회한다.
+ */
+function isPossiblyAnnounced(qualification: Qualification, items: RawScheduleItem[]): boolean {
+  if (categoryOf(qualification.grade) === "S") return items.length > 0;
+  return announcedGrades(items).has(announcedGradeOf(qualification.grade));
+}
+
 interface RefreshEntryContext {
   qualification: Qualification;
   check: YearCheck;
-  announced: Set<string> | null;
+  isPlanned: boolean;
   options: FullRefreshOptions;
   report: FullRefreshReport;
-  refreshedAt: string;
 }
 
 async function refreshEntry(ctx: RefreshEntryContext): Promise<ScheduleEntry> {
-  const { qualification, check, announced, options, report } = ctx;
+  const { qualification, check, isPlanned, options, report } = ctx;
   const key = `${qualification.name}(${qualification.jmCd}) ${check.year}`;
+  const existing = getEntry(options.previous, qualification.jmCd, check.year);
   const keepPrevious = () => previousEntry(options.previous, qualification.jmCd, check.year);
 
   // 연도 목록 조회에 실패하면 그 연도는 조회하지 않고 예전 데이터 유지
-  if (!announced) return keepPrevious();
-
-  // 그해 이 등급 일정이 아직 공고되지 않았으면 조회할 필요가 없다
-  const grade: AnnouncedGrade = announcedGradeOf(qualification.grade);
-  if (!announced.has(grade)) return { rounds: [] };
+  if (!check.items) return keepPrevious();
+  // 바뀌지 않은 (구분, 연도)는 그대로 둔다. 단, 새로 생긴 종목은 받아 온다
+  if (!isPlanned && existing) return existing;
+  // 그해 이 종목 일정이 공고되지 않았으면 조회할 필요가 없다
+  if (!isPossiblyAnnounced(qualification, check.items)) return { rounds: [] };
 
   if (report.examCalls >= options.maxExamCalls) {
     report.skippedByBudget.push(key);
@@ -184,7 +268,9 @@ async function refreshEntry(ctx: RefreshEntryContext): Promise<ScheduleEntry> {
 
   report.examCalls++;
   try {
-    return { rounds: await options.fetchers.examRounds(check.year, qualification.jmCd) };
+    return {
+      rounds: await options.fetchers.examRounds(check.year, qualification.jmCd, check.category),
+    };
   } catch {
     report.failed.push(key);
     return keepPrevious();

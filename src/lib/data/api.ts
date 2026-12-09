@@ -4,8 +4,8 @@ import { parseStatXml } from "../stats/parse";
 import type { ExamKind, YearCounts } from "../stats/types";
 import { ApiError } from "./errors";
 import { parseQualificationListXml } from "./qualifications";
-import { normalizeRounds, parseScheduleJson, type RawScheduleItem } from "./schedule";
-import type { ExamRound, Qualification } from "./types";
+import { normalizeRoundsOf, parseScheduleJson, type RawScheduleItem } from "./schedule";
+import type { ExamRound, Qualification, QualificationCategory } from "./types";
 
 const SCHEDULE_URL = "https://apis.data.go.kr/B490007/qualExamSchd/getQualExamSchdList";
 const QUALIFICATION_LIST_URL = "http://openapi.q-net.or.kr/api/service/rest/InquiryListNationalQualifcationSVC/getList";
@@ -18,13 +18,15 @@ const STAT_URLS: Record<ExamKind, string> = {
 const PAGE_SIZE = 50;
 /** 페이지 수 상한 (무한 루프 방지) */
 const MAX_PAGES = 40;
-const NATIONAL_TECHNICAL = "T";
 
 /**
  * 시험일정 API는 분당 30회 제한(X-RateLimit-Limit: 30, 약 1분 뒤 해제)이라
  * 프로세스 전체에서 2초 간격(분당 30회)으로 보낸다.
  */
-const sharedLimiter = createRateLimiter({ maxConcurrent: 2, minIntervalMs: 2_000 });
+const sharedLimiter = createRateLimiter({
+  maxConcurrent: 2,
+  minIntervalMs: 2_000,
+});
 
 export interface ApiOptions {
   apiKey?: string;
@@ -68,7 +70,7 @@ function get(url: string, options: ApiOptions) {
 
 /** 연도(+종목)의 시험일정 원본 행을 모든 페이지에 걸쳐 가져온다. */
 export async function fetchScheduleItems(
-  params: { year: number; jmCd?: string },
+  params: { year: number; jmCd?: string; category?: QualificationCategory },
   options: ApiOptions = {},
 ): Promise<Fetched<RawScheduleItem[]>> {
   const serviceKey = resolveApiKey(options.apiKey);
@@ -82,7 +84,7 @@ export async function fetchScheduleItems(
       pageNo: String(pageNo),
       dataFormat: "json",
       implYy: String(params.year),
-      qualgbCd: NATIONAL_TECHNICAL,
+      qualgbCd: params.category ?? "T",
     });
     if (params.jmCd) query.set("jmCd", params.jmCd);
 
@@ -98,15 +100,17 @@ export async function fetchScheduleItems(
 }
 
 export async function fetchExamRounds(
-  params: { year: number; jmCd: string },
+  params: { year: number; jmCd: string; category?: QualificationCategory },
   options: ApiOptions = {},
 ): Promise<Fetched<ExamRound[]>> {
   const { data, fetchedAt } = await fetchScheduleItems(params, options);
-  return { data: normalizeRounds(data), fetchedAt };
+  return { data: normalizeRoundsOf(params.category ?? "T", data), fetchedAt };
 }
 
 export async function fetchQualifications(options: ApiOptions = {}): Promise<Fetched<Qualification[]>> {
-  const query = new URLSearchParams({ serviceKey: resolveApiKey(options.apiKey) });
+  const query = new URLSearchParams({
+    serviceKey: resolveApiKey(options.apiKey),
+  });
   const { text, fetchedAt } = await get(`${QUALIFICATION_LIST_URL}?${query}`, options);
   return { data: parseQualificationListXml(text), fetchedAt };
 }

@@ -24,8 +24,10 @@ export interface Snapshot {
    * 화면에 "언제 확인한 데이터인지" 보여준다. 예전 스냅샷엔 없을 수 있다.
    */
   checkedAt?: string;
+  /** (구분, 연도)별 마지막으로 다시 받은 시각. 키는 yearDigests와 같다. 없으면 refreshedAt */
+  pairRefreshedAt?: Record<string, string>;
   years: number[];
-  /** 연도별 전체 일정 목록의 지문. 매일 이것만 비교해 변경을 감지한다. */
+  /** (구분, 연도)별 전체 일정 목록의 지문. 매일 이것만 비교해 변경을 감지한다. 키: 국가기술 "2026", 국가전문 "S:2026" */
   yearDigests: Record<string, string>;
   qualifications: Qualification[];
   /** schedules[jmCd][year] */
@@ -56,6 +58,7 @@ export function serializeSnapshot(snapshot: Snapshot): string {
   push(`  "version": ${json(snapshot.version)},`);
   push(`  "refreshedAt": ${json(snapshot.refreshedAt)},`);
   if (snapshot.checkedAt) push(`  "checkedAt": ${json(snapshot.checkedAt)},`);
+  if (snapshot.pairRefreshedAt) push(`  "pairRefreshedAt": ${json(snapshot.pairRefreshedAt)},`);
   push(`  "years": ${json(snapshot.years)},`);
   push(`  "yearDigests": ${json(snapshot.yearDigests)},`);
   push(`  "qualifications": [`);

@@ -4,14 +4,24 @@
  *   npm run snapshot            변경이 감지될 때만 전체 갱신
  *   npm run snapshot -- --force 무조건 전체 갱신
  *
- * 하루 호출 한도(1,000회)를 지키기 위해 평소에는 연도 목록만 조회하고(약 4회),
- * 전체 갱신(약 600회)은 변경·연도 전환·7일 경과 때만 한다.
+ * 하루 호출 한도(1,000회)를 지키기 위해 평소에는 (구분, 연도)별 목록만 조회하고(약 8회),
+ * 바뀐 (구분, 연도)만 종목별로 다시 받는다(국가기술 연도당 최대 513회, 국가전문 연도당 최대 100회).
+ * 실행당 종목별 조회는 SNAPSHOT_MAX_EXAM_CALLS(기본 800)까지만 하고, 남은 건 다음 날 먼저 받는다.
  */
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fetchExamRounds, fetchQualifications, fetchScheduleItems } from "../src/lib/data/api";
 import { POPULAR_QUALIFICATIONS } from "../src/lib/data/popular";
-import { checkYears, fullRefreshReason, isCheckComplete, markChecked, runFullRefresh, type RefreshFetchers } from "../src/lib/data/refresh";
+import {
+  checkYears,
+  isCheckComplete,
+  markChecked,
+  planAll,
+  refreshPlan,
+  runFullRefresh,
+  type RefreshFetchers,
+  type RefreshPlan,
+} from "../src/lib/data/refresh";
 import { parseSnapshot, serializeSnapshot, type Snapshot } from "../src/lib/data/snapshot";
 import { seoulYear } from "../src/lib/schedule/date";
 
@@ -25,11 +35,11 @@ let examCallCount = 0;
 
 const fetchers: RefreshFetchers = {
   qualifications: async () => (await fetchQualifications()).data,
-  yearItems: async (year) => (await fetchScheduleItems({ year })).data,
-  examRounds: async (year, jmCd) => {
+  yearItems: async (year, category) => (await fetchScheduleItems({ year, category })).data,
+  examRounds: async (year, jmCd, category) => {
     examCallCount++;
     if (examCallCount % PROGRESS_LOG_EVERY === 0) console.log(`[progress] 종목별 조회 ${examCallCount}회`);
-    return (await fetchExamRounds({ year, jmCd })).data;
+    return (await fetchExamRounds({ year, jmCd, category })).data;
   },
 };
 
@@ -56,6 +66,11 @@ function recordCheck(previous: Snapshot | null, checks: Parameters<typeof isChec
   setOutput("reason", "checked");
 }
 
+/** 예: "2026:schedule-changed,S:2026:new" (커밋 메시지에 남는다) */
+function describePlan(plan: RefreshPlan): string {
+  return [...plan].map(([key, reason]) => `${key}:${reason}`).join(",");
+}
+
 async function main() {
   const now = new Date();
   const isForced = process.argv.includes("--force");
@@ -63,19 +78,22 @@ async function main() {
   const thisYear = seoulYear(now);
 
   const checks = await checkYears([thisYear, thisYear + 1], fetchers);
-  for (const c of checks) console.log(`[check] ${c.year}: ${c.items ? `${c.items.length}행, digest ${c.digest}` : "조회 실패"}`);
+  for (const c of checks)
+    console.log(`[check] ${c.category} ${c.year}: ${c.items ? `${c.items.length}행, digest ${c.digest}` : "조회 실패"}`);
 
-  const reason = isForced ? "forced" : fullRefreshReason(previous, checks, now);
-  if (!reason) {
+  const plan = isForced ? planAll(checks, "forced") : refreshPlan(previous, checks, now);
+  if (plan.size === 0) {
     console.log("[skip] 변경 없음. 전체 갱신하지 않습니다.");
     recordCheck(previous, checks, now);
     return;
   }
 
-  console.log(`[refresh] 전체 갱신 시작 (이유: ${reason})`);
+  const reason = describePlan(plan);
+  console.log(`[refresh] 갱신 시작 (${reason})`);
   const { snapshot, report } = await runFullRefresh({
     previous,
     checks,
+    plan,
     fetchers,
     now,
     maxExamCalls: Number(process.env.SNAPSHOT_MAX_EXAM_CALLS ?? DEFAULT_MAX_EXAM_CALLS),
