@@ -19,15 +19,22 @@ const VARIANTS = {
     placeholder: "종목 바로가기 (초성 가능)",
     input: "rounded-xl px-3 py-2.5 text-sm",
   },
+  compare: {
+    label: "비교할 종목 추가",
+    placeholder: "비교할 종목 검색 (초성 가능)",
+    input: "rounded-2xl px-4 py-3 text-[15px]",
+  },
 } as const;
 
 interface QualificationSearchProps {
   items: SearchItem[];
   variant?: keyof typeof VARIANTS;
+  /** 주면 종목 상세로 이동하지 않고 고른 종목을 넘긴다 (예: 비교에 추가) */
+  onSelect?: (item: SearchItem) => void;
 }
 
 /** 종목 검색 (완성형·초성·줄임말). 결과를 고르면 종목 상세로 이동 */
-export function QualificationSearch({ items, variant = "hero" }: QualificationSearchProps) {
+export function QualificationSearch({ items, variant = "hero", onSelect }: QualificationSearchProps) {
   const style = VARIANTS[variant];
   const router = useRouter();
   const listId = useId();
@@ -45,6 +52,16 @@ export function QualificationSearch({ items, variant = "hero" }: QualificationSe
     setIsOpen(true);
   };
 
+  const choose = (item: SearchItem) => {
+    if (!onSelect) {
+      router.push(`/exam/${item.slug}`);
+      return;
+    }
+    onSelect(item);
+    setQuery("");
+    setIsOpen(false);
+  };
+
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing) return; // 한글 조합 중 Enter 무시
     if (event.key === "ArrowDown") {
@@ -55,7 +72,7 @@ export function QualificationSearch({ items, variant = "hero" }: QualificationSe
       setActiveIndex((i) => Math.max(i - 1, 0));
     } else if (event.key === "Enter" && results[activeIndex]) {
       event.preventDefault();
-      router.push(`/exam/${results[activeIndex].slug}`);
+      choose(results[activeIndex]);
     } else if (event.key === "Escape") {
       setIsOpen(false);
     }
@@ -93,6 +110,11 @@ export function QualificationSearch({ items, variant = "hero" }: QualificationSe
             <li key={item.slug} id={`${listId}-${index}`} role="option" aria-selected={index === activeIndex}>
               <Link
                 href={`/exam/${item.slug}`}
+                onClick={(e) => {
+                  if (!onSelect) return;
+                  e.preventDefault();
+                  choose(item);
+                }}
                 onMouseDown={(e) => e.preventDefault()} // 클릭 전에 blur로 목록이 닫히지 않게
                 onMouseEnter={() => setActiveIndex(index)}
                 className={`flex items-center justify-between px-4 py-2.5 text-sm ${index === activeIndex ? "bg-canvas" : ""}`}

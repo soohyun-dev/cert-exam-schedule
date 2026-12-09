@@ -1,4 +1,4 @@
-export type NavIconName = "home" | "calendar" | "ranking" | "info";
+export type NavIconName = "home" | "calendar" | "ranking" | "compare" | "info";
 
 /** 메뉴 아이콘 (직접 그린 선 아이콘, 24px 격자) */
 export function NavIcon({ name, className = "h-5 w-5" }: { name: NavIconName; className?: string }) {
@@ -10,6 +10,13 @@ export function NavIcon({ name, className = "h-5 w-5" }: { name: NavIconName; cl
 }
 
 const ICON_PATHS: Record<NavIconName, React.ReactNode> = {
+  compare: (
+    <>
+      <rect x="3.5" y="4.5" width="7" height="15" rx="2" />
+      <rect x="13.5" y="4.5" width="7" height="15" rx="2" />
+      <path d="M6 9h2M16 9h2M6 13h2M16 13h2" />
+    </>
+  ),
   home: (
     <>
       <path d="M3.5 11 12 4l8.5 7" />

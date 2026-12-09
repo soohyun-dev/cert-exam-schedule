@@ -175,6 +175,34 @@ export const getRanking = cache((): Ranking | null => {
   return { year: stats.displayYear, entries: buildRanking(getQualifications(), stats, stats.displayYear), refreshedAt: stats.refreshedAt };
 });
 
+export interface CompareStat {
+  examinees: number;
+  basis: RankingEntry["basis"];
+  writtenRate: number | null;
+  practicalRate: number | null;
+  /** 응시자 전체 순위 */
+  rank: number;
+}
+
+export interface CompareStatsIndex {
+  /** 통계 기준년도. 아직 없으면 null */
+  year: number | null;
+  bySlug: Record<string, CompareStat>;
+}
+
+/** 비교 페이지용 종목별 통계 요약 (순위표와 같은 기준) */
+export function getCompareStats(): CompareStatsIndex {
+  const ranking = getRanking();
+  if (!ranking) return { year: null, bySlug: {} };
+  const bySlug = Object.fromEntries(
+    ranking.entries.map((entry, index): [string, CompareStat] => [
+      entry.slug,
+      { examinees: entry.examinees, basis: entry.basis, writtenRate: entry.writtenPassRate, practicalRate: entry.practicalPassRate, rank: index + 1 },
+    ]),
+  );
+  return { year: ranking.year, bySlug };
+}
+
 export interface QualificationStats {
   year: number;
   written: YearCounts | null;

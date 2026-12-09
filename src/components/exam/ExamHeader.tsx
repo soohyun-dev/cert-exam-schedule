@@ -26,7 +26,17 @@ export function ExamHeader({ qualification, year }: { qualification: Qualificati
             <span>{fieldText}</span>
           </span>
         }
-        action={<FavoriteButton item={{ slug: qualification.slug, name }} />}
+        action={
+          <div className="flex gap-2">
+            <Link
+              href={`/compare?items=${encodeURIComponent(qualification.slug)}`}
+              className="press inline-flex items-center rounded-full bg-white px-4 py-2.5 text-sm font-bold text-ink shadow-[0_0_0_1px_var(--color-line)] hover:bg-canvas"
+            >
+              비교하기
+            </Link>
+            <FavoriteButton item={{ slug: qualification.slug, name }} />
+          </div>
+        }
       />
     </div>
   );
