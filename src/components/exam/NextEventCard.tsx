@@ -3,6 +3,7 @@
 import type { ExamRound, IsoDate } from "@/lib/data/types";
 import { formatDday, formatShortDate } from "@/lib/schedule/date";
 import { getNextEvent, type UpcomingEvent } from "@/lib/schedule/status";
+import { roundStatusTimeline } from "@/lib/schedule/statusTimeline";
 import { useSeoulToday } from "@/lib/schedule/useSeoulToday";
 import { RoundProgress } from "./RoundProgress";
 import { StatusBadge } from "./StatusBadge";
@@ -25,7 +26,7 @@ function UpcomingEventCard({ event, today }: { event: UpcomingEvent; today: IsoD
         <p className="text-[13px] font-semibold text-sub">
           다음 일정 · {event.round.year}년 제{event.round.round}회
         </p>
-        <StatusBadge round={event.round} />
+        <StatusBadge timeline={roundStatusTimeline(event.round)} />
       </div>
       <p className="num mt-4 text-[44px] leading-none font-bold tracking-tight text-brand-strong" data-testid="dday">
         {formatDday(event.days)}

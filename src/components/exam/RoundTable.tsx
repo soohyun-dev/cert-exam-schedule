@@ -1,5 +1,6 @@
 import type { ExamRound } from "@/lib/data/types";
 import { scheduleColumnsFor } from "./scheduleColumns";
+import { roundStatusTimeline } from "@/lib/schedule/statusTimeline";
 import { StatusBadge } from "./StatusBadge";
 
 /** 태블릿 이상용 회차 일정 표 */
@@ -35,7 +36,7 @@ export function RoundTable({ rounds }: { rounds: ExamRound[] }) {
                 </td>
               ))}
               <td className="py-3 pl-3">
-                <StatusBadge round={round} />
+                <StatusBadge timeline={roundStatusTimeline(round)} />
               </td>
             </tr>
           ))}
