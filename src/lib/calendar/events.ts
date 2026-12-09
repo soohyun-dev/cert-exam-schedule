@@ -53,7 +53,11 @@ export interface EventContext {
 }
 
 /** 한 종목의 회차들을 캘린더 일정으로 바꾼다 */
-export function toCalendarEvents(qualification: Qualification, rounds: ExamRound[], context: EventContext): CalendarEvent[] {
+export function toCalendarEvents(
+  qualification: Pick<Qualification, "jmCd" | "name">,
+  rounds: ExamRound[],
+  context: EventContext,
+): CalendarEvent[] {
   return rounds.flatMap((round) =>
     eventPeriods(round)
       .filter((entry): entry is [EventKind, Period] => entry[1] !== null)

@@ -13,11 +13,16 @@ export function SidebarFavorites() {
 
   return (
     <section aria-labelledby="sidebar-favorites">
-      <h2 id="sidebar-favorites" className="flex items-center gap-1 px-3 pb-2 text-xs font-semibold text-sub">
+      <h2
+        id="sidebar-favorites"
+        className="flex items-center gap-1 px-3 pb-2 text-xs font-semibold text-sub"
+      >
         <StarIcon isFilled className="h-3.5 w-3.5 text-brand-bright" />내 종목
       </h2>
       {favorites.length === 0 ? (
-        <p className="px-3 text-xs leading-relaxed text-sub">종목 페이지에서 ☆를 누르면 여기에 모여요.</p>
+        <p className="px-3 text-xs leading-relaxed text-sub">
+          종목 페이지에서 ☆를 누르면 여기에 모여요.
+        </p>
       ) : (
         <ul className="space-y-0.5">
           {favorites.map((item) => {

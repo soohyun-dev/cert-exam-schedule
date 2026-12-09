@@ -18,6 +18,10 @@ test.describe("즐겨찾기 (내 종목)", () => {
     await expect(myExams).toContainText("실기 원서접수 시작");
     await expect(myExams).toContainText("D-6");
 
+    const download = page.waitForEvent("download");
+    await myExams.getByRole("button", { name: "내 종목 캘린더 받기" }).click();
+    expect((await download).suggestedFilename()).toBe("내-종목-시험일정.ics");
+
     await myExams.getByRole("button", { name: "전기기사 즐겨찾기 해제" }).click();
     await expect(myExams.getByRole("link", { name: "전기기사" })).toHaveCount(0);
   });

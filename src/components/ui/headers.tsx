@@ -32,7 +32,7 @@ interface SectionHeaderProps {
 /** 섹션 제목 */
 export function SectionHeader({ id, title, description, action }: SectionHeaderProps) {
   return (
-    <div className="flex items-end justify-between gap-3">
+    <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         <h2 id={id} className="text-lg font-bold tracking-tight">
           {title}

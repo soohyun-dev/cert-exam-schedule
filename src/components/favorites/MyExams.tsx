@@ -4,10 +4,14 @@ import Link from "next/link";
 import { SectionHeader } from "@/components/ui/headers";
 import type { IsoDate } from "@/lib/data/types";
 import type { FavoriteItem } from "@/lib/favorites/favorites";
-import { useFavoriteSchedules, type FavoriteSchedules } from "@/lib/favorites/useFavoriteSchedules";
+import {
+  useFavoriteSchedules,
+  type FavoriteSchedules,
+} from "@/lib/favorites/useFavoriteSchedules";
 import { useFavorites } from "@/lib/favorites/useFavorites";
 import { formatDday, formatShortDate } from "@/lib/schedule/date";
 import { getNextEvent } from "@/lib/schedule/status";
+import { FavoritesCalendarButton } from "./FavoritesCalendarButton";
 import { StarIcon } from "./StarIcon";
 
 const CARD = "rounded-card bg-white p-5";
@@ -20,22 +24,39 @@ export function MyExams({ today }: { today: IsoDate }) {
   if (!isReady) return null;
 
   return (
-    <section id="my-exams" className="scroll-mt-20 space-y-4" aria-labelledby="my-exams-title">
+    <section
+      id="my-exams"
+      className="scroll-mt-20 space-y-4"
+      aria-labelledby="my-exams-title"
+    >
       <SectionHeader
         id="my-exams-title"
         title={
           <>
-            내 종목 {favorites.length > 0 && <span className="text-brand-strong">{favorites.length}</span>}
+            내 종목{" "}
+            {favorites.length > 0 && (
+              <span className="text-brand-strong">{favorites.length}</span>
+            )}
           </>
         }
         description="즐겨찾기한 종목의 다음 일정입니다. 이 브라우저에만 저장됩니다."
+        action={
+          favorites.length > 0 && schedules.state === "ready" ? (
+            <FavoritesCalendarButton favorites={favorites} lookup={schedules} />
+          ) : null
+        }
       />
       {favorites.length === 0 ? (
         <EmptyHint />
       ) : (
         <ul className={GRID}>
           {favorites.map((item) => (
-            <FavoriteCard key={item.slug} item={item} today={today} schedules={schedules} />
+            <FavoriteCard
+              key={item.slug}
+              item={item}
+              today={today}
+              schedules={schedules}
+            />
           ))}
         </ul>
       )}
@@ -50,19 +71,31 @@ function EmptyHint() {
         <StarIcon isFilled={false} className="h-6 w-6" />
       </span>
       <p className="text-sm text-sub">
-        종목 페이지에서 <strong className="font-semibold text-ink">☆ 즐겨찾기</strong>를 누르면 여기에서 다음 일정과 D-day를 바로 볼 수
-        있어요.
+        종목 페이지에서{" "}
+        <strong className="font-semibold text-ink">☆ 즐겨찾기</strong>를 누르면
+        여기에서 다음 일정과 D-day를 바로 볼 수 있어요.
       </p>
     </div>
   );
 }
 
-function FavoriteCard({ item, today, schedules }: { item: FavoriteItem; today: IsoDate; schedules: FavoriteSchedules }) {
+function FavoriteCard({
+  item,
+  today,
+  schedules,
+}: {
+  item: FavoriteItem;
+  today: IsoDate;
+  schedules: FavoriteSchedules;
+}) {
   const { toggle } = useFavorites();
   return (
     <li className={`${CARD} relative flex h-[132px] flex-col`}>
       <div className="flex items-start justify-between gap-2">
-        <Link href={`/exam/${item.slug}`} className="truncate text-[17px] font-bold after:absolute after:inset-0 hover:text-brand-strong">
+        <Link
+          href={`/exam/${item.slug}`}
+          className="truncate text-[17px] font-bold after:absolute after:inset-0 hover:text-brand-strong"
+        >
           {item.name}
         </Link>
         <button
@@ -79,7 +112,15 @@ function FavoriteCard({ item, today, schedules }: { item: FavoriteItem; today: I
   );
 }
 
-function NextEventLine({ slug, today, schedules }: { slug: string; today: IsoDate; schedules: FavoriteSchedules }) {
+function NextEventLine({
+  slug,
+  today,
+  schedules,
+}: {
+  slug: string;
+  today: IsoDate;
+  schedules: FavoriteSchedules;
+}) {
   if (schedules.state === "loading") {
     return (
       <div className="mt-auto flex items-end justify-between" aria-hidden>
@@ -88,17 +129,33 @@ function NextEventLine({ slug, today, schedules }: { slug: string; today: IsoDat
       </div>
     );
   }
-  if (schedules.state === "error") return <p className="mt-auto text-sm text-sub">일정을 불러오지 못했어요. 눌러서 확인하세요.</p>;
+  if (schedules.state === "error")
+    return (
+      <p className="mt-auto text-sm text-sub">
+        일정을 불러오지 못했어요. 눌러서 확인하세요.
+      </p>
+    );
 
   const next = getNextEvent(schedules.roundsOf(slug), today);
-  if (!next) return <p className="mt-auto text-sm text-sub">남은 일정이 없어요. 공고되면 자동 반영돼요.</p>;
+  if (!next)
+    return (
+      <p className="mt-auto text-sm text-sub">
+        남은 일정이 없어요. 공고되면 자동 반영돼요.
+      </p>
+    );
   return (
     <div className="mt-auto flex items-end justify-between gap-2">
       <p className="min-w-0">
-        <span className="block truncate text-sm font-semibold">{next.label}</span>
-        <span className="num block text-[13px] text-sub">{formatShortDate(next.date)}</span>
+        <span className="block truncate text-sm font-semibold">
+          {next.label}
+        </span>
+        <span className="num block text-[13px] text-sub">
+          {formatShortDate(next.date)}
+        </span>
       </p>
-      <span className="num text-[28px] leading-none font-bold text-brand-strong">{formatDday(next.days)}</span>
+      <span className="num text-[28px] leading-none font-bold text-brand-strong">
+        {formatDday(next.days)}
+      </span>
     </div>
   );
 }
