@@ -64,6 +64,13 @@ describe("buildIcs", () => {
     for (const line of ics.split("\r\n")) expect(encoder.encode(line).length).toBeLessThanOrEqual(75);
   });
 
+  it("알림: 접수는 시작 전날 9시·마감일 9시, 발표는 당일 9시", () => {
+    const registration = unfolded.split("BEGIN:VEVENT")[1];
+    expect(registration).toContain("BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT15H\r\nDESCRIPTION:내일 전기기사 필기 원서접수 시작\r\nEND:VALARM");
+    expect(registration).toContain("TRIGGER;RELATED=END:-PT15H\r\nDESCRIPTION:오늘 전기기사 필기 원서접수 마감");
+    expect(unfolded).toContain("TRIGGER:PT9H\r\nDESCRIPTION:오늘 전기기사 최종 합격발표");
+  });
+
   it("구독 앱에 하루 1번 갱신을 알린다", () => {
     expect(ics).toContain("REFRESH-INTERVAL;VALUE=DURATION:P1D");
   });

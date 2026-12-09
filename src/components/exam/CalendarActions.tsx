@@ -50,6 +50,10 @@ export function CalendarActions({ qualificationName, events, feedPath, feedUrl, 
           반영됩니다. 아이폰·맥은 &lsquo;캘린더 구독&rsquo;을 누르면 바로 추가되고, 구글 캘린더는 아래 주소를 복사해{" "}
           <em className="not-italic">설정 → 캘린더 추가 → URL로 추가</em>에 붙여넣으세요.
         </p>
+        <p>
+          🔔 <strong className="text-ink">알림 포함</strong>: 접수 시작 전날·마감 당일·시험 전날·발표 당일 오전 9시. 아이폰·맥 구독 때
+          &lsquo;알림 제거&rsquo;를 끄면 알림이 오고, .ics 파일로 받으면 바로 적용됩니다. (구글 캘린더 구독은 알림을 지원하지 않아요)
+        </p>
         <div className="flex items-center gap-2">
           <code className="min-w-0 flex-1 truncate rounded-lg bg-canvas px-3 py-1.5 text-xs">{feedUrl}</code>
           <CopyButton text={feedUrl} />

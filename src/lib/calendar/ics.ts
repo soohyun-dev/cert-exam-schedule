@@ -1,6 +1,6 @@
 import type { IsoDate } from "../data/types";
 import { addDays } from "../schedule/date";
-import type { CalendarEvent } from "./events";
+import type { CalendarAlarm, CalendarEvent } from "./events";
 
 /** RFC 5545: 한 줄은 75옥텟을 넘지 않게 접는다 */
 const MAX_LINE_OCTETS = 75;
@@ -46,8 +46,14 @@ function eventLines(event: CalendarEvent, stamp: string): string[] {
     `SUMMARY:${escapeText(event.title)}`,
     `DESCRIPTION:${escapeText(event.description)}`,
     "TRANSP:TRANSPARENT",
+    ...event.alarms.flatMap(alarmLines),
     "END:VEVENT",
   ];
+}
+
+function alarmLines(alarm: CalendarAlarm): string[] {
+  const related = alarm.related === "END" ? ";RELATED=END" : "";
+  return ["BEGIN:VALARM", "ACTION:DISPLAY", `TRIGGER${related}:${alarm.trigger}`, `DESCRIPTION:${escapeText(alarm.message)}`, "END:VALARM"];
 }
 
 /** '2026-01-12' → '20260112' */
