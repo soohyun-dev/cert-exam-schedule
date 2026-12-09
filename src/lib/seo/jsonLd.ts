@@ -1,5 +1,6 @@
 import type { ExamRound, IsoDate, Qualification } from "../data/types";
 import { examWindows } from "../schedule/windows";
+import type { FaqItem } from "./faq";
 
 const SCHEMA_CONTEXT = "https://schema.org";
 const ORGANIZER = { "@type": "Organization", name: "한국산업인력공단", url: "https://www.q-net.or.kr" } as const;
@@ -61,6 +62,19 @@ export function itemListJsonLd(name: string, items: Breadcrumb[]): JsonLd {
     "@type": "ItemList",
     name,
     itemListElement: items.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.name, url: item.url })),
+  };
+}
+
+/** 자주 묻는 질문 (화면에 보이는 FAQ와 같은 내용이어야 한다) */
+export function faqPageJsonLd(faqs: FaqItem[]): JsonLd {
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: { "@type": "Answer", text: faq.answerLines.join("\n") },
+    })),
   };
 }
 

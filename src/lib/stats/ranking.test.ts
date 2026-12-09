@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Grade, Qualification } from "../data/types";
-import { buildRanking, headlineExaminees, MIN_EXAMINEES_FOR_PASS_RATE, passRate, rankOf, sortRanking } from "./ranking";
+import { buildRanking, headlineExaminees, MIN_EXAMINEES_FOR_PASS_RATE, passRate, rankingBarRatio, rankOf, sortRanking, type RankingEntry } from "./ranking";
 import type { StatsEntry, StatsSnapshot, YearCounts } from "./types";
 
 const q = (jmCd: string, name: string, grade: Grade): Qualification => ({ jmCd, name, slug: name, grade, field: "", subField: "" });
@@ -66,5 +66,19 @@ describe("helpers", () => {
 
   it("headlineExaminees: 둘 다 없으면 null", () => {
     expect(headlineExaminees(entry(null, null), 2025)).toBeNull();
+  });
+});
+
+describe("rankingBarRatio", () => {
+  const entry = { examinees: 500, practicalPassRate: 0.25 } as RankingEntry;
+
+  it("응시자 순은 가장 많은 종목 대비 비율", () => {
+    expect(rankingBarRatio(entry, "examinees", 1000)).toBe(0.5);
+    expect(rankingBarRatio(entry, "examinees", 0)).toBe(0);
+  });
+
+  it("합격률 순은 최종 합격률 그대로, 없으면 0", () => {
+    expect(rankingBarRatio(entry, "passRateLow", 1000)).toBe(0.25);
+    expect(rankingBarRatio({ ...entry, practicalPassRate: null }, "passRateHigh", 1000)).toBe(0);
   });
 });

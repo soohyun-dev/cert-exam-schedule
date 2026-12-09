@@ -84,3 +84,12 @@ export function rankOf(entries: RankingEntry[], jmCd: string): { overall: number
   const sameGrade = entries.filter((e) => e.grade === entries[index].grade);
   return { overall: index + 1, inGrade: sameGrade.findIndex((e) => e.jmCd === jmCd) + 1, gradeTotal: sameGrade.length };
 }
+
+/**
+ * 순위표 막대 길이(0~1). 응시자 순은 목록에서 가장 많은 종목 대비, 합격률 순은 최종 합격률 그대로.
+ * 막대는 지금 정렬 기준만 그려 한눈에 순위를 읽게 한다.
+ */
+export function rankingBarRatio(entry: RankingEntry, order: RankingOrder, maxExaminees: number): number {
+  if (order === "examinees") return maxExaminees > 0 ? entry.examinees / maxExaminees : 0;
+  return entry.practicalPassRate ?? 0;
+}
