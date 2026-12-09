@@ -4,7 +4,8 @@
 
 국가기술자격(기능사·산업기사·기사·기능장·기술사)과 국가전문자격(세무사·공인노무사 등 100종목) 시험일정을 종목별로 보여주는 정적 사이트.
 Next.js 16 (App Router, 정적 내보내기 `output: "export"` → `out/`) + TypeScript + Tailwind v4.
-호스팅은 Cloudflare 무료 플랜 정적 파일(`wrangler.jsonc`, Worker 코드 없음)로 옮기는 중이고, 전환이 끝날 때까지 Vercel도 함께 배포됨.
+호스팅은 Cloudflare 무료 플랜 정적 파일(`wrangler.jsonc`, Worker 코드 없음), 주소 https://exammoa.kr (www도 같은 사이트, canonical은 exammoa.kr).
+옛 주소 `cert-exam-schedule.vercel.app`은 `vercel.json` redirects로 새 주소에 영구 이동만 하고, Vercel은 `vercel.json`이 바뀐 main 커밋에서만 빌드함.
 데이터는 GitHub Actions가 매일 확인해 `data/snapshot.json`에 커밋하고, 사이트는 그 파일만 읽는다.
 
 ## 명령어
@@ -63,6 +64,7 @@ docs/API.md         API 실제 동작 기록
 - 즐겨찾기(내 종목): `lib/favorites` — localStorage(`cert-exam-schedule:favorites:v1`)에만 저장, 서버 전송 없음. 일정은 정적 색인 `/api/favorite-schedules`를 즐겨찾기가 있을 때만 받음.
 - 데이터 확인 시각: 스냅샷 `checkedAt`(변경 없어도 매일 확인 성공 시 갱신) → 메인 배지·데이터 상태 카드. 기록이 없으면 `refreshedAt`.
 - 커서: 버튼·탭·summary의 손가락 커서와 비활성 버튼의 금지 커서는 `globals.css`에서 전역으로 줌. 요소마다 `cursor-pointer`를 붙이지 말 것.
+- 방문 통계: Cloudflare Web Analytics(쿠키 없음, 개인 식별 없음)만 씀. Cloudflare가 응답에 비콘을 자동으로 넣으므로(대시보드 자동 설정) 코드에 스크립트를 넣지 말 것(중복 집계). GA처럼 쿠키·개인 식별을 쓰는 도구는 소개 페이지 개인정보 안내를 고치기 전에 넣지 않음.
 - 광고: `AdSlot`은 `NEXT_PUBLIC_ADS_ENABLED=true`일 때만 빈 칸을 그린다. 켜기 전에 소개 페이지 개인정보 안내를 고칠 것.
 - API 실패 시: 실패한 (종목, 연도)는 예전 스냅샷 데이터와 그 받은 시각(`fetchedAt`)을 유지함. 예전 데이터도 없으면 `unavailable`(화면에서 "미공고"와 구분). 불완전한 항목이 있는 (구분, 연도)는 다음 날 다시 받음.
 
@@ -102,7 +104,7 @@ docs/API.md         API 실제 동작 기록
 
 ## 작업 방식
 
-- **브랜치 → PR → 한 번에 머지**: main에 바로 push하지 않음(push마다 Vercel 배포가 생겨 배포 용량을 차지함). 작업 묶음마다 브랜치를 만들어 기능별로 커밋하고, 묶음이 끝나면 push 한 번 + PR을 만들고, 머지는 사용자가 확인 후 직접 함. PR 브랜치는 `vercel.json` `ignoreCommand`로 빌드를 건너뜀(main만 배포). 데이터 커밋(Actions)만 main에 직접 들어감.
+- **브랜치 → PR → 한 번에 머지**: main에 바로 push하지 않음(main 머지마다 Cloudflare 배포가 돎). 작업 묶음마다 브랜치를 만들어 기능별로 커밋하고, 묶음이 끝나면 push 한 번 + PR을 만들고, 머지는 사용자가 확인 후 직접 함. 데이터 커밋(Actions)만 main에 직접 들어감.
 - **기능 단위로 커밋**함. 커밋 메시지는 `feat:`/`fix:`/`refactor:`/`test:`/`docs:`/`chore:` 접두어 + 영어 요약, 본문은 한국어 가능.
 - 커밋 전에 `npx tsc --noEmit && npm run lint && npm test`가 통과해야 함.
 - `git mv`처럼 미리 스테이징되는 변경이 다른 커밋에 섞이지 않게, 커밋 전에 `git diff --cached --stat`으로 범위를 확인함.
