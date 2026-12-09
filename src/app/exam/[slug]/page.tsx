@@ -10,6 +10,7 @@ import { NextEventCard } from "@/components/exam/NextEventCard";
 import { StatsSection } from "@/components/exam/StatsSection";
 import { QnetNotice } from "@/components/exam/QnetNotice";
 import { YearSection } from "@/components/exam/YearSection";
+import { GradeSeasonLinks } from "@/components/season/GradeSeasonLinks";
 import {
   calendarFeedPath,
   decodeSlug,
@@ -19,8 +20,10 @@ import {
   getQualificationStats,
   getQualificationBySlug,
   getQualifications,
+  seasonPagePath,
 } from "@/lib/data/repository";
 import { seoulYear, toSeoulDate } from "@/lib/schedule/date";
+import { gradeTitleOf } from "@/lib/schedule/season";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { examFaqs } from "@/lib/seo/faq";
 import { breadcrumbJsonLd, examEventsJsonLd, faqPageJsonLd } from "@/lib/seo/jsonLd";
@@ -73,6 +76,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
           ...examEventsJsonLd(qualification, rounds, pageUrl, renderedOn),
           breadcrumbJsonLd([
             { name: SITE.name, url: SITE.url },
+            { name: `${year} ${gradeTitleOf(qualification.grade)} 시험일정`, url: `${SITE.url}${seasonPagePath(year, qualification.grade)}` },
             { name: qualification.name, url: pageUrl },
           ]),
           faqPageJsonLd(faqs),
@@ -103,6 +107,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
             feedUrl={`${SITE.url}${feedPath}`}
             renderedOn={renderedOn}
           />
+          <GradeSeasonLinks grade={qualification.grade} year={year} />
           <QnetNotice />
           <AdSlot placement="exam-bottom" />
         </aside>

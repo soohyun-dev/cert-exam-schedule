@@ -22,6 +22,10 @@
   Content-Type: image/png
 /exam/:slug/opengraph-image
   Content-Type: image/png
+/schedule/:year/opengraph-image
+  Content-Type: image/png
+/schedule/:year/:grade/opengraph-image
+  Content-Type: image/png
 /icon
   Content-Type: image/png
 /apple-icon
