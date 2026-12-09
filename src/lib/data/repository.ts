@@ -178,6 +178,11 @@ export function calendarFeedPath(slug: string): string {
   return `/api/ics/${encodeURIComponent(slug)}`;
 }
 
+/** 한 단계(예: 필기)만 담은 구독 피드 */
+export function calendarStageFeedPath(slug: string, stage: string): string {
+  return `/api/ics-stage/${encodeURIComponent(slug)}/${encodeURIComponent(stage)}`;
+}
+
 /** 종목의 올해·내년 일정을 캘린더 일정으로 */
 export function getCalendarEvents(qualification: Qualification, thisYear: number): CalendarEvent[] {
   const rounds = getExamSchedule(qualification.jmCd, thisYear).years.flatMap((y) => y.rounds);

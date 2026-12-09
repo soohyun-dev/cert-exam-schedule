@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { readFixture } from "@/test/fixtures";
 import { normalizeRounds, parseScheduleJson } from "../data/schedule";
 import type { Qualification } from "../data/types";
-import { toCalendarEvents } from "./events";
+import { selectableRounds, stagesOfEvents, toCalendarEvents } from "./events";
 import { googleCalendarUrl } from "./google";
-import { buildIcs, escapeText, foldLine } from "./ics";
+import { buildIcs, escapeText, filterIcsEvents, foldLine } from "./ics";
 
 const ELECTRICAL: Qualification = { jmCd: "1150", name: "전기기사", slug: "전기기사", grade: "기사", field: "", subField: "" };
 const rounds = normalizeRounds(parseScheduleJson(readFixture("schd-2026-T-jm1150.json")).items);
@@ -33,6 +33,49 @@ describe("toCalendarEvents", () => {
   it("설명에 참고용 안내와 페이지 링크", () => {
     expect(events[0].description).toContain("큐넷 공고 기준, 참고용");
     expect(events[0].description).toContain("https://example.com/exam/전기기사");
+  });
+});
+
+describe("회차·단계", () => {
+  it("일정마다 회차 키와 단계", () => {
+    expect(events[0]).toMatchObject({ roundKey: "2026-1", stage: "필기" });
+    expect(events.find((e) => e.uid.includes("final-pass"))).toMatchObject({ stage: "실기" });
+  });
+
+  it("stagesOfEvents: 나오는 순서대로 단계", () => {
+    expect(stagesOfEvents(events)).toEqual(["필기", "실기"]);
+  });
+
+  it("selectableRounds: 끝나지 않은 일정이 있는 회차만", () => {
+    expect(selectableRounds(events, "2026-01-01").map((r) => r.label)).toEqual(["2026년 제1회", "2026년 제2회", "2026년 제3회"]);
+    expect(selectableRounds(events, "2026-12-12")).toEqual([]);
+    expect(selectableRounds(events, "2026-01-01")[0].stages).toEqual(["필기", "실기"]);
+  });
+});
+
+describe("filterIcsEvents", () => {
+  const ics = buildIcs(events, { name: "전기기사 시험일정", generatedAt: GENERATED_AT });
+  const veventsOf = (document: string) => document.split("BEGIN:VEVENT").length - 1;
+
+  it("고른 회차·단계의 일정만 남기고 캘린더 이름을 바꾼다", () => {
+    const filtered = filterIcsEvents(ics, ({ roundKey, stage }) => roundKey === "2026-2" && stage === "필기", "전기기사 2회 필기");
+    const unfolded = filtered.replace(/\r\n /g, "");
+    expect(veventsOf(filtered)).toBe(4); // 접수·추가접수·시험·발표
+    expect(unfolded).toContain("X-WR-CALNAME:전기기사 2회 필기\r\n");
+    expect(unfolded).not.toContain("제1회");
+    expect(unfolded).not.toContain("실기");
+  });
+
+  it("결과도 올바른 iCalendar 문서 (CRLF, 75옥텟 접기, VCALENDAR로 끝남)", () => {
+    const filtered = filterIcsEvents(ics, () => true, "전체");
+    expect(veventsOf(filtered)).toBe(events.length);
+    expect(filtered.endsWith("END:VCALENDAR\r\n")).toBe(true);
+    const encoder = new TextEncoder();
+    for (const line of filtered.split("\r\n")) expect(encoder.encode(line).length).toBeLessThanOrEqual(75);
+  });
+
+  it("아무것도 고르지 않으면 일정 없는 캘린더", () => {
+    expect(veventsOf(filterIcsEvents(ics, () => false, "없음"))).toBe(0);
   });
 });
 
