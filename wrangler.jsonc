@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // 정적 내보내기(out/)만 올리는 Worker. 서버 코드가 없어 무료 플랜의 코드 크기·CPU 한도와 무관하다.
+  "name": "cert-exam-schedule",
+  "compatibility_date": "2026-12-01",
+  // 운영 주소는 exammoa.kr. www도 같은 사이트를 보여 주고, 모든 페이지의 canonical이 exammoa.kr를 가리켜 검색엔진은 하나로 묶는다.
+  // workers.dev·미리보기 주소는 같은 내용이 중복 색인되지 않게 끈다.
+  "routes": [
+    { "pattern": "exammoa.kr", "custom_domain": true },
+    { "pattern": "www.exammoa.kr", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./out",
+    // /exam/세무사 → exam/세무사.html
+    "html_handling": "auto-trailing-slash",
+    // 없는 주소는 404.html을 404 상태로
+    "not_found_handling": "404-page"
+  }
+}

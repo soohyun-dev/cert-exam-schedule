@@ -5,14 +5,15 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "wrangler dev",
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:live": "node --env-file=.env.local node_modules/vitest/vitest.mjs run -c vitest.live.config.mts",
     "test:e2e": "playwright test",
     "snapshot": "tsx --env-file-if-exists=.env.local scripts/refresh-snapshot.ts",
-    "stats": "tsx --env-file-if-exists=.env.local scripts/refresh-stats.ts"
+    "stats": "tsx --env-file-if-exists=.env.local scripts/refresh-stats.ts",
+    "check:free-tier": "tsx scripts/check-cloudflare-limits.ts"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",
@@ -33,6 +34,7 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.172.1"
   }
 }

@@ -1,6 +1,9 @@
 import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/site";
 
+// 정적 내보내기(output: "export")에서 빌드 때 파일로 만든다
+export const dynamic = "force-static";
+
 /** 홈 화면에 추가하면 앱처럼 열리도록 (오프라인 캐시는 하지 않음: 일정은 항상 최신을 보여야 해서) */
 export default function manifest(): MetadataRoute.Manifest {
   return {

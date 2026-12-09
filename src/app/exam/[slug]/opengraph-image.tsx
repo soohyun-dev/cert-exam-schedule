@@ -2,6 +2,9 @@ import { decodeSlug, getExamSchedule, getQualificationBySlug, getQualifications 
 import { seoulYear } from "@/lib/schedule/date";
 import { OG_CONTENT_TYPE, OG_SIZE, renderOgCard } from "@/lib/seo/ogImage";
 
+// 정적 내보내기(output: "export")에서 빌드 때 파일로 만든다
+export const dynamic = "force-static";
+
 export const alt = "종목 시험일정";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;

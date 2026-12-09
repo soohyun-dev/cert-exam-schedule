@@ -3,7 +3,8 @@
 # 국가자격 시험일정 사이트
 
 국가기술자격(기능사·산업기사·기사·기능장·기술사)과 국가전문자격(세무사·공인노무사 등 100종목) 시험일정을 종목별로 보여주는 정적 사이트.
-Next.js 16 (App Router, 전 페이지 정적 생성) + TypeScript + Tailwind v4, Vercel 무료 플랜.
+Next.js 16 (App Router, 정적 내보내기 `output: "export"` → `out/`) + TypeScript + Tailwind v4.
+호스팅은 Cloudflare 무료 플랜 정적 파일(`wrangler.jsonc`, Worker 코드 없음)로 옮기는 중이고, 전환이 끝날 때까지 Vercel도 함께 배포됨.
 데이터는 GitHub Actions가 매일 확인해 `data/snapshot.json`에 커밋하고, 사이트는 그 파일만 읽는다.
 
 ## 명령어
@@ -16,7 +17,9 @@ Next.js 16 (App Router, 전 페이지 정적 생성) + TypeScript + Tailwind v4,
 | `npm run stats` | 응시자 통계 갱신: 새 기준년도일 때만 전 종목, 실행당 900회 상한으로 이어 받기 (**호출 한도 소모**) |
 | `npm test` | Vitest 단위 테스트 (fixtures 사용, 네트워크 없음) |
 | `npm run test:live` | 실제 API 확인 (`.env.local` 필요, 호출 한도 소모) |
-| `npm run test:e2e` | Playwright E2E (먼저 `npm run build`, 모바일·데스크톱) |
+| `npm run test:e2e` | Playwright E2E (먼저 `npm run build`, `wrangler dev`로 Cloudflare와 같은 정적 호스팅 재현, 모바일·데스크톱) |
+| `npm start` | `out/`을 Cloudflare 로컬 환경(`wrangler dev`)으로 띄움 |
+| `npm run check:free-tier` | 과금 방어선 검사 (배포 직전 Actions에서도 실행) |
 | `npm run lint` / `npx tsc --noEmit` | 린트 / 타입 검사 |
 | `npx next typegen` | `PageProps<"/route">` 같은 라우트 타입 생성 |
 
@@ -26,6 +29,7 @@ Next.js 16 (App Router, 전 페이지 정적 생성) + TypeScript + Tailwind v4,
 - 데이터는 공공데이터포털 공식 API만 사용. **큐넷 등 웹페이지 크롤링 금지.**
 - 인증키는 `DATA_GO_KR_API_KEY` 환경변수로만 받음. 코드·fixtures·커밋에 키를 넣지 않음.
 - 모든 날짜는 Asia/Seoul 기준. 날짜는 `'YYYY-MM-DD'` 문자열(`IsoDate`)로 다루고 `Date`는 경계에서만 씀.
+- **과금 절대 없음**: 무료 플랜만 씀. `wrangler.jsonc`에 Worker 코드(`main`)·KV·R2·D1 등 유료 가능 기능을 넣지 않음(`src/lib/hosting/freeTier.ts` 테스트와 배포 전 검사가 막음). 카드 등록·유료 플랜·자동 연장 결제가 필요한 방법은 쓰지 않음.
 - API 문서에 없는 동작은 추측하지 말고 실제로 호출해 확인한 뒤 `docs/API.md`와 `fixtures/`에 남김.
 
 ## 구조
@@ -45,12 +49,12 @@ fixtures/           실제 API 응답 원문 (테스트 입력)
 docs/API.md         API 실제 동작 기록
 ```
 
-- 데이터 흐름(갱신): Actions `refresh-data.yml` → `scripts/refresh-snapshot.ts` → `refresh.ts`(변경 감지·전체 갱신) → `api.ts` → `schedule.ts`/`qualifications.ts`(정규화) → `data/snapshot.json` 커밋 → Vercel 재배포.
+- 데이터 흐름(갱신): Actions `refresh-data.yml` → `scripts/refresh-snapshot.ts` → `refresh.ts`(변경 감지·전체 갱신) → `api.ts` → `schedule.ts`/`qualifications.ts`(정규화) → `data/snapshot.json` 커밋 → `deploy-cloudflare.yml`(갱신 성공 후 `workflow_run`)이 빌드·방어선 검사·`wrangler deploy`.
 - 데이터 흐름(통계): 같은 Actions에서 `scripts/refresh-stats.ts` → `stats/refresh.ts` → `data/stats.json`. 순위는 `displayYear`(전 종목 수집을 마친 해)만 보여주고, 새 해 수집 중엔 예전 해를 유지함.
 - 데이터 흐름(사이트): `repository.ts`가 스냅샷을 읽음 → 페이지. **사이트 코드에서 API를 직접 부르지 말 것.**
 - 상태 배지·D-day는 **클라이언트에서** 현재 날짜로 계산함(`useSeoulToday`). 페이지는 하루 동안 캐시되므로 서버에서 계산하면 자정 경계가 틀림.
 - **페이지 무게**: 종목 페이지 600여 개가 배포마다 모두 저장되어 Vercel 배포 용량을 차지함. 전 종목 목록처럼 큰 데이터를 레이아웃·공용 컴포넌트에 넣지 말고 정적 JSON(`/api/search-index` 등)으로 빼서 필요할 때 받음(`useStaticJson`). `e2e/page-weight.spec.ts`가 종목 페이지 120KB 상한을 지킴.
-- 정적 생성: 페이지·`/api/ics/[slug]` 피드·종목별 OG 이미지 모두 `generateStaticParams` + `dynamicParams = false`로 빌드 때 만든다(서버리스 런타임에서 파일을 읽지 않게).
+- 정적 생성: 페이지·`/api/ics/[slug]` 피드·종목별 OG 이미지 모두 `generateStaticParams` + `dynamicParams = false`로 빌드 때 만든다. 정적 내보내기라 라우트 핸들러·메타데이터 파일(아이콘·robots·sitemap·OG)은 `dynamic = "force-static"`이 필요하고, 요청을 읽는 기능(쿠키·헤더·검색 파라미터 서버 처리·ISR·미들웨어)은 쓸 수 없음. 응답 헤더(Content-Type·캐시)는 라우트가 아니라 `public/_headers`에서 정함.
 - 클라이언트에서 그리는 영역(오늘 날짜 필요)은 자리표시를 실제와 같은 크기로 잡아 CLS를 막는다. 밝은 화면만 지원함(다크 모드 없음, `dark:` 클래스 쓰지 말 것). 로고는 `src/lib/brand/logo.ts`의 SVG 하나를 헤더·아이콘·OG 이미지가 같이 씀.
 - 디자인 시스템(자체 제작, 특정 서비스 UI·폰트·로고를 복제하지 않음): 색은 `globals.css` `@theme` 토큰만 씀 — `ink/sub/faint/line/canvas`, 민트·초록 `brand/brand-strong/brand-soft/brand-bright`, `info/warn/bad`(+`-soft`). Tailwind 기본 회색·색상 팔레트(zinc, emerald 등)를 직접 쓰지 말 것. `faint`는 장식 전용(글자에 쓰면 대비 부족).
   - 카드: 테두리 없는 `rounded-card bg-white`, 배경 `canvas`. 숫자는 `num` 유틸리티, 로딩은 `skeleton`, 등장은 `animate-rise`, 누름은 `press`(버튼은 전역 적용).

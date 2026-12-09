@@ -2,6 +2,9 @@ import { buildIcs, calendarFileName } from "@/lib/calendar/ics";
 import { decodeSlug, getCalendarEvents, getQualificationBySlug, getQualifications, getRefreshedAt } from "@/lib/data/repository";
 import { seoulYear } from "@/lib/schedule/date";
 
+// 정적 내보내기(output: "export")에서 빌드 때 파일로 만든다
+export const dynamic = "force-static";
+
 // 종목별 iCal 구독 피드. 스냅샷으로 빌드 때 전 종목을 생성하고, 스냅샷이 갱신되면 재배포로 바뀐다.
 export const dynamicParams = false;
 
