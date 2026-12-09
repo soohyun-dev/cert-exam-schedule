@@ -10,6 +10,8 @@ test.describe("종목 비교", () => {
     await search.fill("전기기사");
     await page.getByRole("option", { name: /^전기기사/ }).click();
     await search.fill("정처기");
+    // 검색 결과가 바뀐 뒤에 Enter (부하가 클 때 이전 결과로 Enter가 눌리던 경합 방지)
+    await expect(page.getByRole("option").first()).toContainText("정보처리기사");
     await search.press("Enter");
 
     await expect(page).toHaveURL(/items=.+,.+/);
