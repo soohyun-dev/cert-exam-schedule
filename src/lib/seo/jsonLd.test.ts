@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFixture } from "@/test/fixtures";
 import { normalizeRounds, parseScheduleJson } from "../data/schedule";
 import type { Qualification } from "../data/types";
-import { breadcrumbJsonLd, examEventsJsonLd, serializeJsonLd, websiteJsonLd } from "./jsonLd";
+import { breadcrumbJsonLd, examEventsJsonLd, faqPageJsonLd, serializeJsonLd, websiteJsonLd } from "./jsonLd";
 
 const ELECTRICAL: Qualification = { jmCd: "1150", name: "전기기사", slug: "전기기사", grade: "기사", field: "", subField: "" };
 const rounds = normalizeRounds(parseScheduleJson(readFixture("schd-2026-T-jm1150.json")).items);
@@ -56,6 +56,16 @@ describe("websiteJsonLd", () => {
       name: "시험모아",
       alternateName: "자격증 시험일정",
       url: "https://example.com/",
+    });
+  });
+});
+
+describe("faqPageJsonLd", () => {
+  it("질문과 줄 단위 답을 FAQPage로 묶는다", () => {
+    expect(faqPageJsonLd([{ question: "언제?", answerLines: ["1줄", "2줄"] }])).toEqual({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: [{ "@type": "Question", name: "언제?", acceptedAnswer: { "@type": "Answer", text: "1줄\n2줄" } }],
     });
   });
 });
