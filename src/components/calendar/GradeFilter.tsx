@@ -9,7 +9,12 @@ const OPTIONS: { label: string; grade: Grade | null }[] = [{ label: "전체", gr
 
 export function GradeFilter({ value, onChange }: GradeFilterProps) {
   return (
-    <div role="group" aria-label="등급 필터" className="flex flex-wrap gap-2">
+    // 모바일은 한 줄 가로 스크롤(본문 여백까지 끝까지 밀어 잘린 느낌을 줄임), sm 이상은 줄바꿈
+    <div
+      role="group"
+      aria-label="등급 필터"
+      className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+    >
       {OPTIONS.map(({ label, grade }) => {
         const isSelected = value === grade;
         return (
@@ -18,10 +23,8 @@ export function GradeFilter({ value, onChange }: GradeFilterProps) {
             type="button"
             aria-pressed={isSelected}
             onClick={() => onChange(grade)}
-            className={`rounded-full px-3 py-1.5 text-sm font-medium ${
-              isSelected
-                ? "bg-ink text-white"
-                : "border border-line hover:bg-canvas"
+            className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+              isSelected ? "bg-ink text-white" : "bg-white text-sub shadow-[0_0_0_1px_var(--color-line)] hover:text-ink"
             }`}
           >
             {label}

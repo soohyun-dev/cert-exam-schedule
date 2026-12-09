@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui/headers";
 import { RankingBoard } from "@/components/ranking/RankingBoard";
 import { LastUpdated } from "@/components/common/LastUpdated";
 import { getRanking } from "@/lib/data/repository";
@@ -18,25 +19,35 @@ export function generateMetadata() {
 export default function RankingPage() {
   const ranking = getRanking();
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-          자격증 응시자 순위{ranking && <span className="text-brand-strong"> {ranking.year}</span>}
-        </h1>
-        <p className="mt-1 text-sm text-sub">
-          응시자가 많은 국가기술자격 종목 순위입니다. 필기 응시자 기준이며, 필기가 없는 종목은 실기 응시자로 셉니다.
-        </p>
-      </header>
+    <div className="animate-rise space-y-6">
+      <PageHeader
+        title={
+          <>
+            자격증 응시자 순위
+            {ranking && (
+              <span className="text-brand-strong"> {ranking.year}</span>
+            )}
+          </>
+        }
+        description="응시자가 많은 국가기술자격 종목 순위입니다. 필기 응시자 기준이며, 필기가 없는 종목은 실기 응시자로 셉니다."
+      />
 
       {ranking ? (
         <RankingBoard entries={ranking.entries} />
       ) : (
-        <p className="rounded-card bg-white p-4 text-sm text-sub">응시자 통계를 모으는 중입니다. 곧 공개됩니다.</p>
+        <p className="rounded-card bg-white p-5 text-sm text-sub">
+          응시자 통계를 모으는 중입니다. 곧 공개됩니다.
+        </p>
       )}
 
       <p className="text-xs text-sub">
         출처:{" "}
-        <a href={STATS_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline">
+        <a
+          href={STATS_SOURCE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline"
+        >
           한국산업인력공단 국가기술자격 통계
         </a>
         . 연간 집계로, 한 해가 끝난 뒤 공개됩니다.
