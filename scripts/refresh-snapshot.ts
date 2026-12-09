@@ -11,7 +11,7 @@ import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs
 import path from "node:path";
 import { fetchExamRounds, fetchQualifications, fetchScheduleItems } from "../src/lib/data/api";
 import { POPULAR_QUALIFICATIONS } from "../src/lib/data/popular";
-import { checkYears, fullRefreshReason, runFullRefresh, type RefreshFetchers } from "../src/lib/data/refresh";
+import { checkYears, fullRefreshReason, isCheckComplete, markChecked, runFullRefresh, type RefreshFetchers } from "../src/lib/data/refresh";
 import { parseSnapshot, serializeSnapshot, type Snapshot } from "../src/lib/data/snapshot";
 import { seoulYear } from "../src/lib/schedule/date";
 
@@ -42,6 +42,20 @@ function setOutput(name: string, value: string) {
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);
 }
 
+/**
+ * 변경이 없어도 확인 시각을 남겨 사이트에 "매일 확인 중"을 보여준다.
+ * (커밋 → 재배포가 매일 한 번 일어난다)
+ */
+function recordCheck(previous: Snapshot | null, checks: Parameters<typeof isCheckComplete>[0], now: Date) {
+  if (!previous || !isCheckComplete(checks)) {
+    setOutput("changed", "false");
+    return;
+  }
+  writeFileSync(SNAPSHOT_PATH, serializeSnapshot(markChecked(previous, now)));
+  setOutput("changed", "true");
+  setOutput("reason", "checked");
+}
+
 async function main() {
   const now = new Date();
   const isForced = process.argv.includes("--force");
@@ -54,7 +68,7 @@ async function main() {
   const reason = isForced ? "forced" : fullRefreshReason(previous, checks, now);
   if (!reason) {
     console.log("[skip] 변경 없음. 전체 갱신하지 않습니다.");
-    setOutput("changed", "false");
+    recordCheck(previous, checks, now);
     return;
   }
 

@@ -19,6 +19,11 @@ export interface Snapshot {
   version: typeof SNAPSHOT_VERSION;
   /** 마지막 전체 갱신 시각 (ISO) */
   refreshedAt: string;
+  /**
+   * 마지막으로 모든 연도 목록 확인에 성공한 시각 (ISO). 변경이 없어도 매일 갱신해
+   * 화면에 "언제 확인한 데이터인지" 보여준다. 예전 스냅샷엔 없을 수 있다.
+   */
+  checkedAt?: string;
   years: number[];
   /** 연도별 전체 일정 목록의 지문. 매일 이것만 비교해 변경을 감지한다. */
   yearDigests: Record<string, string>;
@@ -50,6 +55,7 @@ export function serializeSnapshot(snapshot: Snapshot): string {
   push("{");
   push(`  "version": ${json(snapshot.version)},`);
   push(`  "refreshedAt": ${json(snapshot.refreshedAt)},`);
+  if (snapshot.checkedAt) push(`  "checkedAt": ${json(snapshot.checkedAt)},`);
   push(`  "years": ${json(snapshot.years)},`);
   push(`  "yearDigests": ${json(snapshot.yearDigests)},`);
   push(`  "qualifications": [`);
@@ -73,6 +79,11 @@ export function serializeSnapshot(snapshot: Snapshot): string {
   push("  }");
   push("}");
   return lines.join("\n") + "\n";
+}
+
+/** 마지막 확인 시각 (기록이 없으면 마지막 전체 갱신 시각) */
+export function lastCheckedAt(snapshot: Snapshot): string {
+  return snapshot.checkedAt ?? snapshot.refreshedAt;
 }
 
 export function parseSnapshot(text: string): Snapshot {

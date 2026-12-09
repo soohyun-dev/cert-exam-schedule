@@ -66,6 +66,16 @@ function hasIncompleteEntries(snapshot: Snapshot): boolean {
   );
 }
 
+/** 모든 연도 목록을 받아 왔는지 (하나라도 실패하면 "확인했다"고 기록하지 않는다) */
+export function isCheckComplete(checks: YearCheck[]): boolean {
+  return checks.every((c) => c.items !== null);
+}
+
+/** 변경이 없을 때: 데이터는 그대로 두고 확인 시각만 바꾼다 */
+export function markChecked(snapshot: Snapshot, now: Date): Snapshot {
+  return { ...snapshot, checkedAt: now.toISOString() };
+}
+
 /* ---------- 2단계: 전체 갱신 ---------- */
 
 export interface FullRefreshOptions {
@@ -107,6 +117,7 @@ export async function runFullRefresh(options: FullRefreshOptions): Promise<{ sna
     snapshot: {
       version: SNAPSHOT_VERSION,
       refreshedAt,
+      checkedAt: isCheckComplete(checks) ? refreshedAt : previous?.checkedAt,
       years: checks.map((c) => c.year),
       yearDigests: Object.fromEntries(
         checks.map((c) => [String(c.year), c.digest ?? previous?.yearDigests[String(c.year)] ?? ""]),

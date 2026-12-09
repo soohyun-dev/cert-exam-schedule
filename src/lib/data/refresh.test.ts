@@ -5,12 +5,14 @@ import {
   checkYears,
   digestOf,
   fullRefreshReason,
+  isCheckComplete,
+  markChecked,
   runFullRefresh,
   type RefreshFetchers,
   type YearCheck,
 } from "./refresh";
 import { normalizeRounds, parseScheduleJson, type RawScheduleItem } from "./schedule";
-import { parseSnapshot, serializeSnapshot, type Snapshot } from "./snapshot";
+import { lastCheckedAt, parseSnapshot, serializeSnapshot, type Snapshot } from "./snapshot";
 import type { Qualification } from "./types";
 
 const items2026 = [
@@ -189,10 +191,39 @@ describe("runFullRefresh", () => {
   });
 });
 
+describe("확인 시각 (checkedAt)", () => {
+  it("모든 연도 목록을 받아 와야 확인 완료", () => {
+    expect(isCheckComplete(CHECKS)).toBe(true);
+    expect(isCheckComplete([check(2026, items2026), check(2027, null)])).toBe(false);
+  });
+
+  it("변경이 없을 때는 데이터는 그대로, 확인 시각만 바꾼다", () => {
+    const previous = snapshotOf();
+    const checked = markChecked(previous, NOW);
+    expect(checked).toEqual({ ...previous, checkedAt: NOW.toISOString() });
+    expect(lastCheckedAt(checked)).toBe(NOW.toISOString());
+  });
+
+  it("기록이 없는 예전 스냅샷은 전체 갱신 시각을 확인 시각으로 본다", () => {
+    expect(lastCheckedAt(snapshotOf())).toBe("2026-12-05T19:00:00.000Z");
+  });
+
+  it("전체 갱신은 확인에 성공했을 때만 확인 시각을 새로 쓴다", async () => {
+    const ok = await runFullRefresh({ previous: null, checks: CHECKS, fetchers: fakeFetchers(), now: NOW, maxExamCalls: 100 });
+    expect(ok.snapshot.checkedAt).toBe(NOW.toISOString());
+
+    const previous = snapshotOf({ checkedAt: "2026-12-04T19:00:00.000Z" });
+    const partial = await runFullRefresh({ previous, checks: [check(2026, items2026), check(2027, null)], fetchers: fakeFetchers(), now: NOW, maxExamCalls: 100 });
+    expect(partial.snapshot.checkedAt).toBe("2026-12-04T19:00:00.000Z");
+  });
+});
+
 describe("serializeSnapshot", () => {
   it("직렬화 후 다시 읽으면 같다", () => {
     const snapshot = snapshotOf({ schedules: { "1150": { "2026": { rounds: electricalRounds, fetchedAt: "x" }, "2027": { rounds: [], unavailable: true } } } });
     expect(parseSnapshot(serializeSnapshot(snapshot))).toEqual(snapshot);
+    const checked = snapshotOf({ checkedAt: "2026-12-06T19:00:00.000Z" });
+    expect(parseSnapshot(serializeSnapshot(checked))).toEqual(checked);
   });
 
   it("회차는 한 줄에 하나씩 쓴다 (작은 diff)", () => {
