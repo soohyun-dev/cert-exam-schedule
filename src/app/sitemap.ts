@@ -3,6 +3,9 @@ import { examPagePath, getQualifications, getRefreshedAt } from "@/lib/data/repo
 import { SITE } from "@/lib/site";
 import { RANKING_TOPICS } from "@/lib/stats/topics";
 
+// 정적 내보내기(output: "export")에서 빌드 때 파일로 만든다
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   // 일정이 바뀌면 스냅샷이 갱신되고 재배포되므로, 데이터 갱신 시각을 수정일로 쓴다
   const lastModified = new Date(getRefreshedAt());

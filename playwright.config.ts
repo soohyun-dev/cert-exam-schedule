@@ -3,7 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = 3123;
 
 /**
- * 주요 화면 E2E. 프로덕션 빌드(`npm run build`)가 있어야 한다.
+ * 주요 화면 E2E. 정적 내보내기(`npm run build` → out/)가 있어야 한다.
+ * 운영과 같은 Cloudflare 정적 호스팅 동작(주소 → .html, 404 페이지, _headers)을 wrangler 로컬 실행으로 재현한다.
  * 실제 API 데이터로 만든 페이지에 브라우저 시계를 고정해 상태 배지·D-day를 확인한다.
  */
 export default defineConfig({
@@ -15,7 +16,7 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: {
-    command: `npx next start -p ${PORT}`,
+    command: `npx wrangler dev --port ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: true,
   },
