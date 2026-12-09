@@ -4,6 +4,8 @@ import { formatCount, formatRate } from "@/lib/stats/format";
 import { passRate } from "@/lib/stats/ranking";
 import type { YearCounts } from "@/lib/stats/types";
 import { ChangeText } from "@/components/ranking/ChangeText";
+import { buildTrend } from "@/lib/stats/trend";
+import { TrendCharts } from "./TrendCharts";
 
 /** 종목 상세: 작년 응시 현황, 응시자 순위, 최근 5년 추이 */
 export function StatsSection({ name, stats }: { name: string; stats: QualificationStats }) {
@@ -26,7 +28,12 @@ export function StatsSection({ name, stats }: { name: string; stats: Qualificati
         <StatCard label="실기" counts={stats.practical} previous={previous?.practical ?? null} />
       </div>
 
-      {stats.history.length > 1 && <HistoryTable name={name} history={stats.history} />}
+      {stats.history.length > 1 && (
+        <>
+          <TrendCharts trend={buildTrend(stats.history)} />
+          <HistoryTable name={name} history={stats.history} />
+        </>
+      )}
     </section>
   );
 }
