@@ -74,7 +74,7 @@ function RankingRow({ rank, entry }: { rank: number; entry: RankingEntry }) {
   const isTop3 = rank <= 3;
   return (
     <li className="flex items-center gap-3 px-4 py-3">
-      <span className={`w-8 shrink-0 text-center text-lg font-extrabold ${isTop3 ? "text-emerald-700" : "text-zinc-400"}`}>{rank}</span>
+      <span className={`w-8 shrink-0 text-center text-lg font-extrabold ${isTop3 ? "text-emerald-700" : "text-zinc-500"}`}>{rank}</span>
       <div className="min-w-0 flex-1">
         <Link href={`/exam/${entry.slug}`} className="block truncate font-semibold hover:underline">
           {entry.name}
