@@ -23,4 +23,12 @@ test.describe("연도별 시험일정", () => {
     const continuous = page.getByRole("region", { name: /상시 시험/ });
     await expect(continuous.getByRole("link", { name: /제빵기능사/ })).toHaveAttribute("href", `/exam/${encodeURIComponent("제빵기능사")}`);
   });
+
+  test("종목 페이지에서 같은 등급의 연도별 시험일정으로 이동한다", async ({ page }) => {
+    await page.goto(`/exam/${encodeURIComponent("정보처리기사")}`);
+    const links = page.getByRole("navigation", { name: "기사 전체 시험일정" }).getByRole("link");
+    await expect(links.first()).toHaveText(/^\d{4} 기사 시험일정/);
+    await links.first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^\d{4} 기사 시험일정$/);
+  });
 });

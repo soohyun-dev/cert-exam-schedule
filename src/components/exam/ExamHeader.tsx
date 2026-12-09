@@ -2,7 +2,9 @@ import Link from "next/link";
 import { ShareButton } from "@/components/common/ShareButton";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { PageHeader } from "@/components/ui/headers";
+import { seasonPagePath } from "@/lib/data/repository";
 import type { Qualification } from "@/lib/data/types";
+import { gradeTitleOf } from "@/lib/schedule/season";
 
 export function ExamHeader({ qualification, year }: { qualification: Qualification; year: number }) {
   const { name, grade, field, subField } = qualification;
@@ -17,7 +19,9 @@ export function ExamHeader({ qualification, year }: { qualification: Qualificati
         <span className="mx-1.5" aria-hidden>
           ›
         </span>
-        <span>{grade}</span>
+        <Link href={seasonPagePath(year, grade)} className="hover:text-ink hover:underline">
+          {year} {gradeTitleOf(grade)} 시험일정
+        </Link>
       </nav>
       <PageHeader
         title={`${name} 시험일정 ${year}`}

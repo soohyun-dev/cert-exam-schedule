@@ -1,7 +1,8 @@
 import { YearCalendar } from "@/components/calendar/YearCalendar";
 import { LastUpdated } from "@/components/common/LastUpdated";
 import { PageHeader } from "@/components/ui/headers";
-import { getRefreshedAt, getRoundGroups } from "@/lib/data/repository";
+import Link from "next/link";
+import { getRefreshedAt, getRoundGroups, getSeasonYears, seasonPagePath } from "@/lib/data/repository";
 import { seoulYear } from "@/lib/schedule/date";
 import { pageMetadata } from "@/lib/seo/metadata";
 
@@ -18,7 +19,25 @@ export default function CalendarPage() {
   const thisYear = seoulYear(new Date());
   return (
     <div className="animate-rise space-y-6">
-      <PageHeader title="연간 시험 달력" description="등급을 고르고 날짜를 누르면 그날 원서접수·시험·합격발표 일정을 볼 수 있습니다." />
+      <PageHeader
+        title="연간 시험 달력"
+        description="등급을 고르고 날짜를 누르면 그날 원서접수·시험·합격발표 일정을 볼 수 있습니다."
+        action={
+          <nav aria-label="연도별 시험일정" className="flex flex-wrap gap-2">
+            {getSeasonYears()
+              .filter((year) => year >= thisYear)
+              .map((year) => (
+                <Link
+                  key={year}
+                  href={seasonPagePath(year)}
+                  className="press inline-flex items-center rounded-full bg-white px-4 py-2.5 text-sm font-bold text-ink shadow-[0_0_0_1px_var(--color-line)] hover:bg-canvas"
+                >
+                  {year} 일정 목록으로 보기
+                </Link>
+              ))}
+          </nav>
+        }
+      />
       <YearCalendar groups={getRoundGroups(thisYear)} firstMonth={`${thisYear}-01`} lastMonth={`${thisYear + 1}-12`} />
       <LastUpdated at={getRefreshedAt()} />
     </div>

@@ -8,6 +8,7 @@ import { SITE } from "@/lib/site";
 import { MobileMenuButton } from "./MobileMenuButton";
 import { SidebarDirectory } from "./SidebarDirectory";
 import { SidebarPanel } from "./SidebarPanel";
+import { SidebarSeasonLinks } from "./SidebarSeasonLinks";
 import { BottomTabBar, SideNav } from "./SideNav";
 /**
  * 화면 틀: 데스크톱(lg 이상)은 왼쪽 고정 사이드바 + 전체 너비 본문,
@@ -26,6 +27,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav aria-label="주 메뉴" className="flex-1 space-y-8 overflow-y-auto px-3 pb-6">
           <SideNav />
           <SidebarFavorites />
+          <SidebarSeasonLinks />
           <SidebarDirectory qualifications={getQualifications()} />
         </nav>
         <p className="border-t border-line px-5 py-4 text-[11px] leading-relaxed text-sub">
