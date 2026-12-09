@@ -1,6 +1,6 @@
 import type { YearSchedule } from "../data/repository";
-import type { ExamRound, Period } from "../data/types";
-import { formatShortDate } from "../schedule/date";
+import type { ExamRound } from "../data/types";
+import { formatShortDate, formatShortPeriod } from "../schedule/date";
 import { stagesOf } from "../schedule/stages";
 import { formatCount, formatRate } from "../stats/format";
 import { passRate } from "../stats/ranking";
@@ -75,19 +75,14 @@ function capLines(lines: string[]): string[] {
 
 const roundLabel = (round: ExamRound) => `제${round.round}회`;
 
-/** '1.13(화)~1.16(금)', 하루면 '2.7(토)' */
-function formatPeriod({ start, end }: Period): string {
-  return start === end ? formatShortDate(start) : `${formatShortDate(start)}~${formatShortDate(end)}`;
-}
-
 function registrationLines(round: ExamRound): string[] {
   return stagesOf(round).flatMap((stage) =>
-    stage.registrations.map((r) => `${roundLabel(round)} ${r.label}: ${formatPeriod(r.period)}`),
+    stage.registrations.map((r) => `${roundLabel(round)} ${r.label}: ${formatShortPeriod(r.period)}`),
   );
 }
 
 function examLines(round: ExamRound): string[] {
-  return stagesOf(round).flatMap((stage) => (stage.exam ? [`${roundLabel(round)} ${stage.examLabel}: ${formatPeriod(stage.exam)}`] : []));
+  return stagesOf(round).flatMap((stage) => (stage.exam ? [`${roundLabel(round)} ${stage.examLabel}: ${formatShortPeriod(stage.exam)}`] : []));
 }
 
 function passLines(round: ExamRound): string[] {

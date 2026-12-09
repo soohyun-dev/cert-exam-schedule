@@ -7,12 +7,13 @@ import { getEntry, lastCheckedAt, parseSnapshot, type Snapshot } from "./snapsho
 import { COMMON_ALIASES, type SearchItem } from "../search/searchQualifications";
 import { toCalendarEvents, type CalendarEvent } from "../calendar/events";
 import { buildRoundGroups, type RoundGroup } from "../schedule/roundGroups";
+import { gradeSeason, regularGroups, type GradeSeason } from "../schedule/season";
 import { SITE } from "../site";
 import { buildRanking, countsFor, rankOf, type RankingEntry } from "../stats/ranking";
 import { parseStatsSnapshot } from "../stats/refresh";
 import type { StatsSnapshot, YearCounts } from "../stats/types";
 import { POPULAR_QUALIFICATIONS } from "./popular";
-import type { ExamRound, Qualification } from "./types";
+import { GRADES, type ExamRound, type Grade, type Qualification } from "./types";
 
 /*
  * 사이트는 GitHub Actions가 커밋한 data/snapshot.json만 읽는다 (빌드 때 API 호출 없음).
@@ -94,6 +95,37 @@ export function getRoundGroups(thisYear: number): RoundGroup[] {
     rounds: [thisYear, thisYear + 1].flatMap((year) => getEntry(snapshot, qualification.jmCd, year)?.rounds ?? []),
   }));
   return buildRoundGroups(entries, POPULAR_QUALIFICATIONS);
+}
+
+/** 연도별 시험일정 페이지: 그해 정기 회차 묶음(전 등급)과 등급별 일정 */
+export interface YearSeason {
+  year: number;
+  groups: RoundGroup[];
+  grades: GradeSeason[];
+}
+
+/** 시험일정 페이지를 만드는 연도 (스냅샷이 담은 올해·내년) */
+export function getSeasonYears(): number[] {
+  return loadSnapshot().years;
+}
+
+/** 그해 시험일정. 스냅샷에 없는 해면 null */
+export function getYearSeason(year: number): YearSeason | null {
+  const snapshot = loadSnapshot();
+  if (!snapshot.years.includes(year)) return null;
+  const entries = snapshot.qualifications.map((qualification) => ({
+    qualification,
+    rounds: getEntry(snapshot, qualification.jmCd, year)?.rounds ?? [],
+  }));
+  return {
+    year,
+    groups: regularGroups(entries, POPULAR_QUALIFICATIONS),
+    grades: GRADES.map((grade) => gradeSeason(entries, grade, POPULAR_QUALIFICATIONS)),
+  };
+}
+
+export function seasonPagePath(year: number, grade?: Grade): string {
+  return grade ? `/schedule/${year}/${encodeURIComponent(grade)}` : `/schedule/${year}`;
 }
 
 /** 즐겨찾기 화면용: 같은 회차는 한 번만 담고, 종목은 회차 번호 목록으로 가리킨다 (전송량 줄이기) */

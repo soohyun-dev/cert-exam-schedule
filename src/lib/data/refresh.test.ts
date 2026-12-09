@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { readFixture } from "@/test/fixtures";
 import {
   announcedGrades,
+  archivedYears,
   checkYears,
   digestOf,
   refreshPlan,
@@ -380,6 +381,45 @@ describe("runFullRefresh", () => {
       maxExamCalls: 100,
     });
     expect(snapshot.qualifications).toEqual(QUALIFICATIONS);
+  });
+});
+
+describe("지난해 보관", () => {
+  it("archivedYears: 확인 대상 바로 앞 해 중 예전 스냅샷에 있던 해만", () => {
+    expect(archivedYears(snapshotOf({ years: [2026, 2027] }), [2027, 2028])).toEqual([2026]);
+    expect(archivedYears(snapshotOf({ years: [2025, 2026, 2027] }), [2027, 2028])).toEqual([2026]);
+    expect(archivedYears(snapshotOf({ years: [2026, 2027] }), [2026, 2027])).toEqual([]);
+    expect(archivedYears(null, [2027, 2028])).toEqual([]);
+  });
+
+  it("해가 바뀌면 지난해 일정을 API 호출 없이 예전 스냅샷에서 옮긴다 (지문·갱신 시각 포함)", async () => {
+    const fetchers = fakeFetchers({ yearItems: vi.fn(async () => items2027) });
+    const previous = snapshotOf({ pairRefreshedAt: { "2026": "2026-12-01T00:00:00.000Z", "2027": "2026-12-01T00:00:00.000Z" } });
+    const { snapshot } = await runFullRefresh({
+      previous,
+      checks: [check(2027, items2027), check(2028, items2027)],
+      fetchers,
+      now: new Date("2027-01-01T19:00:00Z"),
+      maxExamCalls: 100,
+    });
+    expect(snapshot.years).toEqual([2026, 2027, 2028]);
+    expect(snapshot.schedules["1150"]["2026"]).toEqual({ rounds: electricalRounds });
+    expect(fetchers.examRounds).not.toHaveBeenCalledWith(2026, expect.anything(), expect.anything());
+    expect(snapshot.yearDigests["2026"]).toBe(previous.yearDigests["2026"]);
+    expect(snapshot.pairRefreshedAt?.["2026"]).toBe("2026-12-01T00:00:00.000Z");
+  });
+
+  it("2년 전 해는 보관하지 않는다", async () => {
+    const previous = snapshotOf({ years: [2026, 2027, 2028], schedules: { "1150": { "2026": { rounds: electricalRounds } } } });
+    const { snapshot } = await runFullRefresh({
+      previous,
+      checks: [check(2028, items2027), check(2029, items2027)],
+      fetchers: fakeFetchers({ yearItems: vi.fn(async () => items2027) }),
+      now: new Date("2028-01-01T19:00:00Z"),
+      maxExamCalls: 100,
+    });
+    expect(snapshot.years).toEqual([2027, 2028, 2029]);
+    expect(snapshot.schedules["1150"]?.["2026"]).toBeUndefined();
   });
 });
 

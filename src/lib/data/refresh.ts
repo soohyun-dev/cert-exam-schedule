@@ -110,6 +110,32 @@ export function markChecked(snapshot: Snapshot, now: Date): Snapshot {
 
 /* ---------- 2단계: 바뀐 (구분, 연도)만 다시 받기 ---------- */
 
+/**
+ * 확인 대상(올해·내년)보다 이전 해를 몇 년까지 남길지. 지난해 일정은 끝나서 바뀌지 않으므로 API로 다시 받지 않고
+ * 예전 스냅샷에서 그대로 옮긴다(호출 0회). "2026 기사 시험일정"처럼 이미 색인된 지난해 페이지가 새해에 사라지지 않게 한다.
+ */
+export const ARCHIVED_PAST_YEARS = 1;
+
+/** 예전 스냅샷에서 그대로 옮길 지난해들 (확인 대상 해 바로 앞, 예전 스냅샷에 있던 해만) */
+export function archivedYears(previous: Snapshot | null, checkedYears: number[]): number[] {
+  if (!previous || checkedYears.length === 0) return [];
+  const firstChecked = Math.min(...checkedYears);
+  return previous.years.filter((year) => year < firstChecked && year >= firstChecked - ARCHIVED_PAST_YEARS);
+}
+
+/** 지난해 일정을 예전 스냅샷에서 옮긴다. 지금 종목 목록에 있는 종목만 */
+function carryOverArchived(previous: Snapshot, years: number[], qualifications: Qualification[], schedules: Snapshot["schedules"]): void {
+  for (const { jmCd } of qualifications) {
+    for (const year of years) {
+      const entry = getEntry(previous, jmCd, year);
+      if (entry) (schedules[jmCd] ??= {})[String(year)] = entry;
+    }
+  }
+}
+
+/** 옮긴 지난해의 지문·갱신 시각 키 (예: "2026", "S:2026") */
+const isArchivedKey = (key: string, years: number[]) => years.some((year) => key === String(year) || key.endsWith(`:${year}`));
+
 export interface FullRefreshOptions {
   previous: Snapshot | null;
   checks: YearCheck[];
@@ -166,14 +192,22 @@ export async function runFullRefresh(options: FullRefreshOptions): Promise<{ sna
   const hasQualificationsOf = (check: YearCheck) => qualifications.some((q) => categoryOf(q.grade) === check.category);
   const recordableChecks = checks.map((c) => (hasQualificationsOf(c) ? c : { ...c, items: null, digest: null }));
 
+  const archived = archivedYears(previous, checks.map((c) => c.year));
+  if (previous) carryOverArchived(previous, archived, qualifications, schedules);
+  const archivedRecords = (record: Record<string, string> | undefined) =>
+    Object.fromEntries(Object.entries(record ?? {}).filter(([key]) => isArchivedKey(key, archived)));
+
   return {
     snapshot: {
       version: SNAPSHOT_VERSION,
       refreshedAt,
       checkedAt: isCheckComplete(checks) ? refreshedAt : previous?.checkedAt,
-      pairRefreshedAt: nextPairRefreshedAt(previous, recordableChecks, plan, refreshedAt),
-      years: [...new Set(checks.map((c) => c.year))].sort(),
-      yearDigests: Object.fromEntries(recordableChecks.map((c) => [keyOf(c), c.digest ?? previous?.yearDigests[keyOf(c)] ?? ""])),
+      pairRefreshedAt: { ...archivedRecords(previous?.pairRefreshedAt), ...nextPairRefreshedAt(previous, recordableChecks, plan, refreshedAt) },
+      years: [...new Set([...archived, ...checks.map((c) => c.year)])].sort(),
+      yearDigests: {
+        ...archivedRecords(previous?.yearDigests),
+        ...Object.fromEntries(recordableChecks.map((c) => [keyOf(c), c.digest ?? previous?.yearDigests[keyOf(c)] ?? ""])),
+      },
       qualifications,
       schedules,
     },
