@@ -92,7 +92,7 @@ function HighlightCard({
             <li key={row.key}>
               <Link href={row.href} className="press flex items-center justify-between gap-3 rounded-xl bg-white px-3.5 py-2.5 text-sm hover:ring-2 hover:ring-brand/30">
                 <span className="min-w-0 truncate">
-                  <span className="text-sub">{row.groupLabel}</span> <span className="font-semibold">{row.title}</span>
+                  <span className="font-semibold">{row.groupLabel}</span> <span className="text-sub">{row.title}</span>
                 </span>
                 <span className="num shrink-0 font-bold text-brand-strong">{closingLabel(registrationStateOn(row.period, today))}</span>
               </Link>
@@ -116,7 +116,7 @@ function HighlightCard({
         <div className="mt-4 flex items-end justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate font-semibold">
-              {next.groupLabel} {next.title}
+              {next.groupLabel} <span className="font-normal text-sub">{next.title}</span>
             </p>
             <p className="num text-sm text-sub">{formatShortPeriod(next.period)}</p>
           </div>
@@ -191,8 +191,8 @@ function RegistrationItem({ row, today }: { row: RegistrationRow; today: IsoDate
       <Link href={row.href} className="press flex items-center gap-4 rounded-2xl px-2 py-3 hover:bg-canvas">
         <DateTile date={row.period.start} isMuted={isClosed} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-xs text-sub">{row.groupLabel}</p>
-          <p className={`truncate font-semibold ${isClosed ? "text-sub" : ""}`}>{row.title}</p>
+          <p className={`truncate font-semibold ${isClosed ? "text-sub" : ""}`}>{row.groupLabel}</p>
+          <p className="truncate text-sm text-sub">{row.title}</p>
           <p className="num text-xs text-sub">{formatShortPeriod(row.period)}</p>
         </div>
         <StatePill state={state} />
