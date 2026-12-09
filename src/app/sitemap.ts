@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { examPagePath, getQualifications, getRefreshedAt, getSeasonYears, seasonPagePath } from "@/lib/data/repository";
+import { examPagePath, getQualifications, getRefreshedAt, getSeasonYears } from "@/lib/data/repository";
+import { seasonPagePath } from "@/lib/schedule/season";
 import { GRADES } from "@/lib/data/types";
 import { SITE } from "@/lib/site";
 import { RANKING_TOPICS } from "@/lib/stats/topics";

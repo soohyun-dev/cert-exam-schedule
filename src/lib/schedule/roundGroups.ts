@@ -10,6 +10,8 @@ export interface RoundGroup {
   key: string;
   /** 예: "기사·산업기사 2026년 제3회" */
   title: string;
+  /** 연도·회차를 뺀 묶음 이름. 예: "기사·산업기사", "공인노무사" */
+  label: string;
   /** 묶음에 든 종목들의 등급 (등급 필터용) */
   grades: Grade[];
   round: ExamRound;
@@ -46,9 +48,11 @@ export function buildRoundGroups(
 
   return [...groups.entries()].map(([signature, { round, qualifications }]) => {
     const grades = gradesOf(qualifications);
+    const label = groupLabelOf(qualifications, grades);
     return {
       key: `${round.year}-${round.round}-${hashOf(signature)}`,
-      title: `${groupLabelOf(qualifications, grades)} ${round.year}년 제${round.round}회`,
+      title: `${label} ${round.year}년 제${round.round}회`,
+      label,
       grades,
       round,
       qualificationCount: qualifications.length,

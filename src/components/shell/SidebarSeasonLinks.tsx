@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getSeasonYears, seasonPagePath } from "@/lib/data/repository";
+import { getSeasonYears } from "@/lib/data/repository";
+import { seasonPagePath } from "@/lib/schedule/season";
 
 /** 사이드바: 연도별 시험일정 페이지로 (모든 페이지에 들어가는 내부 링크) */
 export function SidebarSeasonLinks() {

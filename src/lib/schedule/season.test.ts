@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { ExamRound, Grade, Qualification } from "../data/types";
-import { CONTINUOUS_MIN_ROUNDS, firstDateOf, gradeSeason, registrationsByMonth, regularGroups } from "./season";
+import {
+  CONTINUOUS_MIN_ROUNDS,
+  defaultMonthOn,
+  firstDateOf,
+  gradeSeason,
+  registrationHighlightOn,
+  registrationsByMonth,
+  registrationStateOn,
+  regularGroups,
+} from "./season";
 
 const qualification = (name: string, grade: Grade): Qualification =>
   ({ jmCd: name, name, slug: name, grade, field: grade, seriesName: grade }) as unknown as Qualification;
@@ -55,9 +64,50 @@ describe("season", () => {
     const lateRound = round(3, "2026-12-28", "2027-01-02", "2027-01-20");
     const groups = regularGroups([...entries, { qualification: qualification("특수기사", "기사"), rounds: [lateRound] }]);
     const months = registrationsByMonth(groups, 2027);
-    expect(months.map((m) => [m.month, m.items.map((i) => `${i.group.title} ${i.label}`)])).toEqual([
-      [1, ["기사·산업기사 2027년 제1회 필기 원서접수"]],
-      [4, ["기사·산업기사 2027년 제2회 필기 원서접수"]],
+    expect(months.map((m) => [m.month, m.rows.map((r) => `${r.groupLabel} ${r.title}`)])).toEqual([
+      [1, ["기사·산업기사 제1회 필기 원서접수"]],
+      [4, ["기사·산업기사 제2회 필기 원서접수"]],
     ]);
+    expect(months[0].rows[0].href).toBe(`/schedule/2027/${encodeURIComponent("기사")}`);
+  });
+
+  it("registrationStateOn: 시작·마감 당일은 접수 중, 전날은 D-1, 다음 날은 마감", () => {
+    const period = { start: "2027-01-12", end: "2027-01-15" };
+    expect(registrationStateOn(period, "2027-01-11")).toEqual({ kind: "upcoming", daysUntil: 1 });
+    expect(registrationStateOn(period, "2027-01-12")).toEqual({ kind: "open", daysLeft: 3 });
+    expect(registrationStateOn(period, "2027-01-15")).toEqual({ kind: "open", daysLeft: 0 });
+    expect(registrationStateOn(period, "2027-01-16")).toEqual({ kind: "closed" });
+  });
+
+  describe("defaultMonthOn", () => {
+    const months = registrationsByMonth(regularGroups(entries), 2027); // 1월, 4월
+
+    it("그해가 아니면 첫 달", () => {
+      expect(defaultMonthOn(months, 2027, "2026-12-31")).toBe(1);
+    });
+    it("이번 달에 접수가 있으면 이번 달", () => {
+      expect(defaultMonthOn(months, 2027, "2027-01-31")).toBe(1);
+    });
+    it("이번 달에 없으면 다음 접수가 있는 달", () => {
+      expect(defaultMonthOn(months, 2027, "2027-02-01")).toBe(4);
+    });
+    it("다 지났으면 마지막 달, 접수가 없으면 null", () => {
+      expect(defaultMonthOn(months, 2027, "2027-12-01")).toBe(4);
+      expect(defaultMonthOn([], 2027, "2027-01-01")).toBeNull();
+    });
+  });
+
+  describe("registrationHighlightOn", () => {
+    const months = registrationsByMonth(regularGroups(entries), 2027);
+
+    it("접수 중이면 접수 중인 것만", () => {
+      expect(registrationHighlightOn(months, "2027-01-15")).toMatchObject({ open: [{ title: "제1회 필기 원서접수" }], next: null });
+    });
+    it("접수 중이 없으면 가장 가까운 다음 접수", () => {
+      expect(registrationHighlightOn(months, "2027-01-16")).toMatchObject({ open: [], next: { title: "제2회 필기 원서접수" } });
+    });
+    it("다 지났으면 둘 다 없음", () => {
+      expect(registrationHighlightOn(months, "2027-12-01")).toEqual({ open: [], next: null });
+    });
   });
 });

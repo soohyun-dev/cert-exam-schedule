@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/common/JsonLd";
 import { LastUpdated } from "@/components/common/LastUpdated";
 import { PageHeader, SectionHeader } from "@/components/ui/headers";
-import { getRefreshedAt, getSeasonYears, getYearSeason, seasonPagePath } from "@/lib/data/repository";
-import { formatShortPeriod } from "@/lib/schedule/date";
-import { gradeTitleOf, isAnnounced, registrationsByMonth } from "@/lib/schedule/season";
+import { getRefreshedAt, getSeasonYears, getYearSeason } from "@/lib/data/repository";
+import { MonthlyRegistrations } from "@/components/season/MonthlyRegistrations";
+import { toSeoulDate } from "@/lib/schedule/date";
+import { defaultMonthOn, gradeTitleOf, isAnnounced, registrationsByMonth, seasonPagePath } from "@/lib/schedule/season";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonLd";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
@@ -85,25 +86,9 @@ export default async function YearSchedulePage({ params }: PageProps<"/schedule/
         {months.length === 0 ? (
           <p className="rounded-card bg-white p-5 text-sm text-sub">아직 공고된 {year}년 원서접수 일정이 없습니다.</p>
         ) : (
-          <div className="grid gap-4 lg:grid-cols-2">
-            {months.map(({ month, items }) => (
-              <section key={month} id={`month-${month}`} className="rounded-card bg-white p-5" aria-labelledby={`month-${month}-heading`}>
-                <h3 id={`month-${month}-heading`} className="font-bold">
-                  {month}월 원서접수
-                </h3>
-                <ul className="mt-2 divide-y divide-line text-sm">
-                  {items.map((item) => (
-                    <li key={`${item.group.key}-${item.label}-${item.period.start}`} className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 py-2">
-                      <Link href={seasonPagePath(year, item.group.grades[0])} className="hover:underline">
-                        {item.group.title} <span className="text-sub">{item.label}</span>
-                      </Link>
-                      <span className="num text-ink">{formatShortPeriod(item.period)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
+          <MonthlyRegistrations year={year} months={months} fallbackMonth={defaultMonthOn(months, year, toSeoulDate(new Date()))}
+            nextYearHref={getSeasonYears().includes(year + 1) ? seasonPagePath(year + 1) : null}
+          />
         )}
       </section>
 

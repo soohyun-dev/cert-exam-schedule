@@ -11,19 +11,9 @@ import { StatsSection } from "@/components/exam/StatsSection";
 import { QnetNotice } from "@/components/exam/QnetNotice";
 import { YearSection } from "@/components/exam/YearSection";
 import { GradeSeasonLinks } from "@/components/season/GradeSeasonLinks";
-import {
-  calendarFeedPath,
-  decodeSlug,
-  examPagePath,
-  getCalendarEvents,
-  getExamSchedule,
-  getQualificationStats,
-  getQualificationBySlug,
-  getQualifications,
-  seasonPagePath,
-} from "@/lib/data/repository";
+import { calendarFeedPath, decodeSlug, examPagePath, getCalendarEvents, getExamSchedule, getQualificationStats, getQualificationBySlug, getQualifications } from "@/lib/data/repository";
 import { seoulYear, toSeoulDate } from "@/lib/schedule/date";
-import { gradeTitleOf } from "@/lib/schedule/season";
+import { gradeTitleOf, seasonPagePath } from "@/lib/schedule/season";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { examFaqs } from "@/lib/seo/faq";
 import { breadcrumbJsonLd, examEventsJsonLd, faqPageJsonLd } from "@/lib/seo/jsonLd";
