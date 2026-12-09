@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   ...pageMetadata({ title: HOME_TITLE, description: SITE.description, path: "/" }),
   metadataBase: new URL(SITE.url),
   title: { default: HOME_TITLE, template: `%s | ${SITE.name}` },
+  // iOS는 manifest 대신 이 값으로 홈 화면 앱 이름·모양을 정한다
+  appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

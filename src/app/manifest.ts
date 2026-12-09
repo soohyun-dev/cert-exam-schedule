@@ -1,0 +1,20 @@
+import type { MetadataRoute } from "next";
+import { SITE } from "@/lib/site";
+
+/** 홈 화면에 추가하면 앱처럼 열리도록 (오프라인 캐시는 하지 않음: 일정은 항상 최신을 보여야 해서) */
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: SITE.name,
+    short_name: SITE.name,
+    description: SITE.description,
+    lang: "ko",
+    start_url: "/",
+    display: "standalone",
+    background_color: "#f2f5f3",
+    theme_color: "#ffffff",
+    icons: [
+      { src: "/app-icon/192", sizes: "192x192", type: "image/png" },
+      { src: "/app-icon/512", sizes: "512x512", type: "image/png" },
+    ],
+  };
+}
