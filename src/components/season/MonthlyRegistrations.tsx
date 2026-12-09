@@ -12,6 +12,7 @@ import {
   type RegistrationState,
 } from "@/lib/schedule/season";
 import { useSeoulToday } from "@/lib/schedule/useSeoulToday";
+import { barKeyOf, RegistrationCalendar } from "./RegistrationCalendar";
 import type { IsoDate } from "@/lib/data/types";
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
@@ -37,30 +38,52 @@ export function MonthlyRegistrations({ year, months, fallbackMonth, nextYearHref
   const today = useSeoulToday();
   const [pickedMonth, setPickedMonth] = useState<number | null>(null);
   const selectedMonth = pickedMonth ?? (today ? defaultMonthOn(months, year, today) : fallbackMonth);
+  const [hoveredBarKey, setHoveredBarKey] = useState<string | null>(null);
   const counts = new Map(months.map((m) => [m.month, m.rows.length]));
+  const monthNumbers = months.map((m) => m.month);
+  const selectedIndex = selectedMonth === null ? -1 : monthNumbers.indexOf(selectedMonth);
+  const moveMonth = (delta: -1 | 1) => setPickedMonth(monthNumbers[selectedIndex + delta]);
 
   return (
-    <div className="max-w-3xl space-y-4">
-      <HighlightCard months={months} today={today} year={year} nextYearHref={nextYearHref} />
-      <MonthTabs selectedMonth={selectedMonth} counts={counts} onSelect={setPickedMonth} />
-      {months.map(({ month, rows }) => (
-        <section
-          key={month}
-          id={`month-${month}`}
-          hidden={month !== selectedMonth}
-          aria-labelledby={`month-${month}-heading`}
-          className="rounded-card bg-white p-3 sm:p-4"
-        >
-          <h3 id={`month-${month}-heading`} className="px-2 pt-1 pb-2 font-bold">
-            {month}월 원서접수 <span className="num text-brand-strong">{rows.length}</span>건
-          </h3>
-          <ul>
-            {rows.map((row) => (
-              <RegistrationItem key={row.key} row={row} today={today} />
-            ))}
-          </ul>
-        </section>
-      ))}
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="min-w-0 space-y-4">
+        <HighlightCard months={months} today={today} year={year} nextYearHref={nextYearHref} />
+        <MonthTabs selectedMonth={selectedMonth} counts={counts} onSelect={setPickedMonth} />
+        {months.map(({ month, rows }) => (
+          <section
+            key={month}
+            id={`month-${month}`}
+            hidden={month !== selectedMonth}
+            aria-labelledby={`month-${month}-heading`}
+            className="rounded-card bg-white p-3 sm:p-4"
+          >
+            <h3 id={`month-${month}-heading`} className="px-2 pt-1 pb-2 font-bold">
+              {month}월 원서접수 <span className="num text-brand-strong">{rows.length}</span>건
+            </h3>
+            <ul>
+              {rows.map((row) => (
+                <RegistrationItem key={row.key} row={row} today={today} onHover={setHoveredBarKey} />
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+      {selectedMonth !== null && (
+        <div className="hidden xl:block">
+          <div className="sticky top-8">
+            <RegistrationCalendar
+              year={year}
+              month={selectedMonth}
+              rows={months.flatMap((m) => m.rows)}
+              today={today}
+              hoveredBarKey={hoveredBarKey}
+              canGoPrevious={selectedIndex > 0}
+              canGoNext={selectedIndex >= 0 && selectedIndex < monthNumbers.length - 1}
+              onMove={moveMonth}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -182,13 +205,18 @@ function MonthTabs({ selectedMonth, counts, onSelect }: { selectedMonth: number 
   );
 }
 
-function RegistrationItem({ row, today }: { row: RegistrationRow; today: IsoDate | null }) {
+function RegistrationItem({ row, today, onHover }: { row: RegistrationRow; today: IsoDate | null; onHover: (barKey: string | null) => void }) {
   const state = today ? registrationStateOn(row.period, today) : null;
   const isClosed = state?.kind === "closed";
 
   return (
     <li>
-      <Link href={row.href} className="press flex items-center gap-4 rounded-2xl px-2 py-3 hover:bg-canvas">
+      <Link
+        href={row.href}
+        onMouseEnter={() => onHover(barKeyOf(row))}
+        onMouseLeave={() => onHover(null)}
+        className="press flex items-center gap-4 rounded-2xl px-2 py-3 hover:bg-canvas"
+      >
         <DateTile date={row.period.start} isMuted={isClosed} />
         <div className="min-w-0 flex-1">
           <p className={`truncate font-semibold ${isClosed ? "text-sub" : ""}`}>{row.groupLabel}</p>
