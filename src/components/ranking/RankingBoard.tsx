@@ -8,6 +8,7 @@ import { TECHNICAL_GRADES, type Grade } from "@/lib/data/types";
 import { formatCount, formatRate } from "@/lib/stats/format";
 import {
   MIN_EXAMINEES_FOR_PASS_RATE,
+  rankingBarRatio,
   sortRanking,
   type RankingEntry,
   type RankingOrder,
@@ -30,6 +31,7 @@ export function RankingBoard({ entries }: { entries: RankingEntry[] }) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const sorted = sortRanking(entries, order, grade);
+  const maxExaminees = Math.max(0, ...sorted.map((entry) => entry.examinees));
   const visible = sorted.slice(0, visibleCount);
   const resetPaging =
     <T,>(setter: (value: T) => void) =>
@@ -39,7 +41,8 @@ export function RankingBoard({ entries }: { entries: RankingEntry[] }) {
     };
 
   return (
-    <div className="space-y-4">
+    // 넓은 화면에서 표가 끝까지 늘어나면 종목명과 숫자가 멀어져 읽기 어렵다 → 폭 제한
+    <div className="max-w-5xl space-y-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <SegmentedControl
           label="정렬 기준"
@@ -64,13 +67,15 @@ export function RankingBoard({ entries }: { entries: RankingEntry[] }) {
         >
           <span className="text-center">순위</span>
           <span>종목</span>
+          {/* 막대는 정렬 기준(응시자 수·최종 합격률)을 그대로 보여 주므로 따로 제목을 달지 않는다 */}
+          <span />
           <span className="text-right">필기 합격률</span>
           <span className="text-right">최종 합격률</span>
           <span className="text-right">응시자</span>
         </div>
         <ol className="divide-y divide-line" data-testid="ranking">
           {visible.map((entry, index) => (
-            <RankingRow key={entry.jmCd} rank={index + 1} entry={entry} />
+            <RankingRow key={entry.jmCd} rank={index + 1} entry={entry} barRatio={rankingBarRatio(entry, order, maxExaminees)} />
           ))}
         </ol>
       </div>
@@ -89,13 +94,13 @@ export function RankingBoard({ entries }: { entries: RankingEntry[] }) {
   );
 }
 
-/** 넓은 화면에선 합격률을 따로 열로 */
+/** 넓은 화면에선 정렬 기준 막대와 합격률을 따로 열로 */
 const ROW_GRID =
-  "items-center gap-3 px-4 lg:grid-cols-[3rem_minmax(0,1fr)_7rem_7rem_9rem] lg:px-6";
+  "items-center gap-3 px-4 lg:grid-cols-[3rem_minmax(8rem,14rem)_minmax(0,1fr)_6rem_6rem_8rem] lg:px-6";
 
 const TOP_RANK_BADGE = "bg-brand text-white";
 
-function RankingRow({ rank, entry }: { rank: number; entry: RankingEntry }) {
+function RankingRow({ rank, entry, barRatio }: { rank: number; entry: RankingEntry; barRatio: number }) {
   const isTop3 = rank <= 3;
   return (
     <li className={`${ROW_GRID} flex py-3.5 lg:grid`}>
@@ -122,6 +127,9 @@ function RankingRow({ rank, entry }: { rank: number; entry: RankingEntry }) {
           </span>
         </p>
       </div>
+      <span className="hidden h-2 rounded-full bg-canvas lg:block" aria-hidden>
+        <span className="block h-full rounded-full bg-brand" style={{ width: `${Math.round(barRatio * 1000) / 10}%` }} />
+      </span>
       <span className="num hidden text-right text-sm lg:block">
         {formatRate(entry.writtenPassRate)}
       </span>
