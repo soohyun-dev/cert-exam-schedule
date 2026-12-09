@@ -1,4 +1,4 @@
-import type { ExamRound, Qualification } from "../data/types";
+import type { ExamRound, IsoDate, Qualification } from "../data/types";
 import { examWindows } from "../schedule/windows";
 import type { FaqItem } from "./faq";
 
@@ -13,10 +13,15 @@ const NATIONWIDE_LOCATION = {
 
 type JsonLd = Record<string, unknown>;
 
-/** 회차별 필기·실기 시험을 schema.org Event로 */
-export function examEventsJsonLd(qualification: Qualification, rounds: ExamRound[], pageUrl: string): JsonLd[] {
+/**
+ * 회차별 시험을 schema.org Event로. endingFrom을 주면 그날 이전에 끝난 시험은 뺀다
+ * (지난 행사는 검색 결과에 쓰이지 않고, 회차가 많은 상시 시험 종목에선 페이지가 수십 KB 커진다).
+ */
+export function examEventsJsonLd(qualification: Qualification, rounds: ExamRound[], pageUrl: string, endingFrom?: IsoDate): JsonLd[] {
   return rounds.flatMap((round) =>
-    examWindows(round).map((window) => ({
+    examWindows(round)
+      .filter((window) => !endingFrom || window.period.end >= endingFrom)
+      .map((window) => ({
       "@context": SCHEMA_CONTEXT,
       "@type": "Event",
       name: `${qualification.name} ${round.year}년 제${round.round}회 ${window.kind}`,

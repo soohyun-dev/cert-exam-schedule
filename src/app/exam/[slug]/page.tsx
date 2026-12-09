@@ -70,7 +70,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
     <article className="animate-rise space-y-8">
       <JsonLd
         data={[
-          ...examEventsJsonLd(qualification, rounds, pageUrl),
+          ...examEventsJsonLd(qualification, rounds, pageUrl, renderedOn),
           breadcrumbJsonLd([
             { name: SITE.name, url: SITE.url },
             { name: qualification.name, url: pageUrl },
