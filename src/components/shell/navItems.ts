@@ -10,7 +10,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "홈", shortLabel: "홈", icon: "home" },
-  { href: "/calendar", label: "연간 달력", shortLabel: "달력", icon: "calendar" },
+  { href: "/calendar", label: "시험달력", shortLabel: "달력", icon: "calendar" },
   { href: "/ranking", label: "응시자 순위", shortLabel: "순위", icon: "ranking" },
   { href: "/compare", label: "종목 비교", shortLabel: "비교", icon: "compare" },
   { href: "/about", label: "소개", shortLabel: "소개", icon: "info" },
