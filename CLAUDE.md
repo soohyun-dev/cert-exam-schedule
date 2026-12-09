@@ -98,7 +98,7 @@ docs/API.md         API 실제 동작 기록
 
 ## 작업 방식
 
-- **브랜치 → PR → 한 번에 머지**: main에 바로 push하지 않음(push마다 Vercel 배포가 생겨 배포 용량을 차지함). 작업 묶음마다 브랜치를 만들어 기능별로 커밋하고, 묶음이 끝나면 push 한 번 + PR을 만들고, 머지는 사용자가 확인 후 직접 함. PR 브랜치에 push해도 프리뷰 배포가 생기므로 중간 push는 하지 않음. 데이터 커밋(Actions)만 main에 직접 들어감.
+- **브랜치 → PR → 한 번에 머지**: main에 바로 push하지 않음(push마다 Vercel 배포가 생겨 배포 용량을 차지함). 작업 묶음마다 브랜치를 만들어 기능별로 커밋하고, 묶음이 끝나면 push 한 번 + PR을 만들고, 머지는 사용자가 확인 후 직접 함. PR 브랜치는 `vercel.json` `ignoreCommand`로 빌드를 건너뜀(main만 배포). 데이터 커밋(Actions)만 main에 직접 들어감.
 - **기능 단위로 커밋**함. 커밋 메시지는 `feat:`/`fix:`/`refactor:`/`test:`/`docs:`/`chore:` 접두어 + 영어 요약, 본문은 한국어 가능.
 - 커밋 전에 `npx tsc --noEmit && npm run lint && npm test`가 통과해야 함.
 - `git mv`처럼 미리 스테이징되는 변경이 다른 커밋에 섞이지 않게, 커밋 전에 `git diff --cached --stat`으로 범위를 확인함.
