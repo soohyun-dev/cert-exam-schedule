@@ -59,7 +59,7 @@ export function CalendarActions({ qualificationName, events, feedPath, feedUrl, 
 
       {upcoming.length > 0 && (
         <details>
-          <summary className="cursor-pointer text-sm font-medium">구글 캘린더에 하나씩 추가</summary>
+          <summary className="text-sm font-medium">구글 캘린더에 하나씩 추가</summary>
           <ul className="mt-3 divide-y divide-zinc-100 text-sm">
             {upcoming.map((event) => (
               <li key={event.uid} className="flex items-center justify-between gap-3 py-2">

@@ -21,3 +21,21 @@ body {
   font-family: var(--font-sans);
   word-break: keep-all;
 }
+
+/*
+ * Tailwind v4는 버튼에 cursor: pointer를 주지 않는다. 누를 수 있는 요소는 여기서 한 번에 손가락 커서로 맞춘다
+ * (새 버튼에 클래스를 붙이는 걸 잊지 않게). 링크는 브라우저 기본값이 이미 pointer.
+ */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}

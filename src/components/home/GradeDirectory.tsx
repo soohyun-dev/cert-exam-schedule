@@ -15,7 +15,7 @@ export function GradeDirectory({ qualifications }: { qualifications: Qualificati
             .sort((a, b) => a.name.localeCompare(b.name, "ko"));
           return (
             <details key={grade} className="rounded-xl border border-zinc-200 bg-white p-4">
-              <summary className="cursor-pointer font-medium">
+              <summary className="font-medium">
                 {grade} <span className="text-sm text-zinc-500">{items.length}개</span>
               </summary>
               <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 text-sm">
