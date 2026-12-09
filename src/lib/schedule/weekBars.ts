@@ -62,14 +62,3 @@ export function layoutWeek<T extends BarItem>(week: (IsoDate | null)[], items: T
   }
   return { bars: bars.sort((a, b) => a.lane - b.lane || a.startCol - b.startCol), hiddenByCol };
 }
-
-/** 이름과 기간이 같은 막대(예: 공인중개사 1차·2차 동시 접수)는 하나만 */
-export function uniqueBars<T extends BarItem>(items: T[]): T[] {
-  const seen = new Set<string>();
-  return items.filter(({ label, period }) => {
-    const signature = `${label}|${period.start}|${period.end}`;
-    if (seen.has(signature)) return false;
-    seen.add(signature);
-    return true;
-  });
-}

@@ -63,6 +63,8 @@ export interface RegistrationRow {
   groupLabel: string;
   /** 예: "제1회 필기 원서접수" */
   title: string;
+  /** 달력 막대용 짧은 단계 이름. 예: "필기", "필기 추가", "1차" */
+  stageLabel: string;
   period: Period;
   /** 누르면 갈 등급 페이지 */
   href: string;
@@ -83,6 +85,7 @@ export function registrationsByMonth(groups: RoundGroup[], year: number): Regist
           key: `${group.key}-${r.uidKey}`,
           groupLabel: group.label,
           title: `제${group.round.round}회 ${r.label}`,
+          stageLabel: r.isExtra ? `${stage.label} 추가` : stage.label,
           period: r.period,
           href: seasonPagePath(year, group.grades[0]),
         })),
@@ -132,6 +135,36 @@ export function registrationHighlightOn(months: RegistrationMonth[], today: IsoD
   const open = rows.filter((row) => registrationStateOn(row.period, today).kind === "open").sort((a, b) => a.period.end.localeCompare(b.period.end));
   const next = open.length > 0 ? null : (rows.find((row) => row.period.start > today) ?? null);
   return { open, next };
+}
+
+/** 달력 막대 하나: 이름·기간이 같은 접수(예: 공인중개사 1차·2차 동시 접수)는 한 막대로 */
+export interface RegistrationBar {
+  /** 목록 줄과 막대를 잇는 키 (이름 + 기간) */
+  key: string;
+  /** 예: "기사·산업기사 필기", "공인중개사 1차·2차" */
+  label: string;
+  period: Period;
+  href: string;
+}
+
+export function registrationBarKeyOf(row: RegistrationRow): string {
+  return `${row.groupLabel}|${row.period.start}|${row.period.end}`;
+}
+
+export function registrationBarsOf(rows: RegistrationRow[]): RegistrationBar[] {
+  const bars = new Map<string, { row: RegistrationRow; stageLabels: string[] }>();
+  for (const row of rows) {
+    const key = registrationBarKeyOf(row);
+    const bar = bars.get(key) ?? { row, stageLabels: [] };
+    if (!bar.stageLabels.includes(row.stageLabel)) bar.stageLabels.push(row.stageLabel);
+    bars.set(key, bar);
+  }
+  return [...bars.entries()].map(([key, { row, stageLabels }]) => ({
+    key,
+    label: `${row.groupLabel} ${stageLabels.join("·")}`,
+    period: row.period,
+    href: row.href,
+  }));
 }
 
 export function seasonPagePath(year: number, grade?: Grade): string {

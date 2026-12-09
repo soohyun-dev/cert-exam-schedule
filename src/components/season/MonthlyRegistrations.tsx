@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { formatDday, formatShortPeriod } from "@/lib/schedule/date";
 import {
   defaultMonthOn,
+  registrationBarKeyOf,
   registrationHighlightOn,
   registrationStateOn,
   type RegistrationMonth,
@@ -12,7 +13,7 @@ import {
   type RegistrationState,
 } from "@/lib/schedule/season";
 import { useSeoulToday } from "@/lib/schedule/useSeoulToday";
-import { barKeyOf, RegistrationCalendar } from "./RegistrationCalendar";
+import { RegistrationCalendar } from "./RegistrationCalendar";
 import type { IsoDate } from "@/lib/data/types";
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
@@ -213,7 +214,7 @@ function RegistrationItem({ row, today, onHover }: { row: RegistrationRow; today
     <li>
       <Link
         href={row.href}
-        onMouseEnter={() => onHover(barKeyOf(row))}
+        onMouseEnter={() => onHover(registrationBarKeyOf(row))}
         onMouseLeave={() => onHover(null)}
         className="press flex items-center gap-4 rounded-2xl px-2 py-3 hover:bg-canvas"
       >

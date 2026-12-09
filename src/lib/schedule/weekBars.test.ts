@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layoutWeek, uniqueBars } from "./weekBars";
+import { layoutWeek } from "./weekBars";
 
 // 2026-08: 1일이 토요일. 둘째 주 = 8.2(일)~8.8(토)
 const WEEK = ["2026-08-02", "2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-08"];
@@ -40,16 +40,5 @@ describe("layoutWeek", () => {
 
   it("주와 겹치지 않는 기간은 빠진다", () => {
     expect(layoutWeek(WEEK, [bar("a", "2026-08-09", "2026-08-10")], 3).bars).toEqual([]);
-  });
-});
-
-describe("uniqueBars", () => {
-  it("이름과 기간이 같으면 하나만 남긴다", () => {
-    const items = [
-      { key: "1", label: "공인중개사", period: { start: "2026-08-03", end: "2026-10-02" } },
-      { key: "2", label: "공인중개사", period: { start: "2026-08-03", end: "2026-10-02" } },
-      { key: "3", label: "기술사", period: { start: "2026-08-03", end: "2026-10-02" } },
-    ];
-    expect(uniqueBars(items).map((i) => i.key)).toEqual(["1", "3"]);
   });
 });
