@@ -11,7 +11,20 @@ import { StatsSection } from "@/components/exam/StatsSection";
 import { QnetNotice } from "@/components/exam/QnetNotice";
 import { YearSection } from "@/components/exam/YearSection";
 import { GradeSeasonLinks } from "@/components/season/GradeSeasonLinks";
-import { calendarFeedPath, decodeSlug, examPagePath, getCalendarEvents, getExamSchedule, getQualificationStats, getQualificationBySlug, getQualifications } from "@/lib/data/repository";
+import {
+  calendarFeedPath,
+  calendarStageFeedPath,
+  decodeSlug,
+  examPagePath,
+  getCalendarEvents,
+  getExamSchedule,
+  getQualificationStats,
+  getQualificationBySlug,
+  getQualifications,
+} from "@/lib/data/repository";
+import type { FeedOption } from "@/components/exam/SubscribeOptions";
+import { stagesOfEvents } from "@/lib/calendar/events";
+import { calendarFileName } from "@/lib/calendar/ics";
 import { seoulYear, toSeoulDate } from "@/lib/schedule/date";
 import { gradeTitleOf, seasonPagePath } from "@/lib/schedule/season";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -53,7 +66,9 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
   const year = seoulYear(now);
   const schedule = getExamSchedule(qualification.jmCd, year);
   const renderedOn = toSeoulDate(now);
-  const feedPath = calendarFeedPath(qualification.slug);
+  const calendarEvents = getCalendarEvents(qualification, year);
+  const stages = stagesOfEvents(calendarEvents);
+  const feeds = feedOptionsOf(qualification.slug, qualification.name, stages);
   const pageUrl = `${SITE.url}${examPagePath(qualification.slug)}`;
   const rounds = schedule.years.flatMap((y) => y.rounds);
   const stats = getQualificationStats(qualification.jmCd);
@@ -90,13 +105,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
           <ExamFaq name={qualification.name} faqs={faqs} />
         </div>
         <aside className="space-y-4 [grid-area:side] 2xl:sticky 2xl:top-8 2xl:self-start" aria-label="캘린더와 안내">
-          <CalendarActions
-            qualificationName={qualification.name}
-            events={getCalendarEvents(qualification, year)}
-            feedPath={feedPath}
-            feedUrl={`${SITE.url}${feedPath}`}
-            renderedOn={renderedOn}
-          />
+          <CalendarActions qualificationName={qualification.name} events={calendarEvents} feeds={feeds} stages={stages} renderedOn={renderedOn} />
           <GradeSeasonLinks grade={qualification.grade} year={year} />
           <QnetNotice />
           <AdSlot placement="exam-bottom" />
@@ -105,4 +114,17 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
       <LastUpdated at={schedule.fetchedAt} />
     </article>
   );
+}
+
+/** 구독 범위: 전체 + (단계가 둘 이상이면) 단계별 */
+function feedOptionsOf(slug: string, name: string, stages: string[]): FeedOption[] {
+  const feedOf = (label: string, path: string, fileLabel: string): FeedOption => ({
+    label,
+    path,
+    url: `${SITE.url}${path}`,
+    fileName: calendarFileName(fileLabel),
+  });
+  const all = feedOf("전체", calendarFeedPath(slug), name);
+  if (stages.length < 2) return [all];
+  return [all, ...stages.map((stage) => feedOf(`${stage}만`, calendarStageFeedPath(slug, stage), `${name}-${stage}`))];
 }
