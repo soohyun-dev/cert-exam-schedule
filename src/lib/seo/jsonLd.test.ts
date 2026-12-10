@@ -26,6 +26,10 @@ describe("examEventsJsonLd", () => {
     });
   });
 
+  it("이미지: 종목 페이지의 공유 이미지", () => {
+    expect(events[0].image).toEqual([`${PAGE}/opengraph-image`]);
+  });
+
   it("기준일을 주면 그 전에 끝난 시험은 뺀다 (끝나는 날 당일은 남김)", () => {
     expect(examEventsJsonLd(ELECTRICAL, rounds, PAGE, "2026-03-03")[0]).toMatchObject({ name: "전기기사 2026년 제1회 필기시험" });
     const afterFirstExam = examEventsJsonLd(ELECTRICAL, rounds, PAGE, "2026-03-04");

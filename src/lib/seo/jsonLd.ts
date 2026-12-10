@@ -16,6 +16,7 @@ type JsonLd = Record<string, unknown>;
 /**
  * 회차별 시험을 schema.org Event로. endingFrom을 주면 그날 이전에 끝난 시험은 뺀다
  * (지난 행사는 검색 결과에 쓰이지 않고, 회차가 많은 상시 시험 종목에선 페이지가 수십 KB 커진다).
+ * 구글 권장 입력란 중 offers(응시료)는 공공데이터 일정 API에 없어 넣지 않고, performer(출연자)는 시험에 해당하지 않아 넣지 않는다.
  */
 export function examEventsJsonLd(qualification: Qualification, rounds: ExamRound[], pageUrl: string, endingFrom?: IsoDate): JsonLd[] {
   return rounds.flatMap((round) =>
@@ -33,6 +34,8 @@ export function examEventsJsonLd(qualification: Qualification, rounds: ExamRound
       location: NATIONWIDE_LOCATION,
       organizer: ORGANIZER,
       url: pageUrl,
+      // 종목 페이지의 공유 이미지(opengraph-image.tsx가 빌드 때 그림). 구글 권장 입력란
+      image: [`${pageUrl}/opengraph-image`],
     })),
   );
 }
