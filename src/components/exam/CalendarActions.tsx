@@ -1,27 +1,28 @@
 import { formatShortDate } from "@/lib/schedule/date";
-import { selectableRounds, type CalendarEvent } from "@/lib/calendar/events";
+import { roundsOfEvents, selectableRounds, type CalendarEvent } from "@/lib/calendar/events";
+import { feedPathOf } from "@/lib/calendar/feeds";
 import { googleCalendarUrl } from "@/lib/calendar/google";
 import type { IsoDate } from "@/lib/data/types";
 import { CustomIcsDownload } from "./CustomIcsDownload";
-import { SubscribeOptions, type FeedOption } from "./SubscribeOptions";
+import { SubscribeOptions } from "./SubscribeOptions";
 
 /** '구글 캘린더에 하나씩 추가'에 보여줄 최대 일정 수 */
 const MAX_GOOGLE_EVENTS = 12;
 
 interface CalendarActionsProps {
+  slug: string;
   qualificationName: string;
   events: CalendarEvent[];
-  /** 구독 범위: 첫 번째가 전체, 나머지는 단계별 (단계가 하나면 전체뿐) */
-  feeds: FeedOption[];
-  /** 일정에 나오는 단계 (원하는 일정만 받기) */
+  /** 일정에 나오는 단계 (구독 범위·원하는 일정만 받기) */
   stages: string[];
   /** 페이지 생성일. 지난 일정은 '하나씩 추가' 목록에서 뺀다 */
   renderedOn: IsoDate;
 }
 
-export function CalendarActions({ qualificationName, events, feeds, stages, renderedOn }: CalendarActionsProps) {
+export function CalendarActions({ slug, qualificationName, events, stages, renderedOn }: CalendarActionsProps) {
   const upcoming = events.filter((e) => e.end >= renderedOn).slice(0, MAX_GOOGLE_EVENTS);
-  const rounds = selectableRounds(events, renderedOn);
+  const allRounds = roundsOfEvents(events);
+  const rounds = selectableRounds(allRounds, renderedOn);
 
   return (
     <section className="space-y-4 rounded-card bg-white p-6" aria-labelledby="calendar-actions">
@@ -29,7 +30,7 @@ export function CalendarActions({ qualificationName, events, feeds, stages, rend
         캘린더에 추가
       </h2>
 
-      <SubscribeOptions options={feeds} />
+      <SubscribeOptions slug={slug} qualificationName={qualificationName} rounds={allRounds} stages={stages} renderedOn={renderedOn} />
 
       <div className="space-y-2 text-sm text-sub">
         <p>
@@ -44,8 +45,8 @@ export function CalendarActions({ qualificationName, events, feeds, stages, rend
 
       {rounds.length > 0 && (
         <details>
-          <summary className="text-sm font-medium">원하는 회차만 골라 받기</summary>
-          <CustomIcsDownload qualificationName={qualificationName} rounds={rounds} stages={stages} feedPath={feeds[0].path} />
+          <summary className="text-sm font-medium">여러 회차를 골라 파일로 받기</summary>
+          <CustomIcsDownload qualificationName={qualificationName} rounds={rounds} stages={stages} feedPath={feedPathOf(slug, { roundKey: null, stage: null })} />
         </details>
       )}
 

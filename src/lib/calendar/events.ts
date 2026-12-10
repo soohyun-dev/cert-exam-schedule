@@ -1,5 +1,6 @@
 import type { ExamRound, IsoDate, Period, Qualification } from "../data/types";
 import { stagesOf } from "../schedule/stages";
+import { roundLabelOf } from "./feeds";
 
 /**
  * 알림. 종일 일정은 시작일 0시(서울)가 기준이라 "-PT15H"는 전날 오전 9시,
@@ -142,17 +143,23 @@ export interface SelectableRound {
   label: string;
   /** 그 회차에 있는 단계 */
   stages: string[];
+  /** 회차의 마지막 일정 날짜. 이날이 지나면 고를 필요가 없다 */
+  lastDate: IsoDate;
 }
 
-/** 아직 끝나지 않은 일정이 있는 회차 (지난 회차는 고를 필요가 없다) */
-export function selectableRounds(events: CalendarEvent[], today: IsoDate): SelectableRound[] {
+/** 일정에 나오는 모든 회차 (나온 순서) */
+export function roundsOfEvents(events: CalendarEvent[]): SelectableRound[] {
   const rounds = new Map<string, SelectableRound>();
   for (const event of events) {
-    if (event.end < today) continue;
-    const [year, round] = event.roundKey.split("-");
-    const entry = rounds.get(event.roundKey) ?? { key: event.roundKey, label: `${year}년 제${round}회`, stages: [] };
+    const entry = rounds.get(event.roundKey) ?? { key: event.roundKey, label: roundLabelOf(event.roundKey), stages: [], lastDate: event.end };
     if (!entry.stages.includes(event.stage)) entry.stages.push(event.stage);
+    if (event.end > entry.lastDate) entry.lastDate = event.end;
     rounds.set(event.roundKey, entry);
   }
   return [...rounds.values()];
+}
+
+/** 아직 끝나지 않은 회차 (지난 회차는 고를 필요가 없다) */
+export function selectableRounds(rounds: SelectableRound[], today: IsoDate): SelectableRound[] {
+  return rounds.filter((round) => round.lastDate >= today);
 }
