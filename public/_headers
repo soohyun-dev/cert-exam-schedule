@@ -40,3 +40,7 @@
   Content-Type: image/png
 /app-icon/*
   Content-Type: image/png
+
+# 서비스 워커는 항상 새로 받아야 규칙 변경이 바로 퍼진다
+/sw.js
+  Cache-Control: no-cache
