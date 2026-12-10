@@ -1,5 +1,6 @@
 import { decodeSlug, getExamSchedule, getQualificationBySlug, getQualifications } from "@/lib/data/repository";
-import { seoulYear } from "@/lib/schedule/date";
+import { seoulYear, toSeoulDate } from "@/lib/schedule/date";
+import { headlineOf } from "@/lib/schedule/headline";
 import { OG_CONTENT_TYPE, OG_SIZE, renderOgCard } from "@/lib/seo/ogImage";
 
 // 정적 내보내기(output: "export")에서 빌드 때 파일로 만든다
@@ -20,11 +21,20 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const qualification = getQualificationBySlug(decodeSlug((await params).slug));
   if (!qualification) return new Response("Not Found", { status: 404 });
 
-  const year = seoulYear(new Date());
-  const roundCount = getExamSchedule(qualification.jmCd, year).years.find((y) => y.year === year)?.rounds.length ?? 0;
+  // 매일 새벽 배포하므로 빌드 날짜의 D-day가 그날 하루 맞다
+  const now = new Date();
+  const year = seoulYear(now);
+  const { years } = getExamSchedule(qualification.jmCd, year);
+  const headline = headlineOf(years.flatMap((y) => y.rounds), toSeoulDate(now));
+  const roundCount = years.find((y) => y.year === year)?.rounds.length ?? 0;
   return renderOgCard({
     eyebrow: qualification.grade,
     title: qualification.name,
-    subtitle: roundCount > 0 ? `${year}년 시험일정 · 총 ${roundCount}회` : `${year}년 시험일정`,
+    subtitle: headline
+      ? `${headline.roundTitle} ${headline.label}`
+      : roundCount > 0
+        ? `${year}년 시험일정 · 총 ${roundCount}회`
+        : `${year}년 시험일정`,
+    badge: headline?.dday,
   });
 }
