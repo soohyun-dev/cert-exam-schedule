@@ -61,7 +61,7 @@ docs/API.md         API 실제 동작 기록
 - 클라이언트에서 그리는 영역(오늘 날짜 필요)은 자리표시를 실제와 같은 크기로 잡아 CLS를 막는다. 밝은 화면만 지원함(다크 모드 없음, `dark:` 클래스 쓰지 말 것). 로고는 `src/lib/brand/logo.ts`의 SVG 하나를 헤더·아이콘·OG 이미지가 같이 씀.
 - 디자인 시스템(자체 제작, 특정 서비스 UI·폰트·로고를 복제하지 않음): 색은 `globals.css` `@theme` 토큰만 씀 — `ink/sub/faint/line/canvas`, 민트·초록 `brand/brand-strong/brand-soft/brand-bright`, `info/warn/bad`(+`-soft`). Tailwind 기본 회색·색상 팔레트(zinc, emerald 등)를 직접 쓰지 말 것. `faint`는 장식 전용(글자에 쓰면 대비 부족).
   - 카드: 테두리 없는 `rounded-card bg-white`, 배경 `canvas`. 숫자는 `num` 유틸리티, 로딩은 `skeleton`, 등장은 `animate-rise`(투명도 변화 없이 살짝 올라오기만: 투명에서 시작하면 LCP가 늦어짐), 누름은 `press`(버튼은 전역 적용).
-  - 틀: `components/shell/AppShell`(데스크톱 왼쪽 사이드바 + 전체 너비 본문, 모바일 상단 바 + 하단 탭바). 모바일은 상단 바 메뉴 버튼으로 같은 사이드바를 서랍으로 엶(`SidebarPanel`, 내용을 두 번 그리지 않음). 페이지 제목은 `components/ui/headers`의 `PageHeader`, 섹션 제목은 `SectionHeader`.
+  - 틀: `components/shell/AppShell`(데스크톱 왼쪽 사이드바 + 전체 너비 본문, 모바일 상단 바 + 하단 탭바). 모바일은 상단 바 메뉴 버튼으로 같은 사이드바를 서랍으로 엶(`SidebarPanel`, 내용을 두 번 그리지 않음). 모바일 탭바는 홈·달력·순위·내 종목(`/#my-exams`)·더보기(서랍)이고, 비교·소개는 서랍에서 감(사용자 결정 2026-12-11). 상단 바 검색 버튼은 서랍을 열고 검색창에 포커스. 페이지 제목은 `components/ui/headers`의 `PageHeader`, 섹션 제목은 `SectionHeader`.
   - 모바일 화면 밖 끌림 방지: html/body `overscroll-behavior-y: none`.
 - 공고 전 예상 시기: 종목 페이지에서 공고 전인 해는 직전 해 같은 회차를 초순·중순·말 단위로 보여 준다(`lib/schedule/estimate.ts`). 반드시 "참고·예상" 표시와 함께, 일 단위 날짜는 쓰지 않는다(사용자 결정 2026-12-11; 그 외 추측 데이터 금지는 유지).
 - 캘린더 구독: 수험생은 자기 회차 하나만 필요하므로 회차 → 시험(필기/실기/회차 전체) 순으로 고르게 하고 "전체 회차" 선택지는 없다(사용자 결정). 피드 `/api/ics-round/[slug]/[round]/[stage]`(모든 종목·모든 회차, 끝난 회차도 생성해 구독 주소 유지). 고를 회차가 없으면(올해 끝, 내년 미공고) 전체 피드 `/api/ics/[slug]` 구독을 "공고되면 자동으로 들어옴"으로 안내. `/api/ics-stage/...`는 기존 구독자용으로 유지. 주소 규칙은 `lib/calendar/feeds.ts`.

@@ -79,3 +79,15 @@ test("합격발표 당일에는 홈 맨 위에 발표 배너", async ({ page }) 
   await expect(banner).toContainText("기사·산업기사 2026년 제1회 최종 합격발표");
   await expect(banner.getByRole("link", { name: /큐넷에서 확인/ })).toHaveAttribute("href", /q-net\.or\.kr/);
 });
+
+test.describe("모바일 탭바", () => {
+  test.skip(({ isMobile }) => !isMobile, "모바일 전용");
+
+  test("홈·달력·순위·내 종목·더보기, 상단 검색은 검색창으로 바로", async ({ page }) => {
+    await page.goto("/");
+    const tabs = page.getByRole("navigation", { name: "주 메뉴" }).filter({ visible: true });
+    await expect(tabs.getByRole("listitem")).toHaveText(["홈", "달력", "순위", "내 종목", "더보기"]);
+    await page.getByRole("button", { name: "종목 검색" }).click();
+    await expect(page.getByRole("complementary", { name: "사이드바" }).getByRole("combobox")).toBeFocused();
+  });
+});

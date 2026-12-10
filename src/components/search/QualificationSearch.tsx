@@ -13,7 +13,7 @@ const EMPTY_ITEMS: SearchItem[] = [];
 const VARIANTS = {
   hero: {
     label: "종목 검색",
-    placeholder: "종목 검색 (예: 전기기사, ㅈㄱㄱㅅ, 정처기)",
+    placeholder: "종목 검색 (예: 전기기사, 정처기)",
     input: "rounded-2xl px-4 py-3.5 text-base",
   },
   sidebar: {

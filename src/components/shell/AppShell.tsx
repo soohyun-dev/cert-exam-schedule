@@ -5,7 +5,7 @@ import { SidebarFavorites } from "@/components/favorites/SidebarFavorites";
 import { QualificationSearch } from "@/components/search/QualificationSearch";
 import { getQualifications } from "@/lib/data/repository";
 import { SITE } from "@/lib/site";
-import { MobileMenuButton } from "./MobileMenuButton";
+import { MobileMenuButton, MobileSearchButton } from "./MobileMenuButton";
 import { SidebarDirectory } from "./SidebarDirectory";
 import { SidebarPanel } from "./SidebarPanel";
 import { SidebarSeasonLinks } from "./SidebarSeasonLinks";
@@ -45,7 +45,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link href="/" aria-label={`${SITE.name} 홈`} className="press rounded-xl">
           <Logo />
         </Link>
-        <MobileMenuButton />
+        <div className="flex items-center gap-1">
+          <MobileSearchButton />
+          <MobileMenuButton />
+        </div>
       </header>
 
       <div className="lg:pl-60">

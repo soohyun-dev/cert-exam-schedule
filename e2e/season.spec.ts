@@ -1,9 +1,16 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+/** 메인에서 보이는 연도별 시험일정 링크. 모바일은 홈에서 감췄으므로 메뉴 서랍을 열어 찾는다 */
+async function seasonLinkFromHome(page: Page) {
+  await page.goto("/");
+  const menuButton = page.getByRole("button", { name: "메뉴 열기" });
+  if (await menuButton.isVisible()) await menuButton.click();
+  return page.getByRole("link", { name: /^\d{4} 시험일정$/ }).filter({ visible: true }).first();
+}
 
 test.describe("연도별 시험일정", () => {
   test("메인 → 연도 페이지 → 등급 페이지로 이동하고, 등급마다 정기 회차나 공고 전 안내가 보인다", async ({ page }) => {
-    await page.goto("/");
-    const yearLink = page.getByRole("link", { name: /^\d{4} 시험일정$/ }).first();
+    const yearLink = await seasonLinkFromHome(page);
     const yearLabel = (await yearLink.textContent())!.slice(0, 4);
     await yearLink.click();
 
@@ -17,8 +24,7 @@ test.describe("연도별 시험일정", () => {
   });
 
   test("기능사 페이지는 상시 시험 종목을 따로 모아 종목 페이지로 연결한다", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("link", { name: /^\d{4} 시험일정$/ }).first().click();
+    await (await seasonLinkFromHome(page)).click();
     await page.getByRole("link", { name: /^기능사/ }).first().click();
     const continuous = page.getByRole("region", { name: /상시 시험/ });
     await expect(continuous.getByRole("link", { name: /제빵기능사/ })).toHaveAttribute("href", `/exam/${encodeURIComponent("제빵기능사")}`);
@@ -33,8 +39,7 @@ test.describe("연도별 시험일정", () => {
   });
 
   test("월별 원서접수: 맨 위에 지금 할 일, 달을 고르면 그 달만 보인다", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("link", { name: /^\d{4} 시험일정$/ }).first().click();
+    await (await seasonLinkFromHome(page)).click();
 
     await expect(page.getByText(/지금 접수 중|다음 원서접수까지|원서접수는 모두 끝났어요/).first()).toBeVisible();
     const months = page.getByRole("group", { name: "월 선택" }).getByRole("button", { disabled: false });
