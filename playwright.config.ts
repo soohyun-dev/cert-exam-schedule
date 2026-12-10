@@ -17,6 +17,8 @@ export default defineConfig({
   ],
   webServer: {
     command: `npx wrangler dev --port ${PORT}`,
+    // 정적 파일이 1만 개를 넘으면 wrangler의 기본 파일 감시가 esbuild 실행을 막는다(spawn EBADF). 폴링 감시로 피한다
+    env: { CHOKIDAR_USEPOLLING: "1", CHOKIDAR_INTERVAL: "5000" },
     url: `http://localhost:${PORT}`,
     reuseExistingServer: true,
   },
