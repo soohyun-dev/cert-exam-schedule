@@ -16,8 +16,11 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/about", label: "소개", shortLabel: "소개", icon: "info" },
 ];
 
-/** 현재 경로가 메뉴에 해당하는지. 홈은 정확히 '/'일 때만, 종목 상세는 홈 메뉴로 본다 */
+/**
+ * 현재 경로가 메뉴에 해당하는지. 홈은 정확히 '/'일 때만.
+ * 종목 상세·연도별 일정처럼 메뉴에 없는 페이지는 아무 메뉴도 켜지 않는다(홈이 켜져 있으면 지금 위치를 헷갈린다).
+ */
 export function isActiveNav(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/" || pathname.startsWith("/exam/");
+  if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 }

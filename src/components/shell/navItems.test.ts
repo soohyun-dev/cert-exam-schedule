@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { isActiveNav } from "./navItems";
 
 describe("isActiveNav", () => {
-  it("홈은 '/'와 종목 상세에서 활성", () => {
+  it("홈은 '/'에서만 활성, 메뉴에 없는 종목 상세에서는 어느 메뉴도 켜지 않는다", () => {
     expect(isActiveNav("/", "/")).toBe(true);
-    expect(isActiveNav("/exam/전기기사", "/")).toBe(true);
+    expect(isActiveNav("/exam/전기기사", "/")).toBe(false);
+    expect(isActiveNav("/exam/전기기사", "/calendar")).toBe(false);
     expect(isActiveNav("/calendar", "/")).toBe(false);
   });
 
