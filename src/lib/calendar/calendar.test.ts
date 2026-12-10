@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { readFixture } from "@/test/fixtures";
 import { normalizeRounds, parseScheduleJson } from "../data/schedule";
 import type { Qualification } from "../data/types";
-import { selectableRounds, stagesOfEvents, toCalendarEvents } from "./events";
+import { roundsOfEvents, selectableRounds, stagesOfEvents, toCalendarEvents } from "./events";
+import { eventsInScope, feedCalendarNameOf, feedFileNameOf, feedPathOf, roundFeedScopes } from "./feeds";
 import { googleCalendarUrl } from "./google";
 import { buildIcs, escapeText, filterIcsEvents, foldLine } from "./ics";
 
@@ -47,9 +48,11 @@ describe("회차·단계", () => {
   });
 
   it("selectableRounds: 끝나지 않은 일정이 있는 회차만", () => {
-    expect(selectableRounds(events, "2026-01-01").map((r) => r.label)).toEqual(["2026년 제1회", "2026년 제2회", "2026년 제3회"]);
-    expect(selectableRounds(events, "2026-12-12")).toEqual([]);
-    expect(selectableRounds(events, "2026-01-01")[0].stages).toEqual(["필기", "실기"]);
+    const rounds = roundsOfEvents(events);
+    expect(rounds.map((r) => r.label)).toEqual(["2026년 제1회", "2026년 제2회", "2026년 제3회"]);
+    expect(rounds[0]).toMatchObject({ stages: ["필기", "실기"], lastDate: "2026-06-05" });
+    expect(selectableRounds(rounds, "2026-06-06").map((r) => r.key)).toEqual(["2026-2", "2026-3"]);
+    expect(selectableRounds(rounds, "2026-12-12")).toEqual([]);
   });
 });
 
@@ -167,3 +170,38 @@ describe("외부 파서 호환 (ical.js, Mozilla)", () => {
     expect(vevents[0].description).toContain("큐넷 공고 기준, 참고용");
   });
 });
+
+describe("구독 범위 피드", () => {
+  it("feedPathOf: 전체 → 단계만 → 회차(+단계)", () => {
+    expect(feedPathOf("전기기사", { roundKey: null, stage: null })).toBe(`/api/ics/${encodeURIComponent("전기기사")}`);
+    expect(feedPathOf("전기기사", { roundKey: null, stage: "필기" })).toBe(`/api/ics-stage/${encodeURIComponent("전기기사")}/${encodeURIComponent("필기")}`);
+    expect(feedPathOf("전기기사", { roundKey: "2026-2", stage: "실기" })).toBe(`/api/ics-round/${encodeURIComponent("전기기사")}/2026-2/${encodeURIComponent("실기")}`);
+    expect(feedPathOf("전기기사", { roundKey: "2026-2", stage: null })).toBe(`/api/ics-round/${encodeURIComponent("전기기사")}/2026-2/${encodeURIComponent("전체")}`);
+  });
+
+  it("파일·캘린더 이름에 범위를 적는다", () => {
+    expect(feedFileNameOf("전기기사", { roundKey: "2026-2", stage: "실기" })).toBe("전기기사-2026년 제2회-실기-시험일정.ics");
+    expect(feedFileNameOf("전기기사", { roundKey: null, stage: null })).toBe("전기기사-시험일정.ics");
+    expect(feedCalendarNameOf("전기기사", { roundKey: "2026-2", stage: null })).toBe("전기기사 2026년 제2회 일정");
+    expect(feedCalendarNameOf("전기기사", { roundKey: null, stage: null })).toBe("전기기사 시험일정");
+  });
+
+  it("eventsInScope: 고른 회차·단계만", () => {
+    const picked = eventsInScope(events, { roundKey: "2026-2", stage: "실기" });
+    expect(picked.length).toBeGreaterThan(0);
+    expect(picked.every((e) => e.roundKey === "2026-2" && e.stage === "실기")).toBe(true);
+    expect(eventsInScope(events, { roundKey: null, stage: null })).toHaveLength(21);
+  });
+
+  it("roundFeedScopes: 회차마다 전체 + 단계별, 회차가 하나면 만들지 않는다", () => {
+    const scopes = roundFeedScopes(events);
+    expect(scopes).toHaveLength(9);
+    expect(scopes.slice(0, 3)).toEqual([
+      { roundKey: "2026-1", stage: "전체" },
+      { roundKey: "2026-1", stage: "필기" },
+      { roundKey: "2026-1", stage: "실기" },
+    ]);
+    expect(roundFeedScopes(events.filter((e) => e.roundKey === "2026-1"))).toEqual([]);
+  });
+});
+

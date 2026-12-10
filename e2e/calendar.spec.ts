@@ -1,6 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const SLUG = encodeURIComponent("전기기사");
+
+async function pickScope(page: Page, round: string, stage: string) {
+  await page.getByRole("radiogroup", { name: "회차" }).getByRole("radio", { name: round, exact: true }).click();
+  await page.getByRole("radiogroup", { name: "단계" }).getByRole("radio", { name: stage, exact: true }).click();
+}
 
 test.describe("캘린더에 추가 – 전기기사", () => {
   test.beforeEach(async ({ page }) => {
@@ -10,12 +15,13 @@ test.describe("캘린더에 추가 – 전기기사", () => {
 
   test("처음에는 받을 범위를 먼저 고르게 한다", async ({ page }) => {
     await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+    await expect(page.getByRole("radiogroup", { name: "회차" })).toBeVisible();
     await expect(page.getByRole("button", { name: "캘린더 구독" })).toBeDisabled();
     await expect(page.getByRole("link", { name: "캘린더 구독" })).toHaveCount(0);
   });
 
   test("구독 링크는 webcal://, 다운로드 링크는 .ics 피드", async ({ page }) => {
-    await page.getByRole("radio", { name: "전체" }).click();
+    await pickScope(page, "전체", "전체");
     const subscribe = page.getByRole("link", { name: "캘린더 구독" });
     await expect(subscribe).toHaveAttribute("href", new RegExp(`^webcal://.+/api/ics/${SLUG}$`));
 
@@ -25,7 +31,7 @@ test.describe("캘린더에 추가 – 전기기사", () => {
   });
 
   test("다운로드하면 iCal 파일을 받는다", async ({ page }) => {
-    await page.getByRole("radio", { name: "전체" }).click();
+    await pickScope(page, "전체", "전체");
     const downloadEvent = page.waitForEvent("download");
     await page.getByRole("link", { name: ".ics 파일 받기" }).click();
     const download = await downloadEvent;
@@ -55,8 +61,8 @@ test.describe("캘린더에 추가 – 전기기사", () => {
     expect(url.searchParams.get("text")).toContain("[전기기사]");
   });
 
-  test("구독 범위를 '필기만'으로 바꾸면 구독·파일·주소가 필기 피드로 바뀐다", async ({ page, request }) => {
-    await page.getByRole("radio", { name: "필기만" }).click();
+  test("단계만 '필기'로 고르면 구독·파일이 필기 피드", async ({ page, request }) => {
+    await pickScope(page, "전체", "필기");
     const stagePath = `/api/ics-stage/${SLUG}/${encodeURIComponent("필기")}`;
     await expect(page.getByRole("link", { name: "캘린더 구독" })).toHaveAttribute("href", new RegExp(`^webcal://.+${stagePath}$`));
     await expect(page.getByRole("link", { name: ".ics 파일 받기" })).toHaveAttribute("href", stagePath);
@@ -68,8 +74,22 @@ test.describe("캘린더에 추가 – 전기기사", () => {
     expect(ics).not.toContain("X-EXAMMOA-STAGE:실기");
   });
 
-  test("원하는 회차만 골라 받기: 고른 회차·단계의 일정만 담긴 파일", async ({ page }) => {
-    await page.getByText("원하는 회차만 골라 받기").click();
+  test("회차와 단계를 고르면 그 회차·단계만 담긴 구독 피드", async ({ page, request }) => {
+    await pickScope(page, "제2회", "실기");
+    const roundPath = `/api/ics-round/${SLUG}/2026-2/${encodeURIComponent("실기")}`;
+    await expect(page.getByRole("link", { name: "캘린더 구독" })).toHaveAttribute("href", new RegExp(`^webcal://.+${roundPath}$`));
+    const download = page.getByRole("link", { name: ".ics 파일 받기" });
+    await expect(download).toHaveAttribute("href", roundPath);
+    await expect(download).toHaveAttribute("download", "전기기사-2026년 제2회-실기-시험일정.ics");
+
+    const ics = await (await request.get(roundPath)).text();
+    expect(ics.match(/X-EXAMMOA-ROUND:[^\r\n]*/g)?.every((line) => line.endsWith("2026-2"))).toBe(true);
+    expect(ics).toContain("X-EXAMMOA-STAGE:실기");
+    expect(ics).not.toContain("X-EXAMMOA-STAGE:필기");
+  });
+
+  test("여러 회차를 골라 파일로 받기: 고른 회차·단계의 일정만 담긴 파일", async ({ page }) => {
+    await page.getByText("여러 회차를 골라 파일로 받기").click();
     const roundChips = page.getByRole("group", { name: "회차" }).getByRole("button");
     const roundCount = await roundChips.count();
     for (let index = 1; index < roundCount; index++) await roundChips.nth(index).click();
