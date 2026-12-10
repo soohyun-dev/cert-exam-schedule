@@ -5,7 +5,8 @@ import { calendarFileName } from "./ics";
  * 캘린더 구독 피드 주소. 정적 호스팅이라 범위마다 파일을 미리 만든다:
  *   전체           /api/ics/[slug]
  *   단계만         /api/ics-stage/[slug]/[stage]        (단계가 둘 이상인 종목)
- *   회차(+단계)    /api/ics-round/[slug]/[round]/[stage] (회차가 둘 이상인 종목, stage는 단계 또는 "전체")
+ *   회차(+단계)    /api/ics-round/[slug]/[round]/[stage] (stage는 단계 또는 "전체"). 화면에서 고르는 구독은 이것뿐
+ *   전체·단계만 주소는 고를 회차가 없을 때(전체)와 이미 구독한 사람을 위해 남겨 둔다.
  * 같은 주소가 파일이자 폴더가 될 수 없어 접두어를 나눈다. 이미 구독한 주소가 깨지지 않게 기존 두 주소는 유지.
  */
 
@@ -52,7 +53,7 @@ export function eventsInScope(events: CalendarEvent[], { roundKey, stage }: Feed
 }
 
 /**
- * 만들 회차 피드: 회차가 둘 이상인 종목의 모든 회차(이미 끝난 회차도: 구독한 주소가 깨지지 않게).
+ * 만들 회차 피드: 종목의 모든 회차(이미 끝난 회차도: 구독한 주소가 깨지지 않게).
  * 회차 안에 단계가 둘 이상이면 단계별 + 전체, 하나면 전체만.
  */
 export function roundFeedScopes(events: CalendarEvent[]): { roundKey: string; stage: string }[] {
@@ -62,7 +63,6 @@ export function roundFeedScopes(events: CalendarEvent[]): { roundKey: string; st
     stages.add(event.stage);
     stagesByRound.set(event.roundKey, stages);
   }
-  if (stagesByRound.size < 2) return [];
   return [...stagesByRound].flatMap(([roundKey, stages]) => [
     { roundKey, stage: ALL_STAGES },
     ...(stages.size > 1 ? [...stages].map((stage) => ({ roundKey, stage })) : []),

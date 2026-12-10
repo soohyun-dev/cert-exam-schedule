@@ -20,7 +20,6 @@ import {
   getQualificationBySlug,
   getQualifications,
 } from "@/lib/data/repository";
-import { stagesOfEvents } from "@/lib/calendar/events";
 import { seoulYear, toSeoulDate } from "@/lib/schedule/date";
 import { gradeTitleOf, seasonPagePath } from "@/lib/schedule/season";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -70,7 +69,6 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
   const schedule = getExamSchedule(qualification.jmCd, year);
   const renderedOn = toSeoulDate(now);
   const calendarEvents = getCalendarEvents(qualification, year);
-  const stages = stagesOfEvents(calendarEvents);
   const pageUrl = `${SITE.url}${examPagePath(qualification.slug)}`;
   const rounds = schedule.years.flatMap((y) => y.rounds);
   const stats = getQualificationStats(qualification.jmCd);
@@ -110,7 +108,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
         {/* lg~xl에서는 aside를 풀어(contents) 캘린더와 안내를 각자의 칸에 둔다 */}
         <aside className="space-y-4 [grid-area:side] lg:contents 2xl:sticky 2xl:top-8 2xl:block 2xl:self-start" aria-label="캘린더와 안내">
           <div className="lg:[grid-area:side]">
-            <CalendarActions slug={qualification.slug} qualificationName={qualification.name} events={calendarEvents} stages={stages} renderedOn={renderedOn} />
+            <CalendarActions slug={qualification.slug} qualificationName={qualification.name} events={calendarEvents} renderedOn={renderedOn} />
           </div>
           <div className="space-y-4 lg:mt-6 lg:[grid-area:more] 2xl:mt-0">
             <GradeSeasonLinks grade={qualification.grade} year={year} />

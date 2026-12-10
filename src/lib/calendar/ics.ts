@@ -105,30 +105,3 @@ export function foldLine(line: string): string {
 export function calendarFileName(qualificationName: string): string {
   return `${qualificationName}-시험일정.ics`;
 }
-
-export interface IcsEventMeta {
-  roundKey: string;
-  stage: string;
-}
-
-/**
- * buildIcs로 만든 문서에서 조건에 맞는 일정만 남기고 캘린더 이름을 바꾼다.
- * 구독 피드를 브라우저에서 받아 "원하는 회차·단계만" 파일로 만들 때 쓴다.
- */
-export function filterIcsEvents(ics: string, keep: (meta: IcsEventMeta) => boolean, calendarName: string): string {
-  const unfolded = ics.replace(/\r\n[ \t]/g, "");
-  const [head, ...rest] = unfolded.split("BEGIN:VEVENT\r\n");
-  const blocks = rest.map((block) => block.replace(/END:VCALENDAR\r\n$/, ""));
-  const kept = blocks.filter((block) => keep({ roundKey: propertyOf(block, ROUND_PROPERTY), stage: propertyOf(block, STAGE_PROPERTY) }));
-  const renamedHead = head.replace(/^X-WR-CALNAME:[^\r\n]*/m, `X-WR-CALNAME:${escapeText(calendarName)}`);
-  const document = [renamedHead, ...kept.map((block) => `BEGIN:VEVENT\r\n${block}`), "END:VCALENDAR\r\n"].join("");
-  return document
-    .split(CRLF)
-    .map((line) => (line ? foldLine(line) : line))
-    .join(CRLF);
-}
-
-function propertyOf(block: string, name: string): string {
-  const match = block.match(new RegExp(`^${name}:([^\\r\\n]*)`, "m"));
-  return match ? match[1].replace(/\\([,;\\])/g, "$1") : "";
-}
