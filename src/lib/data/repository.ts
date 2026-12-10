@@ -88,6 +88,11 @@ export function getExamSchedule(jmCd: string, thisYear: number): ExamSchedule {
   };
 }
 
+/** 한 해의 회차 (스냅샷에 없으면 빈 배열). 공고 전 예상 시기를 만들 직전 해 일정에 쓴다 */
+export function getYearRounds(jmCd: string, year: number): ExamRound[] {
+  return getEntry(loadSnapshot(), jmCd, year)?.rounds ?? [];
+}
+
 /** 올해·내년의 회차 묶음 (메인 화면용) */
 export function getRoundGroups(thisYear: number): RoundGroup[] {
   const snapshot = loadSnapshot();
