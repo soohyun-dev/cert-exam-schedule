@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { JsonLd } from "@/components/common/JsonLd";
 import { LastUpdated } from "@/components/common/LastUpdated";
+import { BadgeEmbed } from "@/components/exam/BadgeEmbed";
 import { CalendarActions } from "@/components/exam/CalendarActions";
 import { ExamFaq } from "@/components/exam/ExamFaq";
 import { ExamHeader } from "@/components/exam/ExamHeader";
@@ -126,6 +127,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
           </div>
           <div className="space-y-4 lg:mt-6 lg:[grid-area:more] 2xl:mt-0">
             <GradeSeasonLinks grade={qualification.grade} year={year} />
+            <BadgeEmbed slug={qualification.slug} qualificationName={qualification.name} />
             <QnetNotice />
             <AdSlot placement="exam-bottom" />
           </div>
