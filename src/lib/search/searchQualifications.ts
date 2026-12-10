@@ -11,20 +11,6 @@ export interface SearchItem {
   popularity?: number;
 }
 
-/** 수험생이 흔히 쓰는 줄임말 */
-export const COMMON_ALIASES: Record<string, string[]> = {
-  정보처리기사: ["정처기"],
-  정보처리산업기사: ["정처산기"],
-  산업안전기사: ["산안기"],
-  산업안전산업기사: ["산안산기"],
-  전기산업기사: ["전산기"],
-  건설안전기사: ["건안기"],
-  "소방설비기사(전기분야)": ["소방전기", "소방설비전기"],
-  "소방설비기사(기계분야)": ["소방기계", "소방설비기계"],
-  위험물산업기사: ["위산기"],
-  사회조사분석사2급: ["사조사", "사회조사2급"],
-};
-
 interface ScoredItem {
   item: SearchItem;
   score: number;

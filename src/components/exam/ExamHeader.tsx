@@ -2,12 +2,14 @@ import Link from "next/link";
 import { ShareButton } from "@/components/common/ShareButton";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { PageHeader } from "@/components/ui/headers";
+import { aliasesOf } from "@/lib/data/aliases";
 import type { Qualification } from "@/lib/data/types";
 import { gradeTitleOf, seasonPagePath } from "@/lib/schedule/season";
 
 export function ExamHeader({ qualification, year }: { qualification: Qualification; year: number }) {
   const { name, grade, field, subField } = qualification;
   const fieldText = subField && subField !== field ? `${field} · ${subField}` : field;
+  const aliases = aliasesOf(name);
 
   return (
     <div className="space-y-3">
@@ -28,6 +30,7 @@ export function ExamHeader({ qualification, year }: { qualification: Qualificati
           <span className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[13px] font-semibold text-brand-strong">{grade}</span>
             <span>{fieldText}</span>
+            {aliases.length > 0 && <span>· 줄여서 {aliases.map((alias) => `‘${alias}’`).join(", ")}</span>}
           </span>
         }
         action={

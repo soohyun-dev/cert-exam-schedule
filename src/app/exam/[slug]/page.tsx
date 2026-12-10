@@ -25,6 +25,7 @@ import { seoulYear, toSeoulDate } from "@/lib/schedule/date";
 import { gradeTitleOf, seasonPagePath } from "@/lib/schedule/season";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { examFaqs } from "@/lib/seo/faq";
+import { aliasesOf, nameWithAlias } from "@/lib/data/aliases";
 import { breadcrumbJsonLd, examEventsJsonLd, faqPageJsonLd } from "@/lib/seo/jsonLd";
 import { SITE } from "@/lib/site";
 
@@ -33,6 +34,12 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return getQualifications().map((q) => ({ slug: q.slug }));
+}
+
+/** 설명문용: "정보처리기사(정처기·…)" */
+function describedName(name: string): string {
+  const aliases = aliasesOf(name);
+  return aliases.length > 0 ? `${name}(${aliases.join("·")})` : name;
 }
 
 async function findQualification(params: PageProps<"/exam/[slug]">["params"]) {
@@ -48,8 +55,8 @@ export async function generateMetadata({ params }: PageProps<"/exam/[slug]">): P
   const roundCount = getExamSchedule(qualification.jmCd, year).years.find((y) => y.year === year)?.rounds.length ?? 0;
   const roundSummary = roundCount > 0 ? `${year}년 총 ${roundCount}회 시행. ` : "";
   return pageMetadata({
-    title: `${qualification.name} 시험일정 ${year} | 원서접수·시험일·합격발표`,
-    description: `${roundSummary}${qualification.name} 회차별 필기·실기 원서접수, 시험일, 합격자 발표일과 D-day를 한눈에 확인하고 캘린더에 추가하세요.`,
+    title: `${nameWithAlias(qualification.name)} 시험일정 ${year} | 원서접수·시험일·합격발표`,
+    description: `${roundSummary}${describedName(qualification.name)} 회차별 필기·실기 원서접수, 시험일, 합격자 발표일과 D-day를 한눈에 확인하고 캘린더에 추가하세요.`,
     path: examPagePath(qualification.slug),
   });
 }
@@ -67,7 +74,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
   const pageUrl = `${SITE.url}${examPagePath(qualification.slug)}`;
   const rounds = schedule.years.flatMap((y) => y.rounds);
   const stats = getQualificationStats(qualification.jmCd);
-  const faqs = examFaqs(qualification.name, schedule.years, stats);
+  const faqs = examFaqs(qualification.name, schedule.years, stats, aliasesOf(qualification.name));
 
   return (
     <article className="animate-rise space-y-8">

@@ -61,4 +61,15 @@ describe("examFaqs", () => {
     expect(faq.question).toBe("전기기사 합격률은 어느 정도인가요?");
     expect(faq.answerLines).toEqual(["2025년 기준입니다.", "필기 합격률 30.0% (응시 1,000명 중 300명 합격)"]);
   });
+
+  it("줄임말이 있으면 줄임말로 묻는 질문을 더한다 (조사는 받침에 맞게)", () => {
+    const faq = examFaqs("정보처리기사", [yearOf(2026, electricRounds)], null, ["정처기"]).find((f) => f.question.startsWith("정처기"))!;
+    expect(faq.question).toBe("정처기 2026년 시험일정은 언제인가요?");
+    expect(faq.answerLines[0]).toBe("정처기는 정보처리기사를 줄여 부르는 말입니다.");
+    expect(faq.answerLines.length).toBeGreaterThan(1);
+
+    const social = examFaqs("사회복지사 1급", [yearOf(2026, laborRounds)], null, ["사복1급"]).find((f) => f.question.startsWith("사복1급"))!;
+    expect(social.answerLines[0]).toBe("사복1급은 사회복지사 1급을 줄여 부르는 말입니다.");
+    expect(examFaqs("전기기사", [yearOf(2026, electricRounds)], null).some((f) => f.question.includes("줄여"))).toBe(false);
+  });
 });

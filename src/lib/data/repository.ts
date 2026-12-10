@@ -4,7 +4,8 @@ import path from "node:path";
 import { cache } from "react";
 import { oldest } from "./api";
 import { getEntry, lastCheckedAt, parseSnapshot, type Snapshot } from "./snapshot";
-import { COMMON_ALIASES, type SearchItem } from "../search/searchQualifications";
+import type { SearchItem } from "../search/searchQualifications";
+import { aliasesOf } from "./aliases";
 import { toCalendarEvents, type CalendarEvent } from "../calendar/events";
 import { buildRoundGroups, type RoundGroup } from "../schedule/roundGroups";
 import { gradeSeason, regularGroups, type GradeSeason } from "../schedule/season";
@@ -160,11 +161,12 @@ export function getFavoriteScheduleIndex(thisYear: number): FavoriteScheduleInde
 export function getSearchItems(): SearchItem[] {
   return getQualifications().map(({ name, slug, grade }) => {
     const popularity = POPULAR_QUALIFICATIONS.indexOf(name);
+    const aliases = aliasesOf(name);
     return {
       name,
       slug,
       grade,
-      ...(COMMON_ALIASES[name] && { aliases: COMMON_ALIASES[name] }),
+      ...(aliases.length > 0 && { aliases }),
       ...(popularity >= 0 && { popularity }),
     };
   });
