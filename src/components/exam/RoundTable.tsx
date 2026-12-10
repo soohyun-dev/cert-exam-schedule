@@ -2,6 +2,7 @@ import type { ExamRound } from "@/lib/data/types";
 import { scheduleColumnsFor } from "./scheduleColumns";
 import { roundStatusTimeline } from "@/lib/schedule/statusTimeline";
 import { StatusBadge } from "./StatusBadge";
+import { roundNameOf } from "@/lib/schedule/roundName";
 
 /** 태블릿 이상용 회차 일정 표 */
 export function RoundTable({ rounds }: { rounds: ExamRound[] }) {
@@ -28,7 +29,7 @@ export function RoundTable({ rounds }: { rounds: ExamRound[] }) {
           {rounds.map((round) => (
             <tr key={round.round} className="border-b border-line align-top last:border-0" data-testid="round-row">
               <th scope="row" className="py-3 pr-3 text-left font-semibold whitespace-nowrap">
-                제{round.round}회
+                {roundNameOf(round.round)}
               </th>
               {columns.map((column) => (
                 <td key={column.key} className="num px-3 py-3.5 whitespace-nowrap">

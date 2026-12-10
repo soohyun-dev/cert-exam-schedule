@@ -1,6 +1,7 @@
 import type { ExamRound, IsoDate, Period, Qualification } from "../data/types";
 import { stagesOf } from "../schedule/stages";
 import { roundLabelOf } from "./feeds";
+import { roundTitleOf } from "../schedule/roundName";
 
 /**
  * 알림. 종일 일정은 시작일 0시(서울)가 기준이라 "-PT15H"는 전날 오전 9시,
@@ -112,11 +113,11 @@ export function toCalendarEvents(
   return rounds.flatMap((round) =>
     eventPeriods(round).map(({ kind, uidKey, label, period, stage }) => ({
       uid: `${qualification.jmCd}-${round.year}-${round.round}-${uidKey}@${UID_DOMAIN}`,
-      title: `[${qualification.name}] ${round.year}년 제${round.round}회 ${label}`,
+      title: `[${qualification.name}] ${roundTitleOf(round.year, round.round)} ${label}`,
       start: period.start,
       end: period.end,
       description: [
-        `${qualification.name} ${round.year}년 제${round.round}회 ${label}`,
+        `${qualification.name} ${roundTitleOf(round.year, round.round)} ${label}`,
         "큐넷 공고 기준, 참고용입니다. 원서접수 마감 시각 등은 큐넷 공고를 확인하세요.",
         context.pageUrl,
       ].join("\n"),

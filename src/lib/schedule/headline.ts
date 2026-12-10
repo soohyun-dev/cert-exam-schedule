@@ -1,6 +1,7 @@
 import type { ExamRound, IsoDate } from "../data/types";
 import { formatDday } from "./date";
 import { getNextEvent } from "./status";
+import { roundTitleOf } from "./roundName";
 
 /*
  * 종목의 "다음 일정 D-day" 한 줄. 공유 미리보기(OG)·블로그 배지·공유 카드가 같이 쓴다.
@@ -21,6 +22,6 @@ export function headlineOf(rounds: ExamRound[], today: IsoDate): Headline | null
   return {
     label: next.label,
     dday: formatDday(next.days),
-    roundTitle: `${next.round.year}년 제${next.round.round}회`,
+    roundTitle: roundTitleOf(next.round.year, next.round.round),
   };
 }

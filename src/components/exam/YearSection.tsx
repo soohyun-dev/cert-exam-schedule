@@ -3,6 +3,7 @@ import type { YearSchedule } from "@/lib/data/repository";
 import type { EstimatedRound } from "@/lib/schedule/estimate";
 import { SectionHeader } from "@/components/ui/headers";
 import { RoundSchedule } from "./RoundSchedule";
+import { roundNameOf } from "@/lib/schedule/roundName";
 
 interface YearSectionProps {
   schedule: YearSchedule;
@@ -53,7 +54,7 @@ function EstimatedSchedule({ year, qualificationName, estimate }: { year: number
       <ul className="grid gap-3 sm:grid-cols-2">
         {estimate.map(({ round, lines }) => (
           <li key={round} className="rounded-xl bg-canvas p-4">
-            <p className="text-sm font-bold">제{round}회 (예상)</p>
+            <p className="text-sm font-bold">{roundNameOf(round)} (예상)</p>
             <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
               {lines.map(({ label, when }) => (
                 <div key={label} className="contents">

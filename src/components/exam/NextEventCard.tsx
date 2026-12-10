@@ -7,6 +7,7 @@ import { roundStatusTimeline } from "@/lib/schedule/statusTimeline";
 import { useSeoulToday } from "@/lib/schedule/useSeoulToday";
 import { RoundProgress } from "./RoundProgress";
 import { StatusBadge } from "./StatusBadge";
+import { roundTitleOf } from "@/lib/schedule/roundName";
 
 const CARD = "rounded-card bg-white p-6";
 
@@ -24,7 +25,7 @@ function UpcomingEventCard({ event, today }: { event: UpcomingEvent; today: IsoD
     <div className={`${CARD} flex flex-col`} data-testid="next-event">
       <div className="flex items-center justify-between gap-3">
         <p className="text-[13px] font-semibold text-sub">
-          다음 일정 · {event.round.year}년 제{event.round.round}회
+          다음 일정 · {roundTitleOf(event.round.year, event.round.round)}
         </p>
         <StatusBadge timeline={roundStatusTimeline(event.round)} />
       </div>

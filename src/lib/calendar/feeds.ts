@@ -1,5 +1,6 @@
 import type { CalendarEvent } from "./events";
 import { calendarFileName } from "./ics";
+import { roundTitleOf } from "../schedule/roundName";
 
 /*
  * 캘린더 구독 피드 주소. 정적 호스팅이라 범위마다 파일을 미리 만든다:
@@ -30,7 +31,7 @@ export function feedPathOf(slug: string, { roundKey, stage }: FeedScope): string
 /** 회차 키("2026-1") → "2026년 제1회" */
 export function roundLabelOf(roundKey: string): string {
   const [year, round] = roundKey.split("-");
-  return `${year}년 제${round}회`;
+  return roundTitleOf(year, round);
 }
 
 function scopeParts({ roundKey, stage }: FeedScope): string[] {

@@ -5,6 +5,7 @@ import { stagesOf } from "../schedule/stages";
 import { formatCount, formatRate } from "../stats/format";
 import { passRate } from "../stats/ranking";
 import type { YearCounts } from "../stats/types";
+import { roundNameOf } from "../schedule/roundName";
 
 /** 종목 페이지 자주 묻는 질문 하나. 답은 줄 단위(화면은 목록, 구조화 데이터는 줄바꿈으로 잇는다) */
 export interface FaqItem {
@@ -90,7 +91,7 @@ function capLines(lines: string[]): string[] {
   return [...lines.slice(0, MAX_SCHEDULE_LINES), `외 ${rest}건은 위 회차별 일정표에서 확인하세요.`];
 }
 
-const roundLabel = (round: ExamRound) => `제${round.round}회`;
+const roundLabel = (round: ExamRound) => roundNameOf(round.round);
 
 function registrationLines(round: ExamRound): string[] {
   return stagesOf(round).flatMap((stage) =>

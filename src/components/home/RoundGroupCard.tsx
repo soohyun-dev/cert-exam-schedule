@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PeriodText } from "@/components/common/DateText";
 import type { Period } from "@/lib/data/types";
 import type { RoundGroup } from "@/lib/schedule/roundGroups";
+import { roundTitleOf } from "@/lib/schedule/roundName";
 
 /**
  * 카드 강조 단계. 색만으로 구분하지 않도록 문구(highlight)도 함께 바뀐다.
@@ -47,7 +48,7 @@ export function RoundGroupCard({
               {group.grades.join("·")}
             </span>
             <span className="num text-sub">
-              {group.round.year}년 제{group.round.round}회
+              {roundTitleOf(group.round.year, group.round.round)}
             </span>
           </p>
           <p className="mt-2 text-[17px] leading-snug font-bold">{kind}</p>

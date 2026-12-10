@@ -2,6 +2,7 @@ import type { IsoDate } from "@/lib/data/types";
 import { formatShortDate } from "@/lib/schedule/date";
 import { roundSteps, type StepState } from "@/lib/schedule/progress";
 import type { ExamRound } from "@/lib/data/types";
+import { roundTitleOf } from "@/lib/schedule/roundName";
 
 const DOT: Record<StepState, string> = {
   done: "bg-brand border-brand",
@@ -23,7 +24,7 @@ const STATE_TEXT: Record<StepState, string> = { done: "완료", current: "진행
 export function RoundProgress({ round, today }: { round: ExamRound; today: IsoDate }) {
   const steps = roundSteps(round, today);
   return (
-    <ol className="flex" aria-label={`${round.year}년 제${round.round}회 진행 단계`}>
+    <ol className="flex" aria-label={`${roundTitleOf(round.year, round.round)} 진행 단계`}>
       {steps.map((step, index) => {
         const isLast = index === steps.length - 1;
         const isLineFilled = step.state === "done";

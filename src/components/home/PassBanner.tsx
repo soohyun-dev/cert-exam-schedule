@@ -1,5 +1,6 @@
 import type { PassAnnouncement } from "@/lib/schedule/home";
 import { SITE } from "@/lib/site";
+import { roundNameOf } from "@/lib/schedule/roundName";
 
 /** 한 번에 보여 줄 발표 수. 넘으면 "외 N건" */
 const MAX_ITEMS = 3;
@@ -24,7 +25,7 @@ export function PassBanner({ announcements }: { announcements: PassAnnouncement[
         <ul className="mt-1.5 space-y-1 text-[15px] font-semibold">
           {shown.map(({ group, label }) => (
             <li key={`${group.key}-${label}`} className="truncate">
-              {group.label} 제{group.round.round}회 <span className="text-sub">{label}</span>
+              {group.label} {roundNameOf(group.round.round)} <span className="text-sub">{label}</span>
             </li>
           ))}
         </ul>
