@@ -8,7 +8,14 @@ test.describe("캘린더에 추가 – 전기기사", () => {
     await page.goto(`/exam/${SLUG}`);
   });
 
+  test("처음에는 받을 범위를 먼저 고르게 한다", async ({ page }) => {
+    await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "캘린더 구독" })).toBeDisabled();
+    await expect(page.getByRole("link", { name: "캘린더 구독" })).toHaveCount(0);
+  });
+
   test("구독 링크는 webcal://, 다운로드 링크는 .ics 피드", async ({ page }) => {
+    await page.getByRole("radio", { name: "전체" }).click();
     const subscribe = page.getByRole("link", { name: "캘린더 구독" });
     await expect(subscribe).toHaveAttribute("href", new RegExp(`^webcal://.+/api/ics/${SLUG}$`));
 
@@ -18,6 +25,7 @@ test.describe("캘린더에 추가 – 전기기사", () => {
   });
 
   test("다운로드하면 iCal 파일을 받는다", async ({ page }) => {
+    await page.getByRole("radio", { name: "전체" }).click();
     const downloadEvent = page.waitForEvent("download");
     await page.getByRole("link", { name: ".ics 파일 받기" }).click();
     const download = await downloadEvent;
