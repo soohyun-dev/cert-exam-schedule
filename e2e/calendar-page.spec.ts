@@ -49,8 +49,6 @@ test("소개 페이지: 데이터 출처·갱신 주기·면책", async ({ page 
   for (const heading of ["데이터 출처", "갱신 주기", "면책 안내", "개인정보"]) {
     await expect(page.getByRole("heading", { name: heading })).toBeVisible();
   }
-  await expect(page.getByRole("link", { name: /국가자격 시험일정 조회 서비스/ })).toHaveAttribute(
-    "href",
-    "https://www.data.go.kr/data/15074408/openapi.do",
-  );
+  await expect(page.getByText(/한국산업인력공단 공식 데이터/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "contact@exammoa.kr" }).filter({ visible: true }).first()).toHaveAttribute("href", "mailto:contact@exammoa.kr");
 });

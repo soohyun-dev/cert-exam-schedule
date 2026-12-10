@@ -2,6 +2,7 @@ import type { ExamRound, Grade, IsoDate, Period } from "../data/types";
 import { daysBetween } from "./date";
 import { buildRoundGroups, type QualificationRounds, type RoundGroup } from "./roundGroups";
 import { stagesOf } from "./stages";
+import { roundNameOf } from "./roundName";
 
 /**
  * 한 해 회차가 이보다 많으면 상시 시험 종목으로 본다. 정기 시험은 등급마다 1년에 3~5회이고,
@@ -84,7 +85,7 @@ export function registrationsByMonth(groups: RoundGroup[], year: number): Regist
         stage.registrations.map((r) => ({
           key: `${group.key}-${r.uidKey}`,
           groupLabel: group.label,
-          title: `제${group.round.round}회 ${r.label}`,
+          title: `${roundNameOf(group.round.round)} ${r.label}`,
           stageLabel: r.isExtra ? `${stage.label} 추가` : stage.label,
           period: r.period,
           href: seasonPagePath(year, group.grades[0]),

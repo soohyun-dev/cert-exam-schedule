@@ -1,6 +1,7 @@
 import type { ExamRound, IsoDate, Qualification } from "../data/types";
 import { examWindows } from "../schedule/windows";
 import type { FaqItem } from "./faq";
+import { roundTitleOf } from "../schedule/roundName";
 
 const SCHEMA_CONTEXT = "https://schema.org";
 const ORGANIZER = { "@type": "Organization", name: "한국산업인력공단", url: "https://www.q-net.or.kr" } as const;
@@ -25,7 +26,7 @@ export function examEventsJsonLd(qualification: Qualification, rounds: ExamRound
       .map((window) => ({
       "@context": SCHEMA_CONTEXT,
       "@type": "Event",
-      name: `${qualification.name} ${round.year}년 제${round.round}회 ${window.kind}`,
+      name: `${qualification.name} ${roundTitleOf(round.year, round.round)} ${window.kind}`,
       description: `${round.description}. 큐넷 공고 기준, 참고용 일정입니다.`,
       startDate: window.period.start,
       endDate: window.period.end,

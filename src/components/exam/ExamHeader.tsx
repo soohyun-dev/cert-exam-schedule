@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { KakaoShareButton } from "@/components/common/KakaoShareButton";
 import { ShareButton } from "@/components/common/ShareButton";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { PageHeader } from "@/components/ui/headers";
@@ -41,6 +42,7 @@ export function ExamHeader({ qualification, year }: { qualification: Qualificati
             >
               비교하기
             </Link>
+            <KakaoShareButton title={`${name} 시험일정 ${year}`} />
             <ShareButton title={`${name} 시험일정 ${year}`} text={`${name} 원서접수·시험일·합격발표 일정`} />
             <FavoriteButton item={{ slug: qualification.slug, name }} />
           </div>

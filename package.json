@@ -7,7 +7,7 @@
     "dev": "next dev",
     "prebuild": "tsx scripts/copy-fonts.ts",
     "build": "next build",
-    "start": "wrangler dev",
+    "start": "CHOKIDAR_USEPOLLING=1 CHOKIDAR_INTERVAL=5000 wrangler dev",
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",

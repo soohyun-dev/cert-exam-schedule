@@ -7,26 +7,9 @@ import { SITE } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "소개 | 데이터 출처·갱신 주기·면책",
-  description: `${SITE.name}의 데이터 출처(공공데이터포털·한국산업인력공단), 갱신 주기, 면책 안내입니다.`,
+  description: `${SITE.name}의 데이터 출처, 갱신 주기, 면책·개인정보 안내입니다.`,
   path: "/about",
 });
-
-const DATA_SOURCES = [
-  {
-    name: "한국산업인력공단_국가자격 시험일정 조회 서비스",
-    url: "https://www.data.go.kr/data/15074408/openapi.do",
-  },
-  {
-    name: "한국산업인력공단_국가자격 종목 목록 정보",
-    url: "https://www.data.go.kr/data/15003024/openapi.do",
-  },
-  {
-    name: "한국산업인력공단_산업인력 국가기술자격 통계 정보 (응시자 순위)",
-    url: "https://www.data.go.kr/data/15025329/openapi.do",
-  },
-];
-
-const REPOSITORY_URL = "https://github.com/soohyun-dev/cert-exam-schedule";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -53,23 +36,8 @@ export default function AboutPage() {
       <div className="gap-4 space-y-4 lg:columns-2 lg:[&>section]:break-inside-avoid">
         <Section title="데이터 출처">
           <p>
-            모든 일정은 공공데이터포털이 제공하는 한국산업인력공단 공식 API에서
-            가져옵니다. 웹페이지를 수집(크롤링)하지 않습니다.
+            일정과 통계는 공공데이터포털에서 제공하는 한국산업인력공단 공식 데이터를 사용합니다.
           </p>
-          <ul className="list-disc space-y-1 pl-5">
-            {DATA_SOURCES.map((source) => (
-              <li key={source.url}>
-                <a
-                  href={source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={LINK}
-                >
-                  {source.name}
-                </a>
-              </li>
-            ))}
-          </ul>
           <p>
             원본 공고는{" "}
             <a
@@ -85,24 +53,10 @@ export default function AboutPage() {
         </Section>
 
         <Section title="갱신 주기">
+          <p>매일 일정 변경 여부를 확인해 반영합니다. 응시자 순위와 합격률은 연간 통계가 공개되면 반영합니다.</p>
           <p>
-            매일 새벽 4시(한국시간)에 일정 변경 여부를 확인하고, 바뀐 내용이
-            있으면 바로 반영합니다. 변경이 없어도 최소 7일마다 전체 데이터를
-            다시 받습니다.
-          </p>
-          <p>
-            응시자 순위와 합격률은 연간 통계라 한 해가 끝나고 집계가 공개되면
-            반영합니다. 순위는 필기 응시자 기준이며, 필기가 없는 종목은 실기
-            응시자로 셉니다.
-          </p>
-          <p>
-            API 조회에 실패한 경우에는 마지막으로 받은 데이터를 그대로 보여주며,
-            각 페이지 아래에 마지막 갱신 시각을 표시합니다.
-          </p>
-          <p>
-            상태 배지(접수 예정·접수 중·마감·발표 대기·시험 완료)와 D-day는 접속한 순간의
-            한국시간 기준으로 계산합니다. 원서접수는 마감일 당일까지 &lsquo;접수
-            중&rsquo;으로 표시되며, 실제 마감 시각은 큐넷 공고를 확인하세요.
+            상태 배지와 D-day는 접속한 순간의 한국시간 기준입니다. 원서접수는 마감일 당일까지 &lsquo;접수 중&rsquo;으로
+            표시되며, 실제 마감 시각은 큐넷 공고를 확인하세요.
           </p>
         </Section>
 
@@ -142,13 +96,8 @@ export default function AboutPage() {
         <Section title="문의">
           <p>
             잘못된 일정이나 개선 의견은{" "}
-            <a
-              href={`${REPOSITORY_URL}/issues`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={LINK}
-            >
-              GitHub 이슈
+            <a href={`mailto:${SITE.contactEmail}`} className={LINK}>
+              {SITE.contactEmail}
             </a>
             로 알려 주세요.
           </p>

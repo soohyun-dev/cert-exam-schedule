@@ -17,6 +17,11 @@ export const SITE = {
   qnetUrl: "https://www.q-net.or.kr",
   /** 사이트 관련 문의. Cloudflare Email Routing(무료)이 운영자 메일함으로 넘겨 준다 — 개인 주소를 공개하지 않기 위함 */
   contactEmail: "contact@exammoa.kr",
+  /**
+   * 카카오톡 공유용 JavaScript 키. 브라우저에 공개되는 용도의 키이고, 카카오 개발자 콘솔에 등록한 도메인에서만 동작한다.
+   * (공공데이터포털 인증키 같은 비밀 키와 다름)
+   */
+  kakaoJsKey: "c2cc60479c66fc63d65a4c5c880715db",
   /** 광고 자리 표시 여부. 광고를 붙이기 전까지 끈다 (소개 페이지 개인정보 안내도 함께 고칠 것) */
   isAdsEnabled: process.env.NEXT_PUBLIC_ADS_ENABLED === "true",
 };

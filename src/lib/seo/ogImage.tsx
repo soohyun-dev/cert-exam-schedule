@@ -28,10 +28,12 @@ interface OgCardProps {
   eyebrow: string;
   title: string;
   subtitle: string;
+  /** 오른쪽 위 강조 표시 (예: "D-3"). 미리보기 썸네일에서도 읽히게 크게 */
+  badge?: string;
 }
 
 /** 공유 미리보기 카드 */
-export async function renderOgCard({ eyebrow, title, subtitle }: OgCardProps): Promise<ImageResponse> {
+export async function renderOgCard({ eyebrow, title, subtitle, badge }: OgCardProps): Promise<ImageResponse> {
   return new ImageResponse(
     (
       <div
@@ -48,7 +50,14 @@ export async function renderOgCard({ eyebrow, title, subtitle }: OgCardProps): P
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <div style={{ display: "flex", fontSize: 36, color: "#047857" }}>{eyebrow}</div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ display: "flex", fontSize: 36, color: "#047857" }}>{eyebrow}</div>
+            {badge && (
+              <div style={{ display: "flex", padding: "12px 32px", borderRadius: 999, background: "#047857", color: "#ffffff", fontSize: 52 }}>
+                {badge}
+              </div>
+            )}
+          </div>
           <div style={{ display: "flex", flexWrap: "wrap", fontSize: titleFontSize(title), lineHeight: 1.15 }}>{title}</div>
           <div style={{ display: "flex", fontSize: 40, color: "#52525b" }}>{subtitle}</div>
         </div>

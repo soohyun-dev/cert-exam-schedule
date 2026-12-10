@@ -1,4 +1,5 @@
 import { GRADES, PROFESSIONAL_GRADE, type ExamRound, type Grade, type Qualification } from "../data/types";
+import { roundTitleOf } from "./roundName";
 
 export interface QualificationLink {
   name: string;
@@ -51,7 +52,7 @@ export function buildRoundGroups(
     const label = groupLabelOf(qualifications, grades);
     return {
       key: `${round.year}-${round.round}-${hashOf(signature)}`,
-      title: `${label} ${round.year}년 제${round.round}회`,
+      title: `${label} ${roundTitleOf(round.year, round.round)}`,
       label,
       grades,
       round,
