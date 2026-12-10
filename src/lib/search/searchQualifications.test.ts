@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { readFixture } from "@/test/fixtures";
 import { parseQualificationListXml } from "../data/qualifications";
-import { COMMON_ALIASES, searchQualifications, type SearchItem } from "./searchQualifications";
+import { aliasesOf } from "../data/aliases";
+import { searchQualifications, type SearchItem } from "./searchQualifications";
 
 const items: SearchItem[] = parseQualificationListXml(readFixture("jm-list.xml")).map((q) => ({
   name: q.name,
   slug: q.slug,
   grade: q.grade,
-  aliases: COMMON_ALIASES[q.name],
+  aliases: aliasesOf(q.name),
 }));
 
 const names = (query: string, limit?: number) => searchQualifications(items, query, limit).map((i) => i.name);

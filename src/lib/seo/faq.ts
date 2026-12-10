@@ -33,10 +33,11 @@ const REFERENCE_NOTICE = "이 페이지는 큐넷 공고를 모아 보여 주는
  * 데이터에 있는 사실만 문장으로 만든다. "다음 일정"처럼 오늘 날짜에 따라 바뀌는 표현은 쓰지 않는다
  * (페이지는 빌드 때 만들어지고 하루 이상 그대로일 수 있음).
  */
-export function examFaqs(name: string, years: YearSchedule[], stats: FaqStats | null): FaqItem[] {
+export function examFaqs(name: string, years: YearSchedule[], stats: FaqStats | null, aliases: string[] = []): FaqItem[] {
   const target = targetYear(years);
   return [
     ...(target ? scheduleFaqs(name, target) : []),
+    ...(target && aliases.length > 0 ? [aliasFaq(name, aliases, target)] : []),
     { question: `${name} 원서접수는 어디서 하나요?`, answerLines: [REGISTRATION_PLACE, REFERENCE_NOTICE] },
     ...(stats ? passRateFaq(name, stats) : []),
   ];
@@ -66,6 +67,22 @@ function scheduleFaqs(name: string, { year, rounds }: YearSchedule): FaqItem[] {
   ];
   return candidates.filter((faq) => faq.answerLines.length > 0);
 }
+
+/** 줄임말로 찾는 사람을 위한 질문 (예: "정처기 시험일정은 언제인가요?") */
+function aliasFaq(name: string, [alias, ...others]: string[], { year, rounds }: YearSchedule): FaqItem {
+  const also = others.length > 0 ? `(${others.join("·")})` : "";
+  const intro = `${alias}${also}${topicParticle(alias)} ${name}${objectParticle(name)} 줄여 부르는 말입니다.`;
+  const schedule = rounds.length > 0 ? capLines(rounds.flatMap(examLines)) : [`아직 ${year}년 일정이 공고되지 않았습니다.`];
+  return { question: `${alias} ${year}년 시험일정은 언제인가요?`, answerLines: [intro, ...schedule] };
+}
+
+/** 마지막 글자에 받침이 있는지 (한글이 아니면 받침 없음으로 본다) */
+function hasFinalConsonant(word: string): boolean {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  return code >= 0 && code <= 11171 && code % 28 !== 0;
+}
+const topicParticle = (word: string) => (hasFinalConsonant(word) ? "은" : "는");
+const objectParticle = (word: string) => (hasFinalConsonant(word) ? "을" : "를");
 
 function capLines(lines: string[]): string[] {
   if (lines.length <= MAX_SCHEDULE_LINES) return lines;
