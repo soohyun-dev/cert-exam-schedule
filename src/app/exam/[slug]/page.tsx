@@ -90,10 +90,11 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
       <ExamHeader qualification={qualification} year={year} />
       {/*
        * 모바일: 다음 일정 → 회차표·통계 → 캘린더·안내 순서.
-       * lg~xl: 다음 일정·캘린더를 위에 나란히, 회차표는 아래 전체 너비(표가 잘리지 않게).
+       * lg~xl: 다음 일정·캘린더를 위에 나란히, 회차표는 아래 전체 너비(표가 잘리지 않게), 안내는 맨 아래.
+       *   (안내까지 캘린더 옆에 두면 오른쪽만 길어져 다음 일정 카드가 텅 빈 채 늘어난다)
        * 2xl: 왼쪽에 회차표·통계, 오른쪽 열에 다음 일정과 캘린더·안내(스크롤해도 따라옴).
        */}
-      <div className="grid grid-cols-1 gap-8 [grid-template-areas:'next'_'main'_'side'] lg:grid-cols-2 lg:gap-4 lg:[grid-template-areas:'next_side'_'main_main'] 2xl:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-rows-[auto_1fr] 2xl:gap-x-8 2xl:[grid-template-areas:'main_next'_'main_side']">
+      <div className="grid grid-cols-1 gap-8 [grid-template-areas:'next'_'main'_'side'] lg:grid-cols-2 lg:gap-4 lg:[grid-template-areas:'next_side'_'main_main'_'more_more'] 2xl:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-rows-[auto_1fr] 2xl:gap-x-8 2xl:[grid-template-areas:'main_next'_'main_side']">
         <div className="[grid-area:next] lg:*:h-full">
           <NextEventCard rounds={rounds} nextYear={year + 1} />
         </div>
@@ -104,11 +105,16 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
           {stats && <StatsSection name={qualification.name} stats={stats} />}
           <ExamFaq name={qualification.name} faqs={faqs} />
         </div>
-        <aside className="space-y-4 [grid-area:side] 2xl:sticky 2xl:top-8 2xl:self-start" aria-label="캘린더와 안내">
-          <CalendarActions qualificationName={qualification.name} events={calendarEvents} feeds={feeds} stages={stages} renderedOn={renderedOn} />
-          <GradeSeasonLinks grade={qualification.grade} year={year} />
-          <QnetNotice />
-          <AdSlot placement="exam-bottom" />
+        {/* lg~xl에서는 aside를 풀어(contents) 캘린더와 안내를 각자의 칸에 둔다 */}
+        <aside className="space-y-4 [grid-area:side] lg:contents 2xl:sticky 2xl:top-8 2xl:block 2xl:self-start" aria-label="캘린더와 안내">
+          <div className="lg:[grid-area:side]">
+            <CalendarActions qualificationName={qualification.name} events={calendarEvents} feeds={feeds} stages={stages} renderedOn={renderedOn} />
+          </div>
+          <div className="space-y-4 lg:mt-6 lg:[grid-area:more] 2xl:mt-0">
+            <GradeSeasonLinks grade={qualification.grade} year={year} />
+            <QnetNotice />
+            <AdSlot placement="exam-bottom" />
+          </div>
         </aside>
       </div>
       <LastUpdated at={schedule.fetchedAt} />
