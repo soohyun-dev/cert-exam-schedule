@@ -70,8 +70,8 @@ function ShortcutRow({ title, links }: { title: string; links: Shortcut[] }) {
   return (
     <div>
       <h2 className="text-xs font-semibold text-sub">{title}</h2>
-      {/* 모바일 가로 스크롤: 오른쪽 끝을 흐리게 해 더 넘길 수 있음을 보여 준다 */}
-      <ul className="-mx-6 mt-2 flex snap-x gap-2 overflow-x-auto px-6 pb-1 [mask-image:linear-gradient(to_right,black_80%,transparent)] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[mask-image:none]">
+      {/* 모바일 가로 스크롤: 오른쪽 끝을 흐리게 해 더 넘길 수 있음을 보여 준다. 스냅 위치도 카드 여백(scroll-px)에 맞춰 첫 칩이 가장자리에 붙지 않게 */}
+      <ul className="-mx-6 mt-2 flex snap-x scroll-px-6 gap-2 overflow-x-auto px-6 pb-1 [mask-image:linear-gradient(to_right,black_80%,transparent)] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[mask-image:none]">
         {links.map(({ label, href }) => (
           <li key={href} className="shrink-0 snap-start">
             <Link

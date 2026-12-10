@@ -14,6 +14,10 @@ interface KakaoLink {
   webUrl: string;
 }
 
+/** 공유 이미지(OG) 크기. 알려 주지 않으면 카카오톡이 정사각형에 가깝게 잘라 제목·D-day가 잘린다 */
+const OG_IMAGE_WIDTH = 1200;
+const OG_IMAGE_HEIGHT = 630;
+
 export interface KakaoFeed {
   title: string;
   description: string;
@@ -28,7 +32,7 @@ interface KakaoSdk {
   Share: {
     sendDefault(options: {
       objectType: "feed";
-      content: { title: string; description: string; imageUrl: string; link: KakaoLink };
+      content: { title: string; description: string; imageUrl: string; imageWidth: number; imageHeight: number; link: KakaoLink };
       buttons: { title: string; link: KakaoLink }[];
     }): void;
   };
@@ -70,7 +74,7 @@ export async function shareToKakao({ title, description, imageUrl, link, buttonT
   const kakao = await loadKakao();
   kakao.Share.sendDefault({
     objectType: "feed",
-    content: { title, description, imageUrl, link },
+    content: { title, description, imageUrl, imageWidth: OG_IMAGE_WIDTH, imageHeight: OG_IMAGE_HEIGHT, link },
     buttons: [{ title: buttonTitle, link }],
   });
 }
