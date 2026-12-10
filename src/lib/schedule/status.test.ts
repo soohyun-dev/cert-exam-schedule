@@ -59,10 +59,11 @@ describe("상태 배지 – 날짜 경계", () => {
     expect(statusAt(r1, "2026-04-14T00:00:00")).toEqual({ badge: "마감", stage: "실기" });
   });
 
-  it("실기시험 마지막 날 다음 날부터 시험 완료", () => {
+  it("실기시험이 끝나면 최종 발표일(당일 포함)까지 발표 대기, 다음 날부터 시험 완료", () => {
     expect(statusAt(r1, "2026-05-06T23:59:59")).toEqual({ badge: "마감", stage: "실기" });
-    expect(statusAt(r1, "2026-05-07T00:00:00")).toEqual({ badge: "시험 완료", stage: null });
-    expect(statusAt(r1, "2026-06-05T12:00:00")).toEqual({ badge: "시험 완료", stage: null });
+    expect(statusAt(r1, "2026-05-07T00:00:00")).toEqual({ badge: "발표 대기", stage: null });
+    expect(statusAt(r1, "2026-06-05T12:00:00")).toEqual({ badge: "발표 대기", stage: null });
+    expect(statusAt(r1, "2026-06-06T00:00:00")).toEqual({ badge: "시험 완료", stage: null });
   });
 
   it("UTC 기준이면 틀리는 시각: 서울 1/16 08:59(UTC 1/15 23:59)는 이미 마감", () => {
@@ -75,11 +76,18 @@ describe("상태 배지 – 날짜 경계", () => {
     const zero = load("schd-2026-T-jm7780.json").find((r) => r.round === 0)!;
     expect(getRoundStatus(zero, "2026-05-10")).toEqual({ badge: "접수 예정", stage: "실기" });
     expect(getRoundStatus(zero, "2026-05-14")).toEqual({ badge: "접수 중", stage: "실기" });
-    expect(getRoundStatus(zero, "2026-06-25")).toEqual({ badge: "시험 완료", stage: null });
+    expect(getRoundStatus(zero, "2026-06-25").badge).toMatch(/발표 대기|시험 완료/);
+    expect(getRoundStatus(zero, "2026-12-31")).toEqual({ badge: "시험 완료", stage: null });
   });
 
-  it("실기 일정이 없는 회차는 필기시험이 끝나면 시험 완료", () => {
+  it("실기 일정이 없는 회차는 필기시험이 끝나면 필기 발표일까지 발표 대기", () => {
     const round: ExamRound = { ...r1, practicalReg: null, practicalExam: null, finalPass: null };
+    expect(getRoundStatus(round, "2026-03-04")).toEqual({ badge: "발표 대기", stage: null });
+    expect(getRoundStatus(round, "2026-03-12")).toEqual({ badge: "시험 완료", stage: null });
+  });
+
+  it("발표일이 없으면 시험이 끝나는 대로 시험 완료", () => {
+    const round: ExamRound = { ...r1, practicalReg: null, practicalExam: null, finalPass: null, writtenPass: null };
     expect(getRoundStatus(round, "2026-03-04")).toEqual({ badge: "시험 완료", stage: null });
   });
 });

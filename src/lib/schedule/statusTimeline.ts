@@ -1,7 +1,7 @@
 import type { ExamRound, IsoDate } from "../data/types";
 import { addDays } from "./date";
 import { stagesOf } from "./stages";
-import { getRoundStatus, type RoundStatus } from "./status";
+import { getRoundStatus, lastPassDate, type RoundStatus } from "./status";
 
 /** 이 날짜(포함)부터 다음 단계 전날까지의 상태 */
 export interface StatusStep {
@@ -13,7 +13,7 @@ export interface StatusStep {
 const BEGINNING: IsoDate = "0000-01-01";
 
 /**
- * 회차 상태를 날짜 구간으로 미리 계산한다. 상태는 접수·시험 기간의 시작일과 끝난 다음 날에만 바뀌므로
+ * 회차 상태를 날짜 구간으로 미리 계산한다. 상태는 접수·시험 기간의 시작일과 끝난 다음 날, 마지막 발표 다음 날에만 바뀌므로
  * 그 날짜들에서만 계산하면 모든 날짜의 상태와 같다. 브라우저에는 회차 전체 대신 이 짧은 목록만 보낸다
  * (상시 시험 종목은 회차가 40개가 넘어 페이지가 수백 KB가 됐다).
  */
@@ -35,7 +35,9 @@ export function statusOn(timeline: StatusStep[], today: IsoDate): RoundStatus {
 
 function changeDates(round: ExamRound): IsoDate[] {
   const periods = stagesOf(round).flatMap((stage) => [...stage.registrations.map((r) => r.period), ...(stage.exam ? [stage.exam] : [])]);
-  return [...new Set(periods.flatMap((p) => [p.start, addDays(p.end, 1)]))].sort();
+  const pass = lastPassDate(round);
+  const dates = [...periods.flatMap((p) => [p.start, addDays(p.end, 1)]), ...(pass ? [addDays(pass, 1)] : [])];
+  return [...new Set(dates)].sort();
 }
 
 const isSameStatus = (a: RoundStatus, b: RoundStatus) => a.badge === b.badge && a.stage === b.stage && Boolean(a.extra) === Boolean(b.extra);
