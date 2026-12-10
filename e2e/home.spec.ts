@@ -71,3 +71,11 @@ test.describe("메인", () => {
     await expect(page.getByText("에 맞는 종목이 없습니다")).toBeVisible();
   });
 });
+
+test("합격발표 당일에는 홈 맨 위에 발표 배너", async ({ page }) => {
+  // 기사 1회 최종 합격발표 06.05
+  await openHomeAt(page, "2026-06-05T10:00:00");
+  const banner = page.getByRole("region", { name: "오늘 합격발표" });
+  await expect(banner).toContainText("기사·산업기사 2026년 제1회 최종 합격발표");
+  await expect(banner.getByRole("link", { name: /큐넷에서 확인/ })).toHaveAttribute("href", /q-net\.or\.kr/);
+});
