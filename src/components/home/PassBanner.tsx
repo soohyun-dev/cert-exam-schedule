@@ -14,23 +14,27 @@ export function PassBanner({ announcements }: { announcements: PassAnnouncement[
   const rest = announcements.length - shown.length;
 
   return (
-    <section aria-label="오늘 합격발표" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card bg-brand-soft px-5 py-4">
+    <section
+      aria-label="오늘 합격발표"
+      className="flex flex-col gap-3 rounded-card bg-brand-soft p-4 sm:flex-row sm:items-center sm:gap-4 sm:px-5"
+    >
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold text-brand-strong">오늘 합격발표</p>
-        <ul className="mt-1 space-y-0.5 text-[15px] font-semibold">
+        <p className="text-sm font-bold text-brand-strong">오늘 합격발표 {announcements.length}건</p>
+        {/* 모바일에서도 한 건이 한 줄: 오늘 발표라 연도는 빼고, 넘치면 말줄임 */}
+        <ul className="mt-1.5 space-y-1 text-[15px] font-semibold">
           {shown.map(({ group, label }) => (
-            <li key={`${group.key}-${label}`}>
-              {group.title} {label}
+            <li key={`${group.key}-${label}`} className="truncate">
+              {group.label} 제{group.round.round}회 <span className="text-sub">{label}</span>
             </li>
           ))}
         </ul>
-        {rest > 0 && <p className="mt-0.5 text-sm text-sub">외 {rest}건</p>}
+        {rest > 0 && <p className="mt-1 text-sm text-sub">외 {rest}건</p>}
       </div>
       <a
         href={SITE.qnetUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="press shrink-0 rounded-full bg-brand px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-strong"
+        className="press shrink-0 rounded-full bg-brand px-4 py-2.5 text-center text-sm font-bold text-white hover:bg-brand-strong"
       >
         큐넷에서 확인 ↗
       </a>
