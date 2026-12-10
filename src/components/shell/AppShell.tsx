@@ -30,9 +30,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SidebarSeasonLinks />
           <SidebarDirectory qualifications={getQualifications()} />
         </nav>
-        <p className="border-t border-line px-5 py-4 text-[11px] leading-relaxed text-sub">
-          공공데이터포털 · 한국산업인력공단 데이터. 큐넷 공고 기준, 참고용.
-        </p>
+        <div className="space-y-1 border-t border-line px-5 py-4 text-[11px] leading-relaxed text-sub">
+          <p>공공데이터포털 · 한국산업인력공단 데이터. 큐넷 공고 기준, 참고용.</p>
+          <p>
+            관련 문의:{" "}
+            <a href={`mailto:${SITE.contactEmail}`} className="font-semibold text-ink hover:underline">
+              {SITE.contactEmail}
+            </a>
+          </p>
+        </div>
       </SidebarPanel>
 
       <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-white/95 px-5 backdrop-blur lg:hidden">
