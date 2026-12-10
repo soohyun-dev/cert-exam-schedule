@@ -34,7 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <p>공공데이터포털 · 한국산업인력공단 데이터. 큐넷 공고 기준, 참고용.</p>
           <p>
             관련 문의:{" "}
-            <a href={`mailto:${SITE.contactEmail}`} className="font-semibold text-ink hover:underline">
+            <a href={`mailto:${SITE.contactEmail}`} className="hover:underline">
               {SITE.contactEmail}
             </a>
           </p>
