@@ -57,9 +57,10 @@ docs/API.md         API 실제 동작 기록
 - 연도별 시험일정(`/schedule/[year]`, `/schedule/[year]/[grade]`): 스냅샷의 해(작년·올해·내년)마다 만든다. `schedule/season.ts`가 정기 회차 묶음과 상시 시험 종목(한 해 8회 이상)을 나누고, 공고 전 등급은 전년도 일정을 "참고"로 표시함. E2E는 연도를 하드코딩하지 말고 메인 링크를 따라감.
 - 지난해 보관: 매일 확인은 올해·내년만 하고, 해가 바뀌면 작년 일정은 API 호출 없이 예전 스냅샷에서 옮김(`refresh.ts`의 `ARCHIVED_PAST_YEARS = 1`). 종목 페이지·메인·달력은 계속 올해·내년만 보여 줌.
 - 정적 생성: 페이지·`/api/ics/[slug]` 피드·종목별 OG 이미지 모두 `generateStaticParams` + `dynamicParams = false`로 빌드 때 만든다. 정적 내보내기라 라우트 핸들러·메타데이터 파일(아이콘·robots·sitemap·OG)은 `dynamic = "force-static"`이 필요하고, 요청을 읽는 기능(쿠키·헤더·검색 파라미터 서버 처리·ISR·미들웨어)은 쓸 수 없음. 응답 헤더(Content-Type·캐시)는 라우트가 아니라 `public/_headers`에서 정함.
+- 본문 글꼴: Pretendard 동적 서브셋을 `scripts/copy-fonts.ts`가 dev·build 전에 `public/fonts/pretendard-<버전>/`로 복사(저장소 제외)하고, layout이 화면을 막지 않게 불러옴(`lib/brand/fontAssets.ts`). CSS 번들에 글꼴 선언을 import하지 말 것(첫 화면을 막는 CSS가 3배가 됨).
 - 클라이언트에서 그리는 영역(오늘 날짜 필요)은 자리표시를 실제와 같은 크기로 잡아 CLS를 막는다. 밝은 화면만 지원함(다크 모드 없음, `dark:` 클래스 쓰지 말 것). 로고는 `src/lib/brand/logo.ts`의 SVG 하나를 헤더·아이콘·OG 이미지가 같이 씀.
 - 디자인 시스템(자체 제작, 특정 서비스 UI·폰트·로고를 복제하지 않음): 색은 `globals.css` `@theme` 토큰만 씀 — `ink/sub/faint/line/canvas`, 민트·초록 `brand/brand-strong/brand-soft/brand-bright`, `info/warn/bad`(+`-soft`). Tailwind 기본 회색·색상 팔레트(zinc, emerald 등)를 직접 쓰지 말 것. `faint`는 장식 전용(글자에 쓰면 대비 부족).
-  - 카드: 테두리 없는 `rounded-card bg-white`, 배경 `canvas`. 숫자는 `num` 유틸리티, 로딩은 `skeleton`, 등장은 `animate-rise`, 누름은 `press`(버튼은 전역 적용).
+  - 카드: 테두리 없는 `rounded-card bg-white`, 배경 `canvas`. 숫자는 `num` 유틸리티, 로딩은 `skeleton`, 등장은 `animate-rise`(투명도 변화 없이 살짝 올라오기만: 투명에서 시작하면 LCP가 늦어짐), 누름은 `press`(버튼은 전역 적용).
   - 틀: `components/shell/AppShell`(데스크톱 왼쪽 사이드바 + 전체 너비 본문, 모바일 상단 바 + 하단 탭바). 모바일은 상단 바 메뉴 버튼으로 같은 사이드바를 서랍으로 엶(`SidebarPanel`, 내용을 두 번 그리지 않음). 페이지 제목은 `components/ui/headers`의 `PageHeader`, 섹션 제목은 `SectionHeader`.
   - 모바일 화면 밖 끌림 방지: html/body `overscroll-behavior-y: none`.
 - 캘린더 구독: 전체 피드 `/api/ics/[slug]` + 단계별 피드 `/api/ics-stage/[slug]/[stage]`(단계가 둘 이상인 종목만). 일정마다 `X-EXAMMOA-ROUND`·`X-EXAMMOA-STAGE`를 적고, "원하는 회차만 받기"는 브라우저가 전체 피드를 받아 `filterIcsEvents`로 고른 것만 남긴 파일을 만든다(정적 호스팅이라 회차 조합별 구독 주소는 만들 수 없음, 자동 갱신 안 됨).

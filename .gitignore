@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# 빌드 전에 node_modules에서 복사하는 글꼴 (scripts/copy-fonts.ts)
+/public/fonts/
+
 # production
 /build
 

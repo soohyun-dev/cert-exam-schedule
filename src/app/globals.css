@@ -46,13 +46,15 @@
     }
   }
 
+  /*
+   * 투명도는 바꾸지 않는다: 처음에 투명하면 브라우저가 0.4초 뒤에야 "가장 큰 요소가 그려졌다"(LCP)고 기록해
+   * 검색엔진 속도 점수가 크게 떨어진다 (Lighthouse 모바일 80대 → 95 이상).
+   */
   @keyframes rise {
     from {
-      opacity: 0;
       transform: translateY(6px);
     }
     to {
-      opacity: 1;
       transform: none;
     }
   }

@@ -5,6 +5,10 @@
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 
+# 버전이 붙은 폴더에 복사한 본문 글꼴 (scripts/copy-fonts.ts)
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # 캘린더 구독 피드 (구독 앱이 하루 1번 새로 받음)
 /api/ics/*
   Content-Type: text/calendar; charset=utf-8

@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "tsx scripts/copy-fonts.ts",
     "dev": "next dev",
+    "prebuild": "tsx scripts/copy-fonts.ts",
     "build": "next build",
     "start": "wrangler dev",
     "lint": "eslint",

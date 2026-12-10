@@ -3,8 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { siteVerification } from "@/lib/seo/verification";
 import { SITE } from "@/lib/site";
-// Pretendard(OFL): 쓰는 글자 범위의 조각 파일만 받는 동적 서브셋
-import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+import { fontStylesheetHref } from "@/lib/brand/fontAssets";
 import "./globals.css";
 
 // 브랜드 이름에 없는 핵심 검색어("자격증 시험일정")를 메인 제목에 둔다
@@ -31,9 +30,32 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className="antialiased">
+      <head>
+        <FontStylesheet />
+      </head>
       <body>
         <AppShell>{children}</AppShell>
       </body>
     </html>
+  );
+}
+
+const FONT_LINK_ID = "font-stylesheet";
+
+/**
+ * 글꼴 CSS를 화면을 막지 않게 불러온다: media="print"로 받아 두고, 다 받으면 화면에 적용한다.
+ * 받기 전에는 시스템 글꼴로 먼저 보인다(글꼴 선언도 font-display: swap). 스크립트가 꺼져 있으면 noscript가 바로 적용.
+ */
+function FontStylesheet() {
+  const href = fontStylesheetHref();
+  const applyWhenLoaded = `(function(l){if(!l)return;var a=function(){l.media="all"};if(l.sheet)a();else l.addEventListener("load",a)})(document.getElementById("${FONT_LINK_ID}"))`;
+  return (
+    <>
+      <link id={FONT_LINK_ID} rel="stylesheet" href={href} media="print" />
+      <script dangerouslySetInnerHTML={{ __html: applyWhenLoaded }} />
+      <noscript>
+        <link rel="stylesheet" href={href} />
+      </noscript>
+    </>
   );
 }

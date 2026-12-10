@@ -27,7 +27,7 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
             aria-selected={isSelected}
             onClick={() => onChange(option.value)}
             className={`flex-1 rounded-xl px-2 py-2 text-sm font-semibold transition-all ${
-              isSelected ? "bg-white text-ink shadow-[0_1px_3px_rgba(16,24,20,0.12)]" : "text-sub hover:text-ink"
+              isSelected ? "bg-white text-ink shadow-[0_1px_3px_rgba(16,24,20,0.12)]" : "text-ink/70 hover:text-ink"
             }`}
           >
             {option.label}
