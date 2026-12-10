@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "refreshedAt": "2026-12-09T02:02:10.478Z",
-  "checkedAt": "2026-12-09T04:02:23.647Z",
-  "pairRefreshedAt": {"2026":"2026-12-08T11:57:20.658Z","2027":"2026-12-08T11:57:20.658Z","S:2026":"2026-12-09T02:02:10.478Z","S:2027":"2026-12-09T02:02:10.478Z"},
+  "refreshedAt": "2026-12-10T08:07:29.731Z",
+  "checkedAt": "2026-12-10T08:07:29.731Z",
+  "pairRefreshedAt": {"2026":"2026-12-10T08:07:29.731Z","2027":"2026-12-08T11:57:20.658Z","S:2026":"2026-12-10T08:07:29.731Z","S:2027":"2026-12-10T08:07:29.731Z"},
   "years": [2026,2027],
-  "yearDigests": {"2026":"ebe0adf29a61c9a5","2027":"830fc69eaf1ca653","S:2026":"2d8d29bc8bfe318d","S:2027":"5af8c70398c70b74"},
+  "yearDigests": {"2026":"a5a1b4fa98d24339","2027":"830fc69eaf1ca653","S:2026":"d785f91353c29ec8","S:2027":"5b4020167bb849f9"},
   "qualifications": [
     {"jmCd":"0752","name":"가스기술사","slug":"가스기술사","grade":"기술사","field":"안전관리","subField":"안전관리"},
     {"jmCd":"0080","name":"건설기계기술사","slug":"건설기계기술사","grade":"기술사","field":"기계","subField":"기계장비설비.설치"},
@@ -4419,7 +4419,7 @@
         {"year":2026,"round":37,"description":"국가기술자격 기능사 (2026년도 제37회)","writtenReg":{"start":"2026-11-17","end":"2026-11-18"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-23","end":"2026-11-27"},"writtenPass":"2026-11-23","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":38,"description":"국가기술자격 기능사 (2026년도 제38회)","writtenReg":{"start":"2026-11-24","end":"2026-11-25"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-30","end":"2026-12-04"},"writtenPass":"2026-11-30","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":39,"description":"국가기술자격 기능사 (2026년도 제39회)","writtenReg":{"start":"2026-12-01","end":"2026-12-02"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-07","end":"2026-12-11"},"writtenPass":"2026-12-07","practicalReg":null,"practicalExam":null,"finalPass":null},
-        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-09"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
+        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-08"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":41,"description":"국가기술자격 기능사 (2026년도 제41회)","writtenReg":{"start":"2026-12-15","end":"2026-12-16"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-21","end":"2026-12-23"},"writtenPass":"2026-12-21","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] },
       "2027": { "rounds": [
@@ -4514,7 +4514,7 @@
         {"year":2026,"round":37,"description":"국가기술자격 기능사 (2026년도 제37회)","writtenReg":{"start":"2026-11-17","end":"2026-11-18"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-23","end":"2026-11-27"},"writtenPass":"2026-11-23","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":38,"description":"국가기술자격 기능사 (2026년도 제38회)","writtenReg":{"start":"2026-11-24","end":"2026-11-25"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-30","end":"2026-12-04"},"writtenPass":"2026-11-30","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":39,"description":"국가기술자격 기능사 (2026년도 제39회)","writtenReg":{"start":"2026-12-01","end":"2026-12-02"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-07","end":"2026-12-11"},"writtenPass":"2026-12-07","practicalReg":null,"practicalExam":null,"finalPass":null},
-        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-09"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
+        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-08"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":41,"description":"국가기술자격 기능사 (2026년도 제41회)","writtenReg":{"start":"2026-12-15","end":"2026-12-16"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-21","end":"2026-12-23"},"writtenPass":"2026-12-21","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] },
       "2027": { "rounds": [
@@ -4576,7 +4576,7 @@
         {"year":2026,"round":37,"description":"국가기술자격 기능사 (2026년도 제37회)","writtenReg":{"start":"2026-11-17","end":"2026-11-18"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-23","end":"2026-11-27"},"writtenPass":"2026-11-23","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":38,"description":"국가기술자격 기능사 (2026년도 제38회)","writtenReg":{"start":"2026-11-24","end":"2026-11-25"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-30","end":"2026-12-04"},"writtenPass":"2026-11-30","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":39,"description":"국가기술자격 기능사 (2026년도 제39회)","writtenReg":{"start":"2026-12-01","end":"2026-12-02"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-07","end":"2026-12-11"},"writtenPass":"2026-12-07","practicalReg":null,"practicalExam":null,"finalPass":null},
-        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-09"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
+        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-08"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":41,"description":"국가기술자격 기능사 (2026년도 제41회)","writtenReg":{"start":"2026-12-15","end":"2026-12-16"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-21","end":"2026-12-23"},"writtenPass":"2026-12-21","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] },
       "2027": { "rounds": [
@@ -4624,7 +4624,7 @@
         {"year":2026,"round":37,"description":"국가기술자격 기능사 (2026년도 제37회)","writtenReg":{"start":"2026-11-17","end":"2026-11-18"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-23","end":"2026-11-27"},"writtenPass":"2026-11-23","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":38,"description":"국가기술자격 기능사 (2026년도 제38회)","writtenReg":{"start":"2026-11-24","end":"2026-11-25"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-30","end":"2026-12-04"},"writtenPass":"2026-11-30","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":39,"description":"국가기술자격 기능사 (2026년도 제39회)","writtenReg":{"start":"2026-12-01","end":"2026-12-02"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-07","end":"2026-12-11"},"writtenPass":"2026-12-07","practicalReg":null,"practicalExam":null,"finalPass":null},
-        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-09"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
+        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-08"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":41,"description":"국가기술자격 기능사 (2026년도 제41회)","writtenReg":{"start":"2026-12-15","end":"2026-12-16"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-21","end":"2026-12-23"},"writtenPass":"2026-12-21","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] },
       "2027": { "rounds": [
@@ -4709,7 +4709,7 @@
         {"year":2026,"round":37,"description":"국가기술자격 기능사 (2026년도 제37회)","writtenReg":{"start":"2026-11-17","end":"2026-11-18"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-23","end":"2026-11-27"},"writtenPass":"2026-11-23","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":38,"description":"국가기술자격 기능사 (2026년도 제38회)","writtenReg":{"start":"2026-11-24","end":"2026-11-25"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-30","end":"2026-12-04"},"writtenPass":"2026-11-30","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":39,"description":"국가기술자격 기능사 (2026년도 제39회)","writtenReg":{"start":"2026-12-01","end":"2026-12-02"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-07","end":"2026-12-11"},"writtenPass":"2026-12-07","practicalReg":null,"practicalExam":null,"finalPass":null},
-        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-09"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
+        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-08"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":41,"description":"국가기술자격 기능사 (2026년도 제41회)","writtenReg":{"start":"2026-12-15","end":"2026-12-16"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-21","end":"2026-12-23"},"writtenPass":"2026-12-21","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] },
       "2027": { "rounds": [
@@ -4756,7 +4756,7 @@
         {"year":2026,"round":37,"description":"국가기술자격 기능사 (2026년도 제37회)","writtenReg":{"start":"2026-11-17","end":"2026-11-18"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-23","end":"2026-11-27"},"writtenPass":"2026-11-23","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":38,"description":"국가기술자격 기능사 (2026년도 제38회)","writtenReg":{"start":"2026-11-24","end":"2026-11-25"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-30","end":"2026-12-04"},"writtenPass":"2026-11-30","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":39,"description":"국가기술자격 기능사 (2026년도 제39회)","writtenReg":{"start":"2026-12-01","end":"2026-12-02"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-07","end":"2026-12-11"},"writtenPass":"2026-12-07","practicalReg":null,"practicalExam":null,"finalPass":null},
-        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-09"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
+        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-08"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":41,"description":"국가기술자격 기능사 (2026년도 제41회)","writtenReg":{"start":"2026-12-15","end":"2026-12-16"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-21","end":"2026-12-23"},"writtenPass":"2026-12-21","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] },
       "2027": { "rounds": [
@@ -4803,7 +4803,7 @@
         {"year":2026,"round":37,"description":"국가기술자격 기능사 (2026년도 제37회)","writtenReg":{"start":"2026-11-17","end":"2026-11-18"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-23","end":"2026-11-27"},"writtenPass":"2026-11-23","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":38,"description":"국가기술자격 기능사 (2026년도 제38회)","writtenReg":{"start":"2026-11-24","end":"2026-11-25"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-30","end":"2026-12-04"},"writtenPass":"2026-11-30","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":39,"description":"국가기술자격 기능사 (2026년도 제39회)","writtenReg":{"start":"2026-12-01","end":"2026-12-02"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-07","end":"2026-12-11"},"writtenPass":"2026-12-07","practicalReg":null,"practicalExam":null,"finalPass":null},
-        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-09"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
+        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-08"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":41,"description":"국가기술자격 기능사 (2026년도 제41회)","writtenReg":{"start":"2026-12-15","end":"2026-12-16"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-21","end":"2026-12-23"},"writtenPass":"2026-12-21","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] },
       "2027": { "rounds": [
@@ -4850,7 +4850,7 @@
         {"year":2026,"round":37,"description":"국가기술자격 기능사 (2026년도 제37회)","writtenReg":{"start":"2026-11-17","end":"2026-11-18"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-23","end":"2026-11-27"},"writtenPass":"2026-11-23","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":38,"description":"국가기술자격 기능사 (2026년도 제38회)","writtenReg":{"start":"2026-11-24","end":"2026-11-25"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-30","end":"2026-12-04"},"writtenPass":"2026-11-30","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":39,"description":"국가기술자격 기능사 (2026년도 제39회)","writtenReg":{"start":"2026-12-01","end":"2026-12-02"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-07","end":"2026-12-11"},"writtenPass":"2026-12-07","practicalReg":null,"practicalExam":null,"finalPass":null},
-        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-09"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
+        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-08"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":41,"description":"국가기술자격 기능사 (2026년도 제41회)","writtenReg":{"start":"2026-12-15","end":"2026-12-16"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-21","end":"2026-12-23"},"writtenPass":"2026-12-21","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] },
       "2027": { "rounds": [
@@ -4961,7 +4961,7 @@
         {"year":2026,"round":37,"description":"국가기술자격 기능사 (2026년도 제37회)","writtenReg":{"start":"2026-11-17","end":"2026-11-18"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-23","end":"2026-11-27"},"writtenPass":"2026-11-23","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":38,"description":"국가기술자격 기능사 (2026년도 제38회)","writtenReg":{"start":"2026-11-24","end":"2026-11-25"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-30","end":"2026-12-04"},"writtenPass":"2026-11-30","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":39,"description":"국가기술자격 기능사 (2026년도 제39회)","writtenReg":{"start":"2026-12-01","end":"2026-12-02"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-07","end":"2026-12-11"},"writtenPass":"2026-12-07","practicalReg":null,"practicalExam":null,"finalPass":null},
-        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-09"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
+        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-08"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":41,"description":"국가기술자격 기능사 (2026년도 제41회)","writtenReg":{"start":"2026-12-15","end":"2026-12-16"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-21","end":"2026-12-23"},"writtenPass":"2026-12-21","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] },
       "2027": { "rounds": [
@@ -5019,7 +5019,7 @@
         {"year":2026,"round":37,"description":"국가기술자격 기능사 (2026년도 제37회)","writtenReg":{"start":"2026-11-17","end":"2026-11-18"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-23","end":"2026-11-27"},"writtenPass":"2026-11-23","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":38,"description":"국가기술자격 기능사 (2026년도 제38회)","writtenReg":{"start":"2026-11-24","end":"2026-11-25"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-30","end":"2026-12-04"},"writtenPass":"2026-11-30","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":39,"description":"국가기술자격 기능사 (2026년도 제39회)","writtenReg":{"start":"2026-12-01","end":"2026-12-02"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-07","end":"2026-12-11"},"writtenPass":"2026-12-07","practicalReg":null,"practicalExam":null,"finalPass":null},
-        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-09"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
+        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-08"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":41,"description":"국가기술자격 기능사 (2026년도 제41회)","writtenReg":{"start":"2026-12-15","end":"2026-12-16"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-21","end":"2026-12-23"},"writtenPass":"2026-12-21","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] },
       "2027": { "rounds": [
@@ -5066,7 +5066,7 @@
         {"year":2026,"round":37,"description":"국가기술자격 기능사 (2026년도 제37회)","writtenReg":{"start":"2026-11-17","end":"2026-11-18"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-23","end":"2026-11-27"},"writtenPass":"2026-11-23","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":38,"description":"국가기술자격 기능사 (2026년도 제38회)","writtenReg":{"start":"2026-11-24","end":"2026-11-25"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-30","end":"2026-12-04"},"writtenPass":"2026-11-30","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":39,"description":"국가기술자격 기능사 (2026년도 제39회)","writtenReg":{"start":"2026-12-01","end":"2026-12-02"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-07","end":"2026-12-11"},"writtenPass":"2026-12-07","practicalReg":null,"practicalExam":null,"finalPass":null},
-        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-09"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
+        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-08"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":41,"description":"국가기술자격 기능사 (2026년도 제41회)","writtenReg":{"start":"2026-12-15","end":"2026-12-16"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-21","end":"2026-12-23"},"writtenPass":"2026-12-21","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] },
       "2027": { "rounds": [
@@ -5122,7 +5122,7 @@
         {"year":2026,"round":37,"description":"국가기술자격 기능사 (2026년도 제37회)","writtenReg":{"start":"2026-11-17","end":"2026-11-18"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-23","end":"2026-11-27"},"writtenPass":"2026-11-23","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":38,"description":"국가기술자격 기능사 (2026년도 제38회)","writtenReg":{"start":"2026-11-24","end":"2026-11-25"},"writtenRegExtra":null,"writtenExam":{"start":"2026-11-30","end":"2026-12-04"},"writtenPass":"2026-11-30","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":39,"description":"국가기술자격 기능사 (2026년도 제39회)","writtenReg":{"start":"2026-12-01","end":"2026-12-02"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-07","end":"2026-12-11"},"writtenPass":"2026-12-07","practicalReg":null,"practicalExam":null,"finalPass":null},
-        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-09"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
+        {"year":2026,"round":40,"description":"국가기술자격 기능사 (2026년도 제40회)","writtenReg":{"start":"2026-12-08","end":"2026-12-08"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-14","end":"2026-12-18"},"writtenPass":"2026-12-14","practicalReg":null,"practicalExam":null,"finalPass":null},
         {"year":2026,"round":41,"description":"국가기술자격 기능사 (2026년도 제41회)","writtenReg":{"start":"2026-12-15","end":"2026-12-16"},"writtenRegExtra":null,"writtenExam":{"start":"2026-12-21","end":"2026-12-23"},"writtenPass":"2026-12-21","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] },
       "2027": { "rounds": [
@@ -5405,7 +5405,6 @@
     },
     "9640": {
       "2026": { "rounds": [
-        {"year":2026,"round":43,"description":"전문자격 (2026년도 43회)","writtenReg":{"start":"2026-02-02","end":"2026-03-06"},"writtenRegExtra":null,"writtenExam":{"start":"2026-03-14","end":"2026-03-14"},"writtenPass":"2026-04-15","practicalReg":{"start":"2026-05-11","end":"2026-06-05"},"practicalExam":{"start":"2026-06-13","end":"2026-06-13"},"finalPass":"2026-10-14","stages":[{"label":"1차","reg":{"start":"2026-02-02","end":"2026-03-06"},"exam":{"start":"2026-03-14","end":"2026-03-14"},"pass":"2026-04-15"},{"label":"2차","reg":{"start":"2026-05-11","end":"2026-06-05"},"exam":{"start":"2026-06-13","end":"2026-06-13"},"pass":"2026-10-14"}]}
       ] },
       "2027": { "rounds": [
       ] }
@@ -5849,6 +5848,7 @@
         {"year":2026,"round":63,"description":"전문자격 (2026년도 63회)","writtenReg":{"start":"2026-01-12","end":"2026-01-16"},"writtenRegExtra":null,"writtenExam":{"start":"2026-02-28","end":"2026-02-28"},"writtenPass":"2026-03-25","practicalReg":{"start":"2026-04-20","end":"2026-04-24"},"practicalExam":{"start":"2026-07-31","end":"2026-08-01"},"finalPass":"2026-10-28","stages":[{"label":"1차","reg":{"start":"2026-01-12","end":"2026-01-16"},"exam":{"start":"2026-02-28","end":"2026-02-28"},"pass":"2026-03-25"},{"label":"2차","reg":{"start":"2026-04-20","end":"2026-04-24"},"exam":{"start":"2026-07-31","end":"2026-08-01"},"pass":"2026-10-28"}]}
       ] },
       "2027": { "rounds": [
+        {"year":2027,"round":64,"description":"전문자격 (2027년도 64회)","writtenReg":{"start":"2027-01-11","end":"2027-01-15"},"writtenRegExtra":null,"writtenExam":{"start":"2027-02-27","end":"2027-02-27"},"writtenPass":"2027-03-31","practicalReg":{"start":"2027-04-19","end":"2027-04-23"},"practicalExam":{"start":"2027-07-30","end":"2027-07-31"},"finalPass":"2027-10-27","stages":[{"label":"1차","reg":{"start":"2027-01-11","end":"2027-01-15"},"exam":{"start":"2027-02-27","end":"2027-02-27"},"pass":"2027-03-31"},{"label":"2차","reg":{"start":"2027-04-19","end":"2027-04-23"},"exam":{"start":"2027-07-30","end":"2027-07-31"},"pass":"2027-10-27"}]}
       ] }
     },
     "9738": {
