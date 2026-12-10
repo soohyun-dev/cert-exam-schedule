@@ -63,7 +63,7 @@ docs/API.md         API 실제 동작 기록
   - 카드: 테두리 없는 `rounded-card bg-white`, 배경 `canvas`. 숫자는 `num` 유틸리티, 로딩은 `skeleton`, 등장은 `animate-rise`(투명도 변화 없이 살짝 올라오기만: 투명에서 시작하면 LCP가 늦어짐), 누름은 `press`(버튼은 전역 적용).
   - 틀: `components/shell/AppShell`(데스크톱 왼쪽 사이드바 + 전체 너비 본문, 모바일 상단 바 + 하단 탭바). 모바일은 상단 바 메뉴 버튼으로 같은 사이드바를 서랍으로 엶(`SidebarPanel`, 내용을 두 번 그리지 않음). 페이지 제목은 `components/ui/headers`의 `PageHeader`, 섹션 제목은 `SectionHeader`.
   - 모바일 화면 밖 끌림 방지: html/body `overscroll-behavior-y: none`.
-- 캘린더 구독: 전체 피드 `/api/ics/[slug]` + 단계별 피드 `/api/ics-stage/[slug]/[stage]`(단계가 둘 이상인 종목만). 일정마다 `X-EXAMMOA-ROUND`·`X-EXAMMOA-STAGE`를 적고, "원하는 회차만 받기"는 브라우저가 전체 피드를 받아 `filterIcsEvents`로 고른 것만 남긴 파일을 만든다(정적 호스팅이라 회차 조합별 구독 주소는 만들 수 없음, 자동 갱신 안 됨).
+- 캘린더 구독: 범위(회차·단계)를 먼저 고르면 그 범위의 정적 피드를 연다. 전체 `/api/ics/[slug]`, 단계만 `/api/ics-stage/[slug]/[stage]`(단계 2개 이상), 회차(+단계 또는 "전체") `/api/ics-round/[slug]/[round]/[stage]`(회차 2개 이상, 끝난 회차도 생성해 구독 주소 유지). 주소 규칙은 `lib/calendar/feeds.ts`. 여러 회차를 섞는 것은 정적 주소로 못 만들어 "여러 회차를 골라 파일로 받기"(브라우저가 전체 피드를 `filterIcsEvents`로 걸러 파일 저장, 자동 갱신 안 됨). 회차 피드는 약 3,700개 파일이라 무료 한도(2만) 여유를 볼 것.
 - 즐겨찾기(내 종목): `lib/favorites` — localStorage(`cert-exam-schedule:favorites:v1`)에만 저장, 서버 전송 없음. 일정은 정적 색인 `/api/favorite-schedules`를 즐겨찾기가 있을 때만 받음.
 - 데이터 확인 시각: 스냅샷 `checkedAt`(변경 없어도 매일 확인 성공 시 갱신) → 메인 배지·데이터 상태 카드. 기록이 없으면 `refreshedAt`.
 - 커서: 버튼·탭·summary의 손가락 커서와 비활성 버튼의 금지 커서는 `globals.css`에서 전역으로 줌. 요소마다 `cursor-pointer`를 붙이지 말 것.
