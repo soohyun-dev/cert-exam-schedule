@@ -6,8 +6,6 @@ import { getRanking } from "@/lib/data/repository";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { RANKING_TOPICS, TOPIC_TOP_COUNT } from "@/lib/stats/topics";
 
-const STATS_SOURCE_URL = "https://www.data.go.kr/data/15025329/openapi.do";
-
 export function generateMetadata() {
   const ranking = getRanking();
   const yearLabel = ranking ? `${ranking.year} ` : "";
@@ -57,16 +55,7 @@ export default function RankingPage() {
       )}
 
       <p className="text-xs text-sub">
-        출처:{" "}
-        <a
-          href={STATS_SOURCE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline"
-        >
-          한국산업인력공단 국가기술자격 통계
-        </a>
-        . 연간 집계로, 한 해가 끝난 뒤 공개됩니다.
+        출처: 한국산업인력공단 국가기술자격 통계(공공데이터포털). 연간 집계로, 한 해가 끝난 뒤 공개됩니다.
       </p>
       {ranking && <LastUpdated at={ranking.refreshedAt} />}
     </div>
