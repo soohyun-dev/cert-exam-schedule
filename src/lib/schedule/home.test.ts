@@ -3,7 +3,7 @@ import { readFixture } from "@/test/fixtures";
 import { normalizeRounds, parseScheduleJson } from "../data/schedule";
 import type { Qualification } from "../data/types";
 import { addDays, monthRangeOf } from "./date";
-import { examStateOf, examsThisMonth, openRegistrations, splitExamsByState, upcomingRegistrations } from "./home";
+import { examStateOf, examsThisMonth, openRegistrations, passAnnouncementsOn, splitExamsByState, upcomingRegistrations } from "./home";
 import { buildRoundGroups } from "./roundGroups";
 
 const roundsOf = (fixture: string) => normalizeRounds(parseScheduleJson(readFixture(fixture)).items);
@@ -99,3 +99,13 @@ describe("date helpers", () => {
     expect(addDays("2026-01-31", 30)).toBe("2026-03-02");
   });
 });
+
+describe("passAnnouncementsOn", () => {
+  it("오늘이 발표일인 회차와 발표 이름", () => {
+    // 기사 1회 최종 합격발표 06.05
+    const today = passAnnouncementsOn(groups, "2026-06-05");
+    expect(today.map((a) => `${a.group.title} ${a.label}`)).toContain("기사 2026년 제1회 최종 합격발표");
+    expect(passAnnouncementsOn(groups, "2026-06-04").some((a) => a.group.title === "기사 2026년 제1회")).toBe(false);
+  });
+});
+

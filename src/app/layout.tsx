@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration";
 import { AppShell } from "@/components/shell/AppShell";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { siteVerification } from "@/lib/seo/verification";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <AppShell>{children}</AppShell>
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );

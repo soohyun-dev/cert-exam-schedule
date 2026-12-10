@@ -37,25 +37,29 @@ export function HomeHero({
       aria-labelledby="home-title"
     >
       <FreshnessPill checkedAt={checkedAt} />
-      <p className="mt-5 text-[13px] font-semibold text-brand-strong">
+      <p className="mt-5 hidden text-[13px] font-semibold text-brand-strong sm:block">
         원서접수부터 합격발표까지
       </p>
       <h1
         id="home-title"
-        className="mt-1 text-[26px] leading-tight font-bold tracking-tight sm:text-[32px]"
+        className="mt-4 text-[24px] leading-tight font-bold tracking-tight sm:mt-1 sm:text-[32px]"
       >
         국가자격 시험일정
       </h1>
-      <p className="mt-2 text-[15px] text-sub">
+      {/* 모바일 첫 화면은 안내문보다 검색과 오늘 일정이 먼저 보이게 설명을 감춘다 */}
+      <p className="mt-2 hidden text-[15px] text-sub sm:block">
         기능사·기사·기술사부터 세무사·공인노무사 같은 전문자격까지, 일정을 종목별로 한눈에 확인하세요.
       </p>
-      <div className="mt-6">
+      <div className="mt-4 sm:mt-6">
         <QualificationSearch />
       </div>
       <div className="mt-5 space-y-3">
         <ShortcutRow title="자주 찾는 종목" links={popularNames.slice(0, HERO_POPULAR_COUNT).map(toExamShortcut)} />
         <ShortcutRow title="전문자격" links={professionalNames.map(toExamShortcut)} />
-        <ShortcutRow title="연도별 시험일정" links={seasonYears.map((year) => ({ label: `${year} 시험일정`, href: seasonPagePath(year) }))} />
+        {/* 연도별 일정은 모바일에서는 메뉴 서랍에 있다 */}
+        <div className="hidden sm:block">
+          <ShortcutRow title="연도별 시험일정" links={seasonYears.map((year) => ({ label: `${year} 시험일정`, href: seasonPagePath(year) }))} />
+        </div>
       </div>
     </section>
   );
@@ -66,9 +70,10 @@ function ShortcutRow({ title, links }: { title: string; links: Shortcut[] }) {
   return (
     <div>
       <h2 className="text-xs font-semibold text-sub">{title}</h2>
-      <ul className="-mx-6 mt-2 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+      {/* 모바일 가로 스크롤: 오른쪽 끝을 흐리게 해 더 넘길 수 있음을 보여 준다 */}
+      <ul className="-mx-6 mt-2 flex snap-x gap-2 overflow-x-auto px-6 pb-1 [mask-image:linear-gradient(to_right,black_80%,transparent)] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[mask-image:none]">
         {links.map(({ label, href }) => (
-          <li key={href} className="shrink-0">
+          <li key={href} className="shrink-0 snap-start">
             <Link
               href={href}
               className="press inline-block rounded-full bg-white px-3 py-1.5 text-sm font-medium shadow-[0_0_0_1px_var(--color-line)] hover:bg-canvas"

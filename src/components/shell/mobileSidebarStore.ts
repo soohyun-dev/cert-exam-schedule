@@ -4,7 +4,11 @@
  */
 type Listener = () => void;
 
+/** 서랍을 열 때 처음 포커스할 곳: 메뉴 버튼은 닫기 버튼, 검색 버튼은 검색창 */
+export type SidebarFocus = "close" | "search";
+
 let openedPath: string | null = null;
+let initialFocus: SidebarFocus = "close";
 const listeners = new Set<Listener>();
 
 function emit() {
@@ -18,8 +22,10 @@ export const mobileSidebarStore = {
   },
   getOpenedPath: () => openedPath,
   getServerOpenedPath: () => null,
-  open(path: string) {
+  getInitialFocus: () => initialFocus,
+  open(path: string, focus: SidebarFocus = "close") {
     openedPath = path;
+    initialFocus = focus;
     emit();
   },
   close() {

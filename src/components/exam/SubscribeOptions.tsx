@@ -11,76 +11,85 @@ import { SITE } from "@/lib/site";
 interface SubscribeOptionsProps {
   slug: string;
   qualificationName: string;
-  /** 종목의 모든 회차. 오늘 기준 끝나지 않은 회차가 둘 이상일 때만 회차를 고르게 한다 */
+  /** 종목의 모든 회차. 오늘 기준 끝나지 않은 회차만 고르게 한다 */
   rounds: SelectableRound[];
-  /** 종목 전체에 나오는 단계. 둘 이상일 때만 단계를 고르게 한다 */
-  stages: string[];
   /** 페이지 생성일. 브라우저가 오늘 날짜를 알기 전까지 기준으로 쓴다 */
   renderedOn: IsoDate;
 }
 
-/** 선택지 값: 전체 또는 회차 키·단계 이름. undefined는 아직 안 고름 */
-type Pick = string | undefined;
-const ALL = "all";
+/** 단계 자리의 '그 회차 전체' */
+const WHOLE_ROUND = "whole";
 
 const BUTTON = "inline-flex items-center justify-center rounded-2xl px-4 py-3 text-sm font-bold";
 
 /**
- * 받을 범위(회차·단계)를 먼저 고르게 하고, 고른 범위의 구독 버튼·주소·파일을 연다.
- * 기본값을 '전체'로 두면 필기만, 2회만 필요한 사람도 모든 일정을 구독하게 되므로 처음에는 고르지 않은 상태로 둔다.
- * 고를 것이 없는 줄(회차나 단계가 하나뿐)은 감추고 전체로 본다.
+ * 수험생은 자기가 볼 회차 하나, 그중 필기나 실기만 필요하다. 그래서 회차 → 단계 순서로 고르게 하고
+ * '전체 회차' 선택지는 두지 않는다(한 번에 받는 범위는 길어야 한 회차의 접수·필기·실기).
+ * 고를 회차가 하나뿐이면 미리 골라 두고, 회차 안의 단계가 하나뿐이면 단계 줄은 감춘다.
+ * 고를 회차가 없으면(올해 끝, 내년 미공고) 공고되면 자동으로 들어오는 종목 전체 구독을 안내한다.
  */
-export function SubscribeOptions({ slug, qualificationName, rounds: allRounds, stages, renderedOn }: SubscribeOptionsProps) {
+export function SubscribeOptions({ slug, qualificationName, rounds: allRounds, renderedOn }: SubscribeOptionsProps) {
   // 페이지는 하루 한 번 만들어지므로, 그사이 끝난 회차는 브라우저의 오늘 날짜로 뺀다
   const rounds = selectableRounds(allRounds, useSeoulToday() ?? renderedOn);
-  const [roundPick, setRoundPick] = useState<Pick>(undefined);
-  const [stagePick, setStagePick] = useState<Pick>(undefined);
+  const [roundPick, setRoundPick] = useState<string | undefined>(undefined);
+  const [stagePick, setStagePick] = useState<string | undefined>(undefined);
 
-  const pickedRound = rounds.find((round) => round.key === roundPick);
-  const stageChoices = pickedRound ? pickedRound.stages : stages;
-  const showsRounds = rounds.length > 1;
-  const showsStages = stageChoices.length > 1;
-  const isReady = (!showsRounds || roundPick !== undefined) && (!showsStages || stagePick !== undefined);
+  if (rounds.length === 0) return <AwaitingAnnouncement slug={slug} qualificationName={qualificationName} />;
+
+  const round = rounds.length === 1 ? rounds[0] : rounds.find((candidate) => candidate.key === roundPick);
+  const showsStages = (round?.stages.length ?? 0) > 1;
+  const isReady = round !== undefined && (!showsStages || stagePick !== undefined);
 
   function pickRound(next: string) {
     setRoundPick(next);
     // 고른 회차에 없는 단계를 골라 두었으면 다시 고르게 한다
-    const nextStages = rounds.find((round) => round.key === next)?.stages ?? stages;
-    if (stagePick !== undefined && stagePick !== ALL && !nextStages.includes(stagePick)) setStagePick(undefined);
+    const nextStages = rounds.find((candidate) => candidate.key === next)?.stages ?? [];
+    if (stagePick !== undefined && stagePick !== WHOLE_ROUND && !nextStages.includes(stagePick)) setStagePick(undefined);
   }
 
-  const scope: FeedScope = {
-    roundKey: showsRounds && roundPick !== ALL ? (roundPick ?? null) : null,
-    stage: showsStages && stagePick !== ALL ? (stagePick ?? null) : null,
-  };
   const shortRoundLabels = shortLabelsOf(rounds);
-
   return (
     <div className="space-y-3">
-      {(showsRounds || showsStages) && (
-        <div className="space-y-3">
-          <p className="text-sm font-semibold">어떤 일정을 받을까요?</p>
-          {showsRounds && (
-            <RadioChips
-              label="회차"
-              value={roundPick}
-              onChange={pickRound}
-              options={[{ value: ALL, label: "전체" }, ...rounds.map((round) => ({ value: round.key, label: shortRoundLabels.get(round.key)! }))]}
-            />
-          )}
-          {showsStages && (
-            <RadioChips
-              label="단계"
-              value={stagePick}
-              onChange={setStagePick}
-              options={[{ value: ALL, label: "전체" }, ...stageChoices.map((stage) => ({ value: stage, label: stage }))]}
-            />
-          )}
-        </div>
+      <div className="space-y-3">
+        <p className="text-sm font-semibold">어느 회차, 어떤 시험을 받을까요?</p>
+        <RadioChips
+          label="회차"
+          value={round?.key}
+          onChange={pickRound}
+          options={rounds.map((candidate) => ({ value: candidate.key, label: shortRoundLabels.get(candidate.key)! }))}
+        />
+        {round && showsStages && (
+          <RadioChips
+            label="시험"
+            value={stagePick}
+            onChange={setStagePick}
+            options={[...round.stages.map((stage) => ({ value: stage, label: stage })), { value: WHOLE_ROUND, label: "회차 전체" }]}
+          />
+        )}
+      </div>
+      {isReady ? (
+        <FeedLinks slug={slug} qualificationName={qualificationName} scope={{ roundKey: round.key, stage: showsStages && stagePick !== WHOLE_ROUND ? stagePick! : null }} />
+      ) : (
+        <PendingActions />
       )}
-      {isReady ? <FeedActions path={feedPathOf(slug, scope)} fileName={feedFileNameOf(qualificationName, scope)} /> : <PendingActions />}
     </div>
   );
+}
+
+/** 고를 회차가 없을 때: 종목 전체를 구독해 두면 다음 일정이 공고되는 대로 캘린더에 들어온다 */
+function AwaitingAnnouncement({ slug, qualificationName }: { slug: string; qualificationName: string }) {
+  return (
+    <div className="space-y-3">
+      <p className="rounded-lg bg-info-soft px-3 py-2 text-sm text-ink">
+        지금 고를 수 있는 회차가 없어요. 구독해 두면 다음 일정이 공고되는 대로 캘린더에 자동으로 들어옵니다.
+      </p>
+      <FeedLinks slug={slug} qualificationName={qualificationName} scope={{ roundKey: null, stage: null }} />
+    </div>
+  );
+}
+
+function FeedLinks({ slug, qualificationName, scope }: { slug: string; qualificationName: string; scope: FeedScope }) {
+  return <FeedActions path={feedPathOf(slug, scope)} fileName={feedFileNameOf(qualificationName, scope)} />;
 }
 
 /** 회차가 모두 같은 해면 "제2회", 해가 섞이면 "2027년 제1회" */
@@ -96,7 +105,7 @@ function RadioChips({
   options,
 }: {
   label: string;
-  value: Pick;
+  value: string | undefined;
   onChange: (next: string) => void;
   options: { value: string; label: string }[];
 }) {

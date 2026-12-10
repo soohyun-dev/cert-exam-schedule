@@ -2,13 +2,13 @@ import type { ExamRound, IsoDate, Period } from "../data/types";
 import { daysBetween } from "./date";
 import { stagesOf } from "./stages";
 
-export type Badge = "접수 예정" | "접수 중" | "마감" | "시험 완료";
+export type Badge = "접수 예정" | "접수 중" | "마감" | "발표 대기" | "시험 완료";
 /** 단계 이름. 예: "필기", "실기", "1차", "면접" */
 export type Stage = string;
 
 export interface RoundStatus {
   badge: Badge;
-  /** 배지가 가리키는 단계. 시험 완료면 null */
+  /** 배지가 가리키는 단계. 발표 대기·시험 완료면 null */
   stage: Stage | null;
   /** 추가(빈자리) 접수 기간 중이면 true */
   extra?: boolean;
@@ -26,15 +26,31 @@ interface StagePlan {
   exam: Period | null;
 }
 
+const AWAITING_RESULT: RoundStatus = { badge: "발표 대기", stage: null };
 const COMPLETED: RoundStatus = { badge: "시험 완료", stage: null };
 
 /**
  * 회차의 현재 상태. 날짜는 모두 서울 기준이며 기간의 시작일·마감일을 포함한다.
  * (마감일 당일까지 "접수 중", 다음 날 0시부터 "마감")
+ * 시험이 다 끝나도 마지막 합격발표일(당일 포함)까지는 "발표 대기": 발표가 남았는데 "시험 완료"로 보이면 끝난 회차로 오해한다.
  */
 export function getRoundStatus(round: ExamRound, today: IsoDate): RoundStatus {
   const stages = toStagePlans(round);
-  return findOpenRegistration(stages, today) ?? findCurrentStage(stages, today) ?? COMPLETED;
+  return findOpenRegistration(stages, today) ?? findCurrentStage(stages, today) ?? (isResultPending(round, today) ? AWAITING_RESULT : COMPLETED);
+}
+
+/** 회차의 마지막 합격발표일. 발표일이 없으면 null */
+export function lastPassDate(round: ExamRound): IsoDate | null {
+  return stagesOf(round)
+    .map((stage) => stage.pass)
+    .filter((date): date is IsoDate => date !== null)
+    .sort()
+    .at(-1) ?? null;
+}
+
+function isResultPending(round: ExamRound, today: IsoDate): boolean {
+  const pass = lastPassDate(round);
+  return pass !== null && today <= pass;
 }
 
 function toStagePlans(round: ExamRound): StagePlan[] {

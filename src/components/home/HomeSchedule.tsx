@@ -5,6 +5,7 @@ import { formatDday } from "@/lib/schedule/date";
 import {
   examsThisMonth,
   openRegistrations,
+  passAnnouncementsOn,
   splitExamsByState,
   UPCOMING_REGISTRATION_DAYS,
   upcomingRegistrations,
@@ -17,6 +18,7 @@ import { useSeoulToday } from "@/lib/schedule/useSeoulToday";
 import { MyExams } from "@/components/favorites/MyExams";
 import { SegmentedControl, type SegmentOption } from "@/components/ui/SegmentedControl";
 import { HomeSection, type HomeSubgroup } from "./HomeSection";
+import { PassBanner } from "./PassBanner";
 import { RoundGroupCard, type CardTone } from "./RoundGroupCard";
 import { SummaryTiles, type SummaryTile } from "./SummaryTiles";
 
@@ -93,10 +95,12 @@ interface HomeScheduleProps {
   groups: RoundGroup[];
   /** 맨 위 왼쪽 영역(검색 등). 요약 타일 옆에 놓는다 */
   hero: ReactNode;
+  /** 빌드 날짜. 브라우저가 오늘을 알기 전 발표 배너를 이 날짜로 그린다 */
+  renderedOn: IsoDate;
 }
 
 /** 오늘 기준 요약 + 접수 중 / 다가오는 접수 / 이번 달 시험. 현재 날짜가 필요해 브라우저에서 계산한다 */
-export function HomeSchedule({ groups: allGroups, hero }: HomeScheduleProps) {
+export function HomeSchedule({ groups: allGroups, hero, renderedOn }: HomeScheduleProps) {
   const today = useSeoulToday();
   const [category, setCategory] = useState<CategoryFilter>("all");
   const groups = filterByCategory(allGroups, category);
@@ -133,9 +137,12 @@ export function HomeSchedule({ groups: allGroups, hero }: HomeScheduleProps) {
 
   return (
     <div className="space-y-12">
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
-        {hero}
-        <SummaryTiles tiles={tiles} today={today} />
+      <div className="space-y-4">
+        <PassBanner announcements={passAnnouncementsOn(allGroups, today ?? renderedOn)} />
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+          {hero}
+          <SummaryTiles tiles={tiles} today={today} />
+        </div>
       </div>
 
       {/* 날짜를 알기 전엔 한 화면 높이의 자리표시: 아래 영역이 화면 밖에서 밀려 CLS가 생기지 않게 */}

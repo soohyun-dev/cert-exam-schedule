@@ -6,7 +6,7 @@ import { seoulYear } from "@/lib/schedule/date";
 // 정적 내보내기(output: "export")에서 빌드 때 파일로 만든다
 export const dynamic = "force-static";
 
-// 종목 × 회차 × 단계(또는 전체) 구독 피드. 회차가 둘 이상인 종목만 만든다 (lib/calendar/feeds.ts)
+// 종목 × 회차 × 단계(또는 전체) 구독 피드 (lib/calendar/feeds.ts)
 export const dynamicParams = false;
 
 export function generateStaticParams() {

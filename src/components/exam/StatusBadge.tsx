@@ -8,6 +8,7 @@ const BADGE_STYLES: Record<Badge, string> = {
   "접수 예정": "bg-info-soft text-info",
   "접수 중": "bg-brand-soft text-brand-strong",
   마감: "bg-warn-soft text-warn",
+  "발표 대기": "bg-info-soft text-info",
   "시험 완료": "bg-canvas text-sub",
 };
 

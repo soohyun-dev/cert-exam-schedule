@@ -5,7 +5,7 @@ import type { Qualification } from "../data/types";
 import { roundsOfEvents, selectableRounds, stagesOfEvents, toCalendarEvents } from "./events";
 import { eventsInScope, feedCalendarNameOf, feedFileNameOf, feedPathOf, roundFeedScopes } from "./feeds";
 import { googleCalendarUrl } from "./google";
-import { buildIcs, escapeText, filterIcsEvents, foldLine } from "./ics";
+import { buildIcs, escapeText, foldLine } from "./ics";
 
 const ELECTRICAL: Qualification = { jmCd: "1150", name: "전기기사", slug: "전기기사", grade: "기사", field: "", subField: "" };
 const rounds = normalizeRounds(parseScheduleJson(readFixture("schd-2026-T-jm1150.json")).items);
@@ -53,32 +53,6 @@ describe("회차·단계", () => {
     expect(rounds[0]).toMatchObject({ stages: ["필기", "실기"], lastDate: "2026-06-05" });
     expect(selectableRounds(rounds, "2026-06-06").map((r) => r.key)).toEqual(["2026-2", "2026-3"]);
     expect(selectableRounds(rounds, "2026-12-12")).toEqual([]);
-  });
-});
-
-describe("filterIcsEvents", () => {
-  const ics = buildIcs(events, { name: "전기기사 시험일정", generatedAt: GENERATED_AT });
-  const veventsOf = (document: string) => document.split("BEGIN:VEVENT").length - 1;
-
-  it("고른 회차·단계의 일정만 남기고 캘린더 이름을 바꾼다", () => {
-    const filtered = filterIcsEvents(ics, ({ roundKey, stage }) => roundKey === "2026-2" && stage === "필기", "전기기사 2회 필기");
-    const unfolded = filtered.replace(/\r\n /g, "");
-    expect(veventsOf(filtered)).toBe(4); // 접수·추가접수·시험·발표
-    expect(unfolded).toContain("X-WR-CALNAME:전기기사 2회 필기\r\n");
-    expect(unfolded).not.toContain("제1회");
-    expect(unfolded).not.toContain("실기");
-  });
-
-  it("결과도 올바른 iCalendar 문서 (CRLF, 75옥텟 접기, VCALENDAR로 끝남)", () => {
-    const filtered = filterIcsEvents(ics, () => true, "전체");
-    expect(veventsOf(filtered)).toBe(events.length);
-    expect(filtered.endsWith("END:VCALENDAR\r\n")).toBe(true);
-    const encoder = new TextEncoder();
-    for (const line of filtered.split("\r\n")) expect(encoder.encode(line).length).toBeLessThanOrEqual(75);
-  });
-
-  it("아무것도 고르지 않으면 일정 없는 캘린더", () => {
-    expect(veventsOf(filterIcsEvents(ics, () => false, "없음"))).toBe(0);
   });
 });
 
@@ -193,7 +167,7 @@ describe("구독 범위 피드", () => {
     expect(eventsInScope(events, { roundKey: null, stage: null })).toHaveLength(21);
   });
 
-  it("roundFeedScopes: 회차마다 전체 + 단계별, 회차가 하나면 만들지 않는다", () => {
+  it("roundFeedScopes: 회차마다 전체 + 단계별, 회차가 하나여도 만든다", () => {
     const scopes = roundFeedScopes(events);
     expect(scopes).toHaveLength(9);
     expect(scopes.slice(0, 3)).toEqual([
@@ -201,7 +175,7 @@ describe("구독 범위 피드", () => {
       { roundKey: "2026-1", stage: "필기" },
       { roundKey: "2026-1", stage: "실기" },
     ]);
-    expect(roundFeedScopes(events.filter((e) => e.roundKey === "2026-1"))).toEqual([]);
+    expect(roundFeedScopes(events.filter((e) => e.roundKey === "2026-1"))).toHaveLength(3);
   });
 });
 

@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { mobileSidebarStore } from "./mobileSidebarStore";
+import { mobileSidebarStore, type SidebarFocus } from "./mobileSidebarStore";
 
 /** 지금 페이지에서 모바일 사이드바가 열려 있는지와 열기·닫기 */
 export function useMobileSidebar() {
@@ -14,7 +14,7 @@ export function useMobileSidebar() {
   );
   return {
     isOpen: openedPath === pathname,
-    open: () => mobileSidebarStore.open(pathname),
+    open: (focus?: SidebarFocus) => mobileSidebarStore.open(pathname, focus),
     close: mobileSidebarStore.close,
   };
 }

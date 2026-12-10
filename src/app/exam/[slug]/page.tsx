@@ -19,13 +19,15 @@ import {
   getQualificationStats,
   getQualificationBySlug,
   getQualifications,
+  getYearRounds,
+  type YearSchedule,
 } from "@/lib/data/repository";
-import { stagesOfEvents } from "@/lib/calendar/events";
 import { seoulYear, toSeoulDate } from "@/lib/schedule/date";
 import { gradeTitleOf, seasonPagePath } from "@/lib/schedule/season";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { examFaqs } from "@/lib/seo/faq";
 import { aliasesOf, nameWithAlias } from "@/lib/data/aliases";
+import { estimateRounds } from "@/lib/schedule/estimate";
 import { breadcrumbJsonLd, examEventsJsonLd, faqPageJsonLd } from "@/lib/seo/jsonLd";
 import { SITE } from "@/lib/site";
 
@@ -34,6 +36,11 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return getQualifications().map((q) => ({ slug: q.slug }));
+}
+
+/** 공고 전인 해만 직전 해 일정으로 예상 시기를 만든다 */
+function estimateOf(jmCd: string, { year, rounds, isUnavailable }: YearSchedule) {
+  return rounds.length === 0 && !isUnavailable ? estimateRounds(getYearRounds(jmCd, year - 1)) : [];
 }
 
 /** 설명문용: "정보처리기사(정처기·…)" */
@@ -70,7 +77,6 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
   const schedule = getExamSchedule(qualification.jmCd, year);
   const renderedOn = toSeoulDate(now);
   const calendarEvents = getCalendarEvents(qualification, year);
-  const stages = stagesOfEvents(calendarEvents);
   const pageUrl = `${SITE.url}${examPagePath(qualification.slug)}`;
   const rounds = schedule.years.flatMap((y) => y.rounds);
   const stats = getQualificationStats(qualification.jmCd);
@@ -102,7 +108,13 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
         </div>
         <div className="min-w-0 space-y-10 [grid-area:main] lg:mt-6 2xl:mt-0">
           {schedule.years.map((yearSchedule) => (
-            <YearSection key={yearSchedule.year} schedule={yearSchedule} qualificationName={qualification.name} renderedOn={renderedOn} />
+            <YearSection
+              key={yearSchedule.year}
+              schedule={yearSchedule}
+              qualificationName={qualification.name}
+              renderedOn={renderedOn}
+              estimate={estimateOf(qualification.jmCd, yearSchedule)}
+            />
           ))}
           {stats && <StatsSection name={qualification.name} stats={stats} />}
           <ExamFaq name={qualification.name} faqs={faqs} />
@@ -110,7 +122,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
         {/* lg~xl에서는 aside를 풀어(contents) 캘린더와 안내를 각자의 칸에 둔다 */}
         <aside className="space-y-4 [grid-area:side] lg:contents 2xl:sticky 2xl:top-8 2xl:block 2xl:self-start" aria-label="캘린더와 안내">
           <div className="lg:[grid-area:side]">
-            <CalendarActions slug={qualification.slug} qualificationName={qualification.name} events={calendarEvents} stages={stages} renderedOn={renderedOn} />
+            <CalendarActions slug={qualification.slug} qualificationName={qualification.name} events={calendarEvents} renderedOn={renderedOn} />
           </div>
           <div className="space-y-4 lg:mt-6 lg:[grid-area:more] 2xl:mt-0">
             <GradeSeasonLinks grade={qualification.grade} year={year} />

@@ -1,6 +1,7 @@
 import type { IsoDate } from "../data/types";
 import { addDays, daysBetween, monthRangeOf } from "./date";
 import type { RoundGroup } from "./roundGroups";
+import { stagesOf } from "./stages";
 import { examWindows, registrationWindows, type ExamKind, type RegistrationKind, type ScheduleWindow } from "./windows";
 
 export interface GroupWindow<K extends string> {
@@ -61,3 +62,20 @@ export function examsThisMonth(groups: RoundGroup[], today: IsoDate): GroupWindo
     .map((item) => ({ ...item, days: daysBetween(today, item.window.period.start) }))
     .sort((a, b) => Number(isOver(a)) - Number(isOver(b)) || a.window.period.start.localeCompare(b.window.period.start));
 }
+
+/** 오늘 있는 합격발표 하나 */
+export interface PassAnnouncement {
+  group: RoundGroup;
+  /** 예: "필기 합격발표", "최종 합격발표" */
+  label: string;
+}
+
+/** 오늘 합격발표가 있는 회차들. 발표일은 방문이 가장 몰리는 날이라 홈 맨 위에 알린다 */
+export function passAnnouncementsOn(groups: RoundGroup[], today: IsoDate): PassAnnouncement[] {
+  return groups.flatMap((group) =>
+    stagesOf(group.round)
+      .filter((stage) => stage.pass === today)
+      .map((stage) => ({ group, label: stage.passLabel })),
+  );
+}
+

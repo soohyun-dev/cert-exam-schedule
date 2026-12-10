@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { SIDEBAR_ID } from "./sidebarId";
+import { mobileSidebarStore } from "./mobileSidebarStore";
 import { useMobileSidebar } from "./useMobileSidebar";
 
 /**
@@ -11,10 +12,13 @@ import { useMobileSidebar } from "./useMobileSidebar";
 export function SidebarPanel({ children }: { children: ReactNode }) {
   const { isOpen, close } = useMobileSidebar();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
-    closeButtonRef.current?.focus();
+    const searchInput = panelRef.current?.querySelector<HTMLInputElement>("input");
+    const shouldFocusSearch = mobileSidebarStore.getInitialFocus() === "search" && searchInput;
+    (shouldFocusSearch ? searchInput : closeButtonRef.current)?.focus();
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();
     };
@@ -41,11 +45,13 @@ export function SidebarPanel({ children }: { children: ReactNode }) {
         className={`fixed inset-0 z-40 bg-ink/30 transition-opacity duration-200 lg:hidden ${isOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
       />
       <aside
+        ref={panelRef}
         id={SIDEBAR_ID}
         aria-label="사이드바"
         onClick={closeOnLinkClick}
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-line bg-white transition-[translate,visibility] duration-200 ease-out lg:visible lg:z-30 lg:w-60 lg:translate-x-0 ${
-          isOpen ? "visible translate-x-0 shadow-xl lg:shadow-none" : "invisible -translate-x-full"
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-line bg-white duration-200 ease-out lg:visible lg:z-30 lg:w-60 lg:translate-x-0 ${
+          // 열 때는 바로 보이게(보이기 전엔 포커스를 줄 수 없음), 닫을 때만 밀려 나간 뒤 숨긴다
+          isOpen ? "visible translate-x-0 shadow-xl transition-[translate] lg:shadow-none" : "invisible -translate-x-full transition-[translate,visibility]"
         }`}
       >
         <button
