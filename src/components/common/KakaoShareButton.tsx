@@ -6,10 +6,10 @@ import { loadKakao, shareToKakao } from "@/lib/share/kakao";
 const metaContent = (property: string) => document.querySelector<HTMLMetaElement>(`meta[property="${property}"]`)?.content ?? "";
 
 /**
- * 카카오톡으로 지금 페이지 공유. 미리보기는 페이지의 공유 이미지(D-day 포함)·설명을 그대로 쓴다.
+ * 카카오톡으로 지금 페이지 공유. 카드는 페이지의 공유 이미지(D-day 포함)와, 받는 사람이 무엇인지 바로 알게 다음 일정 한 줄을 쓴다.
  * 주소는 누른 시점의 location이라 배포 주소가 바뀌어도 맞다.
  */
-export function KakaoShareButton({ title }: { title: string }) {
+export function KakaoShareButton({ title, description }: { title: string; description: string }) {
   const [hasFailed, setHasFailed] = useState(false);
   const preload = () => {
     loadKakao().catch(() => {});
@@ -19,7 +19,7 @@ export function KakaoShareButton({ title }: { title: string }) {
     try {
       await shareToKakao({
         title,
-        description: metaContent("og:description"),
+        description: description || metaContent("og:description"),
         imageUrl: metaContent("og:image"),
         link: { mobileWebUrl: url, webUrl: url },
         buttonTitle: "일정 보기",

@@ -21,14 +21,17 @@ import {
   getQualificationBySlug,
   getQualifications,
   getYearRounds,
+  type ExamSchedule,
   type YearSchedule,
 } from "@/lib/data/repository";
+import type { IsoDate } from "@/lib/data/types";
 import { seoulYear, toSeoulDate } from "@/lib/schedule/date";
 import { gradeTitleOf, seasonPagePath } from "@/lib/schedule/season";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { examFaqs } from "@/lib/seo/faq";
 import { aliasesOf, nameWithAlias } from "@/lib/data/aliases";
 import { estimateRounds } from "@/lib/schedule/estimate";
+import { headlineOf } from "@/lib/schedule/headline";
 import { breadcrumbJsonLd, examEventsJsonLd, faqPageJsonLd } from "@/lib/seo/jsonLd";
 import { SITE } from "@/lib/site";
 
@@ -37,6 +40,13 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return getQualifications().map((q) => ({ slug: q.slug }));
+}
+
+/** 카톡 공유 카드 설명: 다음 일정과 D-day, 없으면 일반 안내 */
+function shareSummaryOf({ years }: ExamSchedule, today: IsoDate): string {
+  const headline = headlineOf(years.flatMap((y) => y.rounds), today);
+  const summary = "원서접수·시험일·합격발표 일정을 한눈에";
+  return headline ? `${headline.roundTitle} ${headline.label} ${headline.dday} · ${summary}` : summary;
 }
 
 /** 공고 전인 해만 직전 해 일정으로 예상 시기를 만든다 */
@@ -96,7 +106,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
           faqPageJsonLd(faqs),
         ]}
       />
-      <ExamHeader qualification={qualification} year={year} />
+      <ExamHeader qualification={qualification} year={year} shareSummary={shareSummaryOf(schedule, renderedOn)} />
       {/*
        * 모바일: 다음 일정 → 회차표·통계 → 캘린더·안내 순서.
        * lg~xl: 다음 일정·캘린더를 위에 나란히, 회차표는 아래 전체 너비(표가 잘리지 않게), 안내는 맨 아래.

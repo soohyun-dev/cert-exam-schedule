@@ -7,7 +7,14 @@ import { aliasesOf } from "@/lib/data/aliases";
 import type { Qualification } from "@/lib/data/types";
 import { gradeTitleOf, seasonPagePath } from "@/lib/schedule/season";
 
-export function ExamHeader({ qualification, year }: { qualification: Qualification; year: number }) {
+interface ExamHeaderProps {
+  qualification: Qualification;
+  year: number;
+  /** 카톡 공유 카드에 쓸 다음 일정 한 줄. 예: "2027년 제1회 필기 원서접수 시작 D-3" (빌드 날짜 기준, 매일 배포) */
+  shareSummary: string;
+}
+
+export function ExamHeader({ qualification, year, shareSummary }: ExamHeaderProps) {
   const { name, grade, field, subField } = qualification;
   const fieldText = subField && subField !== field ? `${field} · ${subField}` : field;
   const aliases = aliasesOf(name);
@@ -42,7 +49,7 @@ export function ExamHeader({ qualification, year }: { qualification: Qualificati
             >
               비교하기
             </Link>
-            <KakaoShareButton title={`${name} 시험일정 ${year}`} />
+            <KakaoShareButton title={`${name} 시험일정 ${year}`} description={shareSummary} />
             <ShareButton title={`${name} 시험일정 ${year}`} text={`${name} 원서접수·시험일·합격발표 일정`} />
             <FavoriteButton item={{ slug: qualification.slug, name }} />
           </div>
