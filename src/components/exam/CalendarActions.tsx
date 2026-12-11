@@ -6,8 +6,6 @@ import { SubscribeOptions } from "./SubscribeOptions";
 
 /** '구글 캘린더에 하나씩 추가'에 보여줄 최대 일정 수 */
 const MAX_GOOGLE_EVENTS = 12;
-/** 모바일 행동 바의 "캘린더에 추가"가 내려오는 자리 */
-export const CALENDAR_ACTIONS_ID = "calendar";
 
 interface CalendarActionsProps {
   slug: string;
@@ -21,7 +19,7 @@ export function CalendarActions({ slug, qualificationName, events, renderedOn }:
   const upcoming = events.filter((e) => e.end >= renderedOn).slice(0, MAX_GOOGLE_EVENTS);
 
   return (
-    <section className="scroll-mt-20 space-y-4 rounded-card bg-white p-6" aria-labelledby="calendar-actions" id={CALENDAR_ACTIONS_ID}>
+    <section className="space-y-4 rounded-card bg-white p-6" aria-labelledby="calendar-actions">
       <h2 id="calendar-actions" className="text-lg font-bold">
         캘린더에 추가
       </h2>
