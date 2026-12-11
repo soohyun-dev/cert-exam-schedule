@@ -10,6 +10,7 @@ import { ExamFaq } from "@/components/exam/ExamFaq";
 import { EXAM_ACTIONS_ID, ExamHeader } from "@/components/exam/ExamHeader";
 import { NextEventCard } from "@/components/exam/NextEventCard";
 import { StatsSection } from "@/components/exam/StatsSection";
+import { ExemptionCalculator } from "@/components/exemption/ExemptionCalculator";
 import { ExamPlanner } from "@/components/planner/ExamPlanner";
 import { RelatedQualifications } from "@/components/exam/RelatedQualifications";
 import { QnetNotice } from "@/components/exam/QnetNotice";
@@ -154,6 +155,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
             />
           ))}
           <ExamPlanner slug={qualification.slug} qualificationName={qualification.name} rounds={clientRounds} />
+          {categoryOf(qualification.grade) === "T" && <ExemptionCalculator qualificationName={qualification.name} rounds={clientRounds} />}
           {stats && <StatsSection name={qualification.name} stats={stats} />}
           <RelatedQualifications current={qualification} related={getRelatedQualifications(qualification)} />
           <ExamFaq name={qualification.name} faqs={faqs} />
