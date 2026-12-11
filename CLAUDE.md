@@ -53,7 +53,7 @@ docs/API.md         API 실제 동작 기록
 - 데이터 흐름(통계): 같은 Actions에서 `scripts/refresh-stats.ts` → `stats/refresh.ts` → `data/stats.json`. 순위는 `displayYear`(전 종목 수집을 마친 해)만 보여주고, 새 해 수집 중엔 예전 해를 유지함.
 - 데이터 흐름(사이트): `repository.ts`가 스냅샷을 읽음 → 페이지. **사이트 코드에서 API를 직접 부르지 말 것.**
 - 상태 배지·D-day는 **클라이언트에서** 현재 날짜로 계산함(`useSeoulToday`). 페이지는 하루 동안 캐시되므로 서버에서 계산하면 자정 경계가 틀림.
-- **페이지 무게**: 종목 페이지 600여 개를 사람이 열 때마다 받으므로 가볍게 유지함. 전 종목 목록처럼 큰 데이터를 레이아웃·공용 컴포넌트에 넣지 말고 정적 JSON(`/api/search-index` 등)으로 빼서 필요할 때 받음(`useStaticJson`). `e2e/page-weight.spec.ts`가 종목 페이지의 압축 크기 상한(보통 종목 30KB: 정보처리기사·전기기사 등 무거운 인기 종목 기준, 상시 시험 종목 42KB)을 지킴. 원본 크기는 HTML+RSC로 두 배로 보이므로 기준으로 쓰지 않음.
+- **페이지 무게**: 종목 페이지 600여 개를 사람이 열 때마다 받으므로 가볍게 유지함. 전 종목 목록처럼 큰 데이터를 레이아웃·공용 컴포넌트에 넣지 말고 정적 JSON(`/api/search-index` 등)으로 빼서 필요할 때 받음(`useStaticJson`). `e2e/page-weight.spec.ts`가 종목 페이지의 압축 크기 상한(보통 종목 30KB: 정보처리기사·전기기사 등 무거운 인기 종목 기준, 상시 시험 종목 40KB)을 지킴. 회차표는 표 하나만 그리고 모바일은 CSS로 카드 모양(`RoundTable`, 카드·표 두 벌로 그리지 말 것). 원본 크기는 HTML+RSC로 두 배로 보이므로 기준으로 쓰지 않음.
 - **링크 미리 받기 끔**: 링크는 항상 `@/components/common/Link`(prefetch 기본 false)를 씀. `next/link` 직접 import는 린트가 막음. 켜 두면 페이지 하나 열 때 보이는 링크들의 페이지 데이터를 수백 KB~1MB 더 받음(측정 2026-12-11).
 - 홈은 빌드한 달 1일 전에 끝난 회차 묶음을 보내지 않음(`groupsStillShown`). 그래서 홈 E2E는 날짜를 하드코딩하지 말고 `e2e/homeData.ts`로 스냅샷에서 홈에 남는 회차를 골라 시계를 맞춤.
 - 검색 제목 연도: 올해 회차가 모두 끝나면 종목 페이지 제목·H1·OG가 내년을 앞세우고, 내년이 공고 전이면 "2027 예상·2026"으로 예상임을 밝힘(`seo/searchYear.ts`).
@@ -115,7 +115,7 @@ docs/API.md         API 실제 동작 기록
 - 정규화 테스트는 `fixtures/`의 실제 응답으로 함(`@/test/fixtures`의 `readFixture`).
 - 날짜 경계(접수 마감 당일, 자정, 연말)는 반드시 테스트함.
 - 실제 API를 부르는 테스트는 `scripts/`(`npm run test:live`)에만 둠.
-- E2E(`e2e/`)는 `page.clock.setFixedTime`으로 브라우저 시계를 고정해 클라이언트에서 계산하는 배지·D-day를 확인함. 화면 크기마다 카드/표 중 하나만 보이므로 `filter({ visible: true })`로 고름.
+- E2E(`e2e/`)는 `page.clock.setFixedTime`으로 브라우저 시계를 고정해 클라이언트에서 계산하는 배지·D-day를 확인함. 화면 크기마다 카드/표 중 하나만 보이는 곳은 `filter({ visible: true })`로 고름.
 
 ## 작업 방식
 
