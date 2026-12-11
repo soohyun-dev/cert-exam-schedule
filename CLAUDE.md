@@ -53,7 +53,7 @@ docs/API.md         API 실제 동작 기록
 - 데이터 흐름(통계): 같은 Actions에서 `scripts/refresh-stats.ts` → `stats/refresh.ts` → `data/stats.json`. 순위는 `displayYear`(전 종목 수집을 마친 해)만 보여주고, 새 해 수집 중엔 예전 해를 유지함.
 - 데이터 흐름(사이트): `repository.ts`가 스냅샷을 읽음 → 페이지. **사이트 코드에서 API를 직접 부르지 말 것.**
 - 상태 배지·D-day는 **클라이언트에서** 현재 날짜로 계산함(`useSeoulToday`). 페이지는 하루 동안 캐시되므로 서버에서 계산하면 자정 경계가 틀림.
-- **페이지 무게**: 종목 페이지 600여 개를 사람이 열 때마다 받으므로 가볍게 유지함. 전 종목 목록처럼 큰 데이터를 레이아웃·공용 컴포넌트에 넣지 말고 정적 JSON(`/api/search-index` 등)으로 빼서 필요할 때 받음(`useStaticJson`). `e2e/page-weight.spec.ts`가 종목 페이지 120KB 상한을 지킴.
+- **페이지 무게**: 종목 페이지 600여 개를 사람이 열 때마다 받으므로 가볍게 유지함. 전 종목 목록처럼 큰 데이터를 레이아웃·공용 컴포넌트에 넣지 말고 정적 JSON(`/api/search-index` 등)으로 빼서 필요할 때 받음(`useStaticJson`). `e2e/page-weight.spec.ts`가 종목 페이지의 압축 크기 상한(보통 종목 30KB: 정보처리기사·전기기사 등 무거운 인기 종목 기준, 상시 시험 종목 40KB)을 지킴. 원본 크기는 HTML+RSC로 두 배로 보이므로 기준으로 쓰지 않음.
 - 연도별 시험일정(`/schedule/[year]`, `/schedule/[year]/[grade]`): 스냅샷의 해(작년·올해·내년)마다 만든다. `schedule/season.ts`가 정기 회차 묶음과 상시 시험 종목(한 해 8회 이상)을 나누고, 공고 전 등급은 전년도 일정을 "참고"로 표시함. E2E는 연도를 하드코딩하지 말고 메인 링크를 따라감.
 - 지난해 보관: 매일 확인은 올해·내년만 하고, 해가 바뀌면 작년 일정은 API 호출 없이 예전 스냅샷에서 옮김(`refresh.ts`의 `ARCHIVED_PAST_YEARS = 1`). 종목 페이지·메인·달력은 계속 올해·내년만 보여 줌.
 - 정적 생성: 페이지·`/api/ics/[slug]` 피드·종목별 OG 이미지 모두 `generateStaticParams` + `dynamicParams = false`로 빌드 때 만든다. 정적 내보내기라 라우트 핸들러·메타데이터 파일(아이콘·robots·sitemap·OG)은 `dynamic = "force-static"`이 필요하고, 요청을 읽는 기능(쿠키·헤더·검색 파라미터 서버 처리·ISR·미들웨어)은 쓸 수 없음. 응답 헤더(Content-Type·캐시)는 라우트가 아니라 `public/_headers`에서 정함.
