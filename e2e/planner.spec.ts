@@ -36,3 +36,15 @@ test("준비 기간 계산: 내 공부 속도로 시험까지 공부할 수 있�
   await page.reload();
   await expect(planner.getByLabel("하루 공부 시간")).toHaveValue("3");
 });
+
+test("플래너: 올해 시험이 끝나면 내년 회차를 예상으로 목표에 둘 수 있다", async ({ page }) => {
+  // 2026-12-11: 전기기사 2026 시험은 모두 끝남(발표만 남음), 2027은 공고 전
+  await page.clock.setFixedTime(new Date("2026-12-11T10:00:00+09:00"));
+  await page.goto(`/exam/${encodeURIComponent("전기기사")}`);
+  const planner = page.getByRole("region", { name: "나의 시험 플래너" });
+
+  await expect(planner.getByRole("button", { name: "2026년 제3회" })).toHaveCount(0);
+  await planner.getByRole("button", { name: "2027년 제1회 (예상)" }).click();
+  await expect(planner.getByText("목표: 2027년 제1회")).toBeVisible();
+  await expect(planner.getByText("공고되면 날짜와 D-day가 자동으로 나와요")).toBeVisible();
+});

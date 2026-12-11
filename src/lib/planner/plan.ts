@@ -1,6 +1,7 @@
 import type { ExamRound, IsoDate } from "../data/types";
 import { daysBetween } from "../schedule/date";
 import { lastDateOf } from "../schedule/round";
+import { estimateRounds, type EstimatedLine } from "../schedule/estimate";
 import { stagesOf } from "../schedule/stages";
 
 /*
@@ -81,6 +82,46 @@ export function selectableRounds(rounds: ExamRound[], today: IsoDate): ExamRound
     const last = lastDateOf(round);
     return last !== null && last >= today;
   });
+}
+
+/** 회차의 마지막 시험일. 시험이 하나도 없으면 null */
+function lastExamDateOf(round: ExamRound): IsoDate | null {
+  return stagesOf(round).flatMap((stage) => (stage.exam ? [stage.exam.end] : [])).sort().at(-1) ?? null;
+}
+
+/**
+ * 플래너 목표로 고를 수 있는 회차: 아직 시험이 남은 회차.
+ * 시험이 다 끝나고 합격발표만 남은 회차는 준비 목표가 될 수 없어 뺀다.
+ */
+export function targetRounds(rounds: ExamRound[], today: IsoDate): ExamRound[] {
+  return rounds.filter((round) => {
+    const lastExam = lastExamDateOf(round);
+    return lastExam !== null && lastExam >= today;
+  });
+}
+
+/** 공고 전 회차를 목표로 고를 때 쓰는 예상 회차 ("2027-1"처럼 실제 회차와 같은 키라 공고되면 그대로 이어진다) */
+export interface EstimatedTarget {
+  key: string;
+  year: number;
+  round: number;
+  lines: EstimatedLine[];
+}
+
+/**
+ * 고를 수 있는 회차가 없을 때(올해 시험이 끝났고 내년은 공고 전) 직전 해 같은 회차로 만든 내년 예상 회차.
+ * 화면에는 반드시 '예상' 표시와 함께 쓴다(공고 전 예상 시기 규칙과 같음).
+ */
+export function estimatedTargets(rounds: ExamRound[], today: IsoDate): EstimatedTarget[] {
+  if (rounds.length === 0 || targetRounds(rounds, today).length > 0) return [];
+  const latestYear = Math.max(...rounds.map((round) => round.year));
+  const nextYear = latestYear + 1;
+  return estimateRounds(rounds.filter((round) => round.year === latestYear)).map(({ round, lines }) => ({
+    key: roundKeyOf({ year: nextYear, round }),
+    year: nextYear,
+    round,
+    lines,
+  }));
 }
 
 /** 회차의 할 일 날짜: 단계마다 정기 접수 마감 → 시험 시작 → 합격발표 */
