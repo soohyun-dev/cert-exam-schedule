@@ -42,14 +42,14 @@ export function SidebarPanel({ children }: { children: ReactNode }) {
       <div
         aria-hidden
         onClick={close}
-        className={`fixed inset-0 z-40 bg-ink/30 transition-opacity duration-200 lg:hidden ${isOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`fixed inset-0 z-40 bg-ink/30 print:hidden transition-opacity duration-200 lg:hidden ${isOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
       />
       <aside
         ref={panelRef}
         id={SIDEBAR_ID}
         aria-label="사이드바"
         onClick={closeOnLinkClick}
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-line bg-white duration-200 ease-out lg:visible lg:z-30 lg:w-60 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex print:hidden w-72 max-w-[85vw] flex-col border-r border-line bg-white duration-200 ease-out lg:visible lg:z-30 lg:w-60 lg:translate-x-0 ${
           // 열 때는 바로 보이게(보이기 전엔 포커스를 줄 수 없음), 닫을 때만 밀려 나간 뒤 숨긴다
           isOpen ? "visible translate-x-0 shadow-xl transition-[translate] lg:shadow-none" : "invisible -translate-x-full transition-[translate,visibility]"
         }`}

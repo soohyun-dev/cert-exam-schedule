@@ -44,7 +44,15 @@ export function MyExams({ today }: { today: IsoDate }) {
         description="즐겨찾기한 종목의 다음 일정입니다. 이 브라우저에만 저장됩니다."
         action={
           favorites.length > 0 && schedules.state === "ready" ? (
-            <FavoritesCalendarButton favorites={favorites} lookup={schedules} />
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/my/plan"
+                className="rounded-full bg-white px-3.5 py-2 text-[13px] font-bold text-ink shadow-[0_0_0_1px_var(--color-line)] hover:bg-canvas"
+              >
+                계획표 인쇄·PDF
+              </Link>
+              <FavoritesCalendarButton favorites={favorites} lookup={schedules} />
+            </div>
           ) : null
         }
       />

@@ -42,7 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </SidebarPanel>
 
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-white/95 px-5 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-20 print:hidden flex h-14 items-center justify-between border-b border-line bg-white/95 px-5 backdrop-blur lg:hidden">
         <Link href="/" aria-label={`${SITE.name} 홈`} className="press rounded-xl">
           <Logo />
         </Link>
@@ -52,9 +52,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <div className="lg:pl-60">
-        <main className="px-5 pt-6 pb-28 sm:px-8 lg:px-10 lg:pt-10 lg:pb-16">{children}</main>
-        <footer className="px-5 pb-28 text-center text-xs text-sub sm:px-8 lg:hidden">
+      {/* 인쇄할 때는 본문만 (계획표 인쇄·PDF) */}
+      <div className="lg:pl-60 print:pl-0">
+        <main className="px-5 pt-6 pb-28 sm:px-8 lg:px-10 lg:pt-10 lg:pb-16 print:p-0">{children}</main>
+        <footer className="px-5 pb-28 text-center text-xs text-sub sm:px-8 lg:hidden print:hidden">
           데이터 출처: 공공데이터포털 · 한국산업인력공단. 큐넷 공고 기준이며 참고용입니다.
         </footer>
       </div>

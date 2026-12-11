@@ -24,7 +24,7 @@ export function CompareTray() {
       <div aria-hidden className="h-20 lg:hidden" />
       <aside
         aria-label="비교함"
-        className="fixed inset-x-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 animate-rise rounded-card bg-white px-3 py-2.5 shadow-[0_12px_32px_rgba(16,24,20,0.16)] lg:right-6 lg:bottom-6 lg:left-auto lg:w-[26rem] lg:p-3"
+        className="fixed print:hidden inset-x-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 animate-rise rounded-card bg-white px-3 py-2.5 shadow-[0_12px_32px_rgba(16,24,20,0.16)] lg:right-6 lg:bottom-6 lg:left-auto lg:w-[26rem] lg:p-3"
       >
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-bold">
