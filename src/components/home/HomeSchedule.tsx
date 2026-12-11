@@ -47,6 +47,14 @@ const SECTION_IDS = {
   exams: "exams-this-month",
 } as const;
 
+type SectionId = (typeof SECTION_IDS)[keyof typeof SECTION_IDS];
+
+/** 처음 보여 줄 목록: 접수 중 → 다가오는 접수 → 이번 달 시험 중 건수가 있는 첫 목록 */
+function defaultSectionOf(totals: { open: number; upcoming: number }): SectionId {
+  if (totals.open > 0) return SECTION_IDS.open;
+  return totals.upcoming > 0 ? SECTION_IDS.upcoming : SECTION_IDS.exams;
+}
+
 function examCards(
   items: GroupWindow<ExamKind>[],
   highlight: (days: number) => string,
@@ -127,6 +135,7 @@ interface HomeScheduleProps {
 export function HomeSchedule({ groups: allGroups, hero, renderedOn }: HomeScheduleProps) {
   const today = useSeoulToday();
   const [category, setCategory] = useState<CategoryFilter>("all");
+  const [chosenSection, setChosenSection] = useState<SectionId | null>(null);
   const groups = filterByCategory(allGroups, category);
 
   const open = today ? openRegistrations(groups, today) : [];
@@ -138,6 +147,15 @@ export function HomeSchedule({ groups: allGroups, hero, renderedOn }: HomeSchedu
     : null;
   const month = today ? Number(today.slice(5, 7)) : null;
   const closingThisWeek = today ? splitOpenByWeek(openRegistrations(allGroups, today), today).thisWeek.length : 0;
+  const activeSection = chosenSection ?? (totals ? defaultSectionOf(totals) : null);
+  const selectSection = (id: string) => {
+    setChosenSection(id as SectionId);
+    // 모바일은 타일이 위에 있어, 고른 목록이 화면 밖이면 그 목록으로 내려 준다
+    requestAnimationFrame(() => {
+      const section = document.getElementById(id);
+      if (section && section.getBoundingClientRect().top > window.innerHeight * 0.6) section.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
   const passAnnouncements = passAnnouncementsOn(allGroups, today ?? renderedOn);
   // 홈 상단 알림은 한 번에 하나: 합격발표 배너 > 접수 마감 임박 > 새 기능 안내 시트
   const isClosingSoon = today ? openRegistrations(allGroups, today).some(({ days }) => days <= URGENT_DAYS) : false;
@@ -169,7 +187,7 @@ export function HomeSchedule({ groups: allGroups, hero, renderedOn }: HomeSchedu
         <PassBanner announcements={passAnnouncements} />
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
           {hero}
-          <SummaryTiles tiles={tiles} today={today} />
+          <SummaryTiles tiles={tiles} today={today} activeId={activeSection} onSelect={selectSection} />
         </div>
       </div>
 
@@ -182,36 +200,38 @@ export function HomeSchedule({ groups: allGroups, hero, renderedOn }: HomeSchedu
         <>
           <MyExams today={today} />
           <SegmentedControl label="자격 구분" options={CATEGORY_OPTIONS} value={category} onChange={setCategory} className="sm:w-[360px]" />
-          <HomeSection
-            id={SECTION_IDS.open}
-            title="지금 원서접수 중"
-            description="마감이 가까운 순입니다."
-            emptyMessage="지금 원서접수 중인 시험이 없습니다."
-            subgroups={openSubgroups(open, today)}
-          />
-          <HomeSection
-            id={SECTION_IDS.upcoming}
-            title="다가오는 접수"
-            description={`${UPCOMING_REGISTRATION_DAYS}일 안에 원서접수가 시작됩니다.`}
-            emptyMessage={`${UPCOMING_REGISTRATION_DAYS}일 안에 시작하는 원서접수가 없습니다. 내년 일정은 공고되면 자동으로 반영됩니다.`}
-            items={upcoming.map(({ group, window, days }) => (
-              <RoundGroupCard
-                key={`${group.key}-${window.kind}`}
-                group={group}
-                kind={window.kind}
-                period={window.period}
-                highlight={formatDday(days)}
-                tone="soon"
+          {/* 위 타일에서 고른 목록 하나만, 바뀔 때 살짝 올라오며 */}
+          <div key={activeSection} className="animate-step-in">
+            {activeSection === SECTION_IDS.open && (
+              <HomeSection
+                id={SECTION_IDS.open}
+                title="지금 원서접수 중"
+                description="마감이 가까운 순입니다."
+                emptyMessage="지금 원서접수 중인 시험이 없습니다."
+                subgroups={openSubgroups(open, today)}
               />
-            ))}
-          />
-          <HomeSection
-            id={SECTION_IDS.exams}
-            title={`${month}월 시험`}
-            description="이번 달에 시험 기간이 걸친 회차입니다."
-            emptyMessage="이번 달에는 시험이 없습니다."
-            subgroups={examSubgroups(exams, today)}
-          />
+            )}
+            {activeSection === SECTION_IDS.upcoming && (
+              <HomeSection
+                id={SECTION_IDS.upcoming}
+                title="다가오는 접수"
+                description={`${UPCOMING_REGISTRATION_DAYS}일 안에 원서접수가 시작됩니다.`}
+                emptyMessage={`${UPCOMING_REGISTRATION_DAYS}일 안에 시작하는 원서접수가 없습니다. 내년 일정은 공고되면 자동으로 반영됩니다.`}
+                items={upcoming.map(({ group, window, days }) => (
+                  <RoundGroupCard key={`${group.key}-${window.kind}`} group={group} kind={window.kind} period={window.period} highlight={formatDday(days)} tone="soon" />
+                ))}
+              />
+            )}
+            {activeSection === SECTION_IDS.exams && (
+              <HomeSection
+                id={SECTION_IDS.exams}
+                title={`${month}월 시험`}
+                description="이번 달에 시험 기간이 걸친 회차입니다."
+                emptyMessage="이번 달에는 시험이 없습니다."
+                subgroups={examSubgroups(exams, today)}
+              />
+            )}
+          </div>
         </>
       )}
     </div>
