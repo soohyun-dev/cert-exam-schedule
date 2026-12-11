@@ -149,3 +149,13 @@ test("필기 면제 기간 계산은 국가기술자격에만", async ({ page })
   await page.goto(`/exam/${encodeURIComponent("공인노무사")}`);
   await expect(page.getByRole("heading", { name: "필기 면제 기간 계산" })).toHaveCount(0);
 });
+
+test("큰 글씨 보기: 켜면 본문이 커지고 새로고침해도 유지된다", async ({ page }) => {
+  await page.goto(`/exam/${encodeURIComponent("전기기사")}`);
+  const button = page.getByRole("button", { name: "큰 글씨로 보기" }).locator("visible=true");
+  await button.click();
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-text-size", "large");
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector("main")!).zoom)).toBe("1.15");
+});

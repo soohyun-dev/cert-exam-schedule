@@ -5,6 +5,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { siteVerification } from "@/lib/seo/verification";
 import { SITE } from "@/lib/site";
 import { fontStylesheetHref } from "@/lib/brand/fontAssets";
+import { applyTextSizeScript } from "@/lib/ui/textSize";
 import "./globals.css";
 
 // 브랜드 이름에 없는 핵심 검색어("자격증 시험일정")를 메인 제목에 둔다
@@ -30,8 +31,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko" className="antialiased">
+    // 큰 글씨 설정은 첫 화면 전에 인라인 스크립트가 html에 data 속성으로 붙인다 (서버 HTML과 달라도 경고하지 않게)
+    <html lang="ko" className="antialiased" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: applyTextSizeScript }} />
         <FontStylesheet />
       </head>
       <body>

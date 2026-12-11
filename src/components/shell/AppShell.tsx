@@ -1,3 +1,4 @@
+import { TextSizeButton } from "./TextSizeButton";
 import Link from "@/components/common/Link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
@@ -20,9 +21,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-dvh">
       <SidebarPanel>
         <div className="space-y-4 px-4 pt-6 pb-4">
-          <Link href="/" aria-label={`${SITE.name} 홈`} className="press ml-1 inline-flex rounded-xl">
-            <Logo />
-          </Link>
+          <div className="flex items-center justify-between">
+            <Link href="/" aria-label={`${SITE.name} 홈`} className="press ml-1 inline-flex rounded-xl">
+              <Logo />
+            </Link>
+            {/* 모바일은 상단 바에 같은 버튼이 있다 */}
+            <TextSizeButton className="hidden lg:flex" />
+          </div>
           <QualificationSearch variant="sidebar" />
         </div>
         <nav aria-label="주 메뉴" className="flex-1 space-y-8 overflow-y-auto overscroll-contain px-3 pb-6">
@@ -47,6 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Logo />
         </Link>
         <div className="flex items-center gap-1">
+          <TextSizeButton />
           <MobileSearchButton />
           <MobileMenuButton />
         </div>

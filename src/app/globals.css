@@ -287,6 +287,11 @@
   animation: var(--animate-shimmer);
 }
 
+/* 큰 글씨 보기: 본문만 확대 (lib/ui/textSize) */
+html[data-text-size="large"] main {
+  zoom: 1.15;
+}
+
 /* 목록 항목이 차례로 올라오게: style에 --i(순번)를 준다 */
 .stagger {
   animation: var(--animate-cascade);
