@@ -1,3 +1,6 @@
+import { parseSitesSnapshot, type SitesSnapshot } from "../sites/sites";
+import { parseRegionsSnapshot, type RegionCounts, type RegionsSnapshot } from "../regions/regions";
+import { registrationOpenings, type RegistrationOpening } from "../registration/opening";
 import { parseDisqualificationsSnapshot, type DisqualificationsSnapshot } from "./disqualifications";
 import { existsSync, readFileSync } from "node:fs";
 import { difficultyRankOf } from "../stats/topics";
@@ -19,7 +22,7 @@ import { parseStatsSnapshot } from "../stats/refresh";
 import { buildStatsReport, type StatsReport } from "../stats/report";
 import type { StatsSnapshot, YearCounts } from "../stats/types";
 import { POPULAR_QUALIFICATIONS } from "./popular";
-import { GRADES, type ExamRound, type Qualification } from "./types";
+import { GRADES, type ExamRound, type IsoDate, type Qualification } from "./types";
 
 /*
  * 사이트는 GitHub Actions가 커밋한 data/snapshot.json만 읽는다 (빌드 때 API 호출 없음).
@@ -109,6 +112,12 @@ export function getYearRounds(jmCd: string, year: number): ExamRound[] {
 /** 올해·내년의 회차 묶음 (메인 화면용) */
 export function getRoundGroups(thisYear: number): RoundGroup[] {
   return buildRoundGroups(roundGroupEntries(thisYear), POPULAR_QUALIFICATIONS);
+}
+
+/** 올해·내년 정기 회차의 원서접수 (상시 시험 제외). 빌드한 날 이전에 마감한 접수는 뺀다(페이지에 보낼 양 줄이기) */
+export function getRegistrationOpenings(thisYear: number, renderedOn: IsoDate): RegistrationOpening[] {
+  const entries = roundGroupEntries(thisYear).filter((entry) => entry.rounds.length > 0);
+  return registrationOpenings(regularGroups(entries, POPULAR_QUALIFICATIONS)).filter((opening) => opening.end >= renderedOn);
 }
 
 /** 홈 회차 묶음마다 전체 종목 이름 (getRoundGroups와 같은 묶음 키) */
@@ -222,6 +231,20 @@ const DISQUALIFICATIONS_PATH = path.join(process.cwd(), "data", "disqualificatio
 const loadDisqualifications = cache((): DisqualificationsSnapshot | null =>
   existsSync(DISQUALIFICATIONS_PATH) ? parseDisqualificationsSnapshot(readFileSync(DISQUALIFICATIONS_PATH, "utf8")) : null,
 );
+
+const SITES_PATH = path.join(process.cwd(), "data", "exam-sites.json");
+/** 시험장 목록 (상설·디지털, 정리된 것). 아직 받기 전이면 null */
+export const getExamSites = cache((): SitesSnapshot | null => (existsSync(SITES_PATH) ? parseSitesSnapshot(readFileSync(SITES_PATH, "utf8")) : null));
+
+const REGIONS_PATH = path.join(process.cwd(), "data", "regions.json");
+const loadRegions = cache((): RegionsSnapshot | null => (existsSync(REGIONS_PATH) ? parseRegionsSnapshot(readFileSync(REGIONS_PATH, "utf8")) : null));
+
+/** 종목의 거주지별 접수자 (응시자 통계와 같은 해일 때만: 해가 다르면 화면에서 섞여 보이므로 숨김) */
+export function getRegionCounts(jmCd: string, statsYear: number): { year: number; counts: RegionCounts } | null {
+  const snapshot = loadRegions();
+  const counts = snapshot?.items[jmCd];
+  return snapshot && counts && snapshot.year === statsYear ? { year: snapshot.year, counts } : null;
+}
 
 /** 종목의 결격사유와 받은 시각. API가 종목코드 없이 이름으로만 주므로 이름으로 찾는다 */
 export function getDisqualifications(qualificationName: string): { reasons: string[]; fetchedAt: string } | null {

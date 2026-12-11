@@ -74,7 +74,7 @@ test("응시 현황에는 작년 합격률 구간이 보이고, 검색 결과에
   await expect(option).not.toContainText("합격률");
 });
 
-test("모바일: 머리 버튼이 지나가면 아래 행동 바, 알림 받기는 알림 카드로", async ({ page, isMobile }) => {
+test("모바일: 머리 버튼이 지나가면 아래 행동 바(내리는 동안 숨김, 올리면 보임), 알림 받기는 알림 카드로", async ({ page, isMobile }) => {
   test.skip(!isMobile, "모바일 전용");
   await page.goto(ELECTRICAL_ENGINEER);
   const bar = page.getByRole("toolbar", { name: "종목 바로 하기" });
@@ -82,6 +82,9 @@ test("모바일: 머리 버튼이 지나가면 아래 행동 바, 알림 받기�
 
   await page.getByRole("heading", { name: /회차별 일정/ }).first().scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 800);
+  // 읽으며 내려가는 중에는 본문을 가리지 않게 숨는다
+  await expect(bar).toHaveCount(0);
+  await page.mouse.wheel(0, -200);
   await expect(bar).toBeVisible();
   await bar.getByRole("link", { name: /알림 받기/ }).click();
   await expect(page.getByRole("heading", { name: "이 시험 알림 받기" })).toBeInViewport();
@@ -172,4 +175,28 @@ test("국가전문자격 종목 페이지에 결격사유 (공식 데이터, 접
 test("결격사유 데이터가 없는 종목(국가기술자격)에는 칸이 없다", async ({ page }) => {
   await page.goto(`/exam/${encodeURIComponent("전기기사")}`);
   await expect(page.getByRole("heading", { name: /결격사유/ })).toHaveCount(0);
+});
+
+test("섹션 칩을 누르면 그 섹션으로 내려가고, 보고 있는 칩이 표시된다", async ({ page }) => {
+  await page.goto(ELECTRICAL_ENGINEER);
+  const nav = page.getByRole("navigation", { name: "이 페이지 섹션" });
+  await nav.getByRole("link", { name: "자주 묻는 질문" }).click();
+  await expect(page.getByRole("heading", { name: /자주 묻는 질문/ })).toBeInViewport();
+  await expect(nav.getByRole("link", { name: "자주 묻는 질문" })).toHaveAttribute("aria-current", "location");
+  await expect(page).toHaveURL(/#faq$/);
+});
+
+test("섹션 칩은 그 종목에 있는 섹션만 (국가전문자격은 필기 면제·응시 현황 없음, 결격사유 있음)", async ({ page }) => {
+  await page.goto(`/exam/${encodeURIComponent("공인노무사")}`);
+  const nav = page.getByRole("navigation", { name: "이 페이지 섹션" });
+  await expect(nav.getByRole("link", { name: "결격사유" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "필기 면제" })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "응시 현황" })).toHaveCount(0);
+});
+
+test("응시 현황에 작년 거주지별 접수자 상위 지역", async ({ page }) => {
+  await page.goto(ELECTRICAL_ENGINEER);
+  const card = page.getByRole("heading", { name: /거주지별 접수자/ });
+  await expect(card).toBeVisible();
+  await expect(page.getByRole("region", { name: /응시 현황/ }).getByRole("listitem").filter({ hasText: /서울|경기/ }).first()).toBeVisible();
 });

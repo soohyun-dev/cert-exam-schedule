@@ -1,3 +1,5 @@
+import { parseSiteXml, type SiteRow } from "../sites/sites";
+import { parseResidenceXml } from "../regions/regions";
 import { parseDisqualificationXml, type Disqualifications } from "./disqualifications";
 import { fetchText, type FetchLike } from "../http/fetchText";
 import { createRateLimiter, type RateLimiter } from "../http/rateLimiter";
@@ -11,6 +13,14 @@ import type { ExamRound, Qualification, QualificationCategory } from "./types";
 const SCHEDULE_URL = "https://apis.data.go.kr/B490007/qualExamSchd/getQualExamSchdList";
 const QUALIFICATION_LIST_URL = "http://openapi.q-net.or.kr/api/service/rest/InquiryListNationalQualifcationSVC/getList";
 const DISQUALIFICATION_URL = "http://openapi.q-net.or.kr/api/service/rest/InquiryJmcdInfoSVC/getDisqList";
+const EXAM_AREA_URL = "http://openapi.q-net.or.kr/api/service/rest/InquiryExamAreaSVC/getList";
+/** 시험장소 지사코드 00(본부)~24 (API 명세) */
+export const EXAM_AREA_BRANCH_CODES = Array.from({ length: 25 }, (_, index) => String(index).padStart(2, "0"));
+/** 시험장소 API는 numOfRows를 무시하고 지사 전체를 주지만 필수 파라미터라 넉넉히 넣는다 */
+const EXAM_AREA_ROWS = 5000;
+const RESIDENCE_URL = "http://openapi.q-net.or.kr/api/service/rest/InquiryExameeAbdSVC/getList";
+/** 거주지별 접수 API가 받는 한 페이지 최대 행 수 (실측 1,000행까지 옴) */
+export const RESIDENCE_PAGE_SIZE = 1000;
 const STAT_URLS: Record<ExamKind, string> = {
   written: "http://openapi.q-net.or.kr/api/service/rest/InquiryStatSVC/getEventYearPiList",
   practical: "http://openapi.q-net.or.kr/api/service/rest/InquiryStatSVC/getEventYearSiList",
@@ -136,6 +146,26 @@ export async function fetchDisqualifications(options: ApiOptions = {}): Promise<
   const query = new URLSearchParams({ serviceKey: resolveApiKey(options.apiKey) });
   const { text, fetchedAt } = await get(`${DISQUALIFICATION_URL}?${query}`, options);
   return { data: parseDisqualificationXml(text), fetchedAt };
+}
+
+/** 거주지별 접수자 한 페이지 (기준년도·등급코드) */
+export async function fetchResidencePage(params: { baseYear: number; gradeCode: string; pageNo: number }, options: ApiOptions = {}) {
+  const query = new URLSearchParams({
+    serviceKey: resolveApiKey(options.apiKey),
+    baseYY: String(params.baseYear),
+    grdCd: params.gradeCode,
+    numOfRows: String(RESIDENCE_PAGE_SIZE),
+    pageNo: String(params.pageNo),
+  });
+  const { text } = await get(`${RESIDENCE_URL}?${query}`, options);
+  return parseResidenceXml(text);
+}
+
+/** 지사 하나의 시험장소 전체 (파라미터 이름이 대문자 ServiceKey) */
+export async function fetchExamAreas(branchCode: string, options: ApiOptions = {}): Promise<SiteRow[]> {
+  const query = new URLSearchParams({ ServiceKey: resolveApiKey(options.apiKey), brchCd: branchCode, numOfRows: String(EXAM_AREA_ROWS), pageNo: "1" });
+  const { text } = await get(`${EXAM_AREA_URL}?${query}`, options);
+  return parseSiteXml(text);
 }
 
 export function oldest(isoTimes: string[]): string {

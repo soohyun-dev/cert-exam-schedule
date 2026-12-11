@@ -1,5 +1,6 @@
 "use client";
 
+import { SECTION_SCROLL_MARGIN } from "@/lib/exam/sections";
 import { useState, type CSSProperties } from "react";
 import { SectionHeader } from "@/components/ui/headers";
 import type { ExamRound, IsoDate } from "@/lib/data/types";
@@ -26,7 +27,7 @@ export function ExemptionCalculator({ qualificationName, rounds }: { qualificati
   const passed = today ? passedWrittenRounds(rounds, today) : [];
 
   return (
-    <section id={EXEMPTION_SECTION_ID} className="scroll-mt-20 space-y-4" aria-labelledby="exemption-heading">
+    <section id={EXEMPTION_SECTION_ID} className={`space-y-4 ${SECTION_SCROLL_MARGIN}`} aria-labelledby="exemption-heading">
       <SectionHeader id="exemption-heading" title="필기 면제 기간 계산" description="필기에 붙었다면, 면제가 끝나기 전에 볼 수 있는 실기 회차를 알려 드려요." />
       {!today ? (
         <div className="skeleton h-[132px] rounded-card" aria-hidden />

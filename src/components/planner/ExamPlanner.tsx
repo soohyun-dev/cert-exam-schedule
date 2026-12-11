@@ -1,5 +1,6 @@
 "use client";
 
+import { EXAM_SECTION_IDS, SECTION_SCROLL_MARGIN } from "@/lib/exam/sections";
 import { SectionHeader } from "@/components/ui/headers";
 import type { ExamRound, IsoDate } from "@/lib/data/types";
 import { CHECKLIST, estimatedTargets, roundKeyOf, targetRounds, upcomingMilestones, weeksLeftText, type EstimatedTarget, type Plan } from "@/lib/planner/plan";
@@ -23,7 +24,7 @@ export function ExamPlanner({ slug, qualificationName, rounds }: ExamPlannerProp
   const { plans, choose, check, remove } = usePlans();
 
   return (
-    <section className="space-y-4" aria-labelledby="planner-heading">
+    <section id={EXAM_SECTION_IDS.planner} className={`space-y-4 ${SECTION_SCROLL_MARGIN}`} aria-labelledby="planner-heading">
       <SectionHeader id="planner-heading" title="나의 시험 플래너" description="목표 회차를 정하면 남은 날과 할 일을 챙겨 드려요. 이 브라우저에만 저장돼요." />
       {!today || !plans ? (
         <div className="skeleton h-[120px] rounded-card" aria-hidden />

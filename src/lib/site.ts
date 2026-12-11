@@ -15,6 +15,8 @@ export const SITE = {
   description: "기능사·기사·기술사 국가기술자격과 세무사·공인노무사 등 국가전문자격 시험일정(원서접수, 시험일, 합격발표)을 종목별로 한눈에.",
   url: resolveSiteUrl(),
   qnetUrl: "https://www.q-net.or.kr",
+  /** 큐넷 기술자격 환불안내. 환불 비율·기한은 원문 표가 깨져 있어 옮기지 않고 링크만 둠(사용자 결정 2026-12-11) */
+  qnetRefundUrl: "https://www.q-net.or.kr/crf022.do?id=crf02201&gSite=Q&gId=",
   /** 사이트 관련 문의. Cloudflare Email Routing(무료)이 운영자 메일함으로 넘겨 준다 — 개인 주소를 공개하지 않기 위함 */
   contactEmail: "contact@exammoa.kr",
   /**

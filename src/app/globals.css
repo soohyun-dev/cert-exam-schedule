@@ -380,3 +380,11 @@ html[data-text-size="large"] main {
     opacity: 0;
   }
 }
+
+/* 가로로 넘기는 칩 줄: 스크롤은 되고 막대는 숨김 */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

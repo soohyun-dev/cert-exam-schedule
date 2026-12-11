@@ -1,3 +1,4 @@
+import { SECTION_SCROLL_MARGIN } from "@/lib/exam/sections";
 import { formatShortDate } from "@/lib/schedule/date";
 import { roundsOfEvents, type CalendarEvent } from "@/lib/calendar/events";
 import { googleCalendarUrl } from "@/lib/calendar/google";
@@ -28,7 +29,7 @@ export function ExamAlerts({ slug, qualificationName, rounds, events, renderedOn
   const upcoming = events.filter((e) => e.end >= renderedOn).slice(0, MAX_GOOGLE_EVENTS);
 
   return (
-    <section id={EXAM_ALERT_ID} className="scroll-mt-20 space-y-4 rounded-card bg-white p-6" aria-labelledby="alert-heading">
+    <section id={EXAM_ALERT_ID} className={`space-y-4 rounded-card bg-white p-6 ${SECTION_SCROLL_MARGIN}`} aria-labelledby="alert-heading">
       <h2 id="alert-heading" className="text-lg font-bold">
         이 시험 알림 받기
       </h2>

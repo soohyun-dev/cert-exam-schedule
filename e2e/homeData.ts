@@ -20,3 +20,11 @@ export function engineerRoundsOnHome(): ExamRound[] {
     .flatMap((entry) => entry.rounds)
     .filter((round) => round.round > 0 && (lastDateOf(round) ?? "") >= monthStart);
 }
+
+/** 빌드 날 이후 가장 먼저 열리는 정기 원서접수 (접수 오픈 페이지 E2E용). 없으면 null */
+export async function firstUpcomingOpening() {
+  const { getRegistrationOpenings } = await import("../src/lib/data/repository");
+  const now = new Date();
+  const today = toSeoulDate(now);
+  return getRegistrationOpenings(now.getFullYear(), today).find((opening) => opening.start > today) ?? null;
+}

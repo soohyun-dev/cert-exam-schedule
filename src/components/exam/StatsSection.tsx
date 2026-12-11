@@ -1,3 +1,4 @@
+import { EXAM_SECTION_IDS, SECTION_SCROLL_MARGIN } from "@/lib/exam/sections";
 import { PassRateBandPill } from "@/components/common/PassRateBandPill";
 import { passRateBandNote } from "@/lib/stats/passRateBand";
 import Link from "@/components/common/Link";
@@ -8,12 +9,14 @@ import type { YearCounts } from "@/lib/stats/types";
 import { ChangeText } from "@/components/ranking/ChangeText";
 import { buildTrend } from "@/lib/stats/trend";
 import { TrendCharts } from "./TrendCharts";
+import { RegionCountsCard } from "./RegionCountsCard";
+import type { RegionCounts } from "@/lib/regions/regions";
 
 /** 종목 상세: 작년 응시 현황, 응시자 순위, 최근 5년 추이 */
-export function StatsSection({ name, stats }: { name: string; stats: QualificationStats }) {
+export function StatsSection({ name, stats, regions }: { name: string; stats: QualificationStats; regions: { year: number; counts: RegionCounts } | null }) {
   const previous = stats.history.find((h) => h.year === stats.year - 1);
   return (
-    <section className="space-y-4" aria-labelledby="stats-heading">
+    <section id={EXAM_SECTION_IDS.stats} className={`space-y-4 ${SECTION_SCROLL_MARGIN}`} aria-labelledby="stats-heading">
       {/* 좁은 화면은 제목 아래로 순위 링크를 내려 제목이 두 줄로 찌그러지지 않게 */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
         <h2 id="stats-heading" className="text-lg font-bold">
@@ -38,6 +41,8 @@ export function StatsSection({ name, stats }: { name: string; stats: Qualificati
         <StatCard label="필기" counts={stats.written} previous={previous?.written ?? null} />
         <StatCard label="실기" counts={stats.practical} previous={previous?.practical ?? null} />
       </div>
+
+      {regions && <RegionCountsCard year={regions.year} counts={regions.counts} />}
 
       {stats.history.length > 1 && (
         <>

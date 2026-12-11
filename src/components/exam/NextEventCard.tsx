@@ -7,6 +7,7 @@ import { roundStatusTimeline } from "@/lib/schedule/statusTimeline";
 import { useSeoulToday } from "@/lib/schedule/useSeoulToday";
 import Link from "@/components/common/Link";
 import { isChecklistDue } from "@/lib/checklist/examDay";
+import { OPENING_LEAD_DAYS } from "@/lib/registration/opening";
 import { RoundProgress } from "./RoundProgress";
 import { ShareCardButton } from "./ShareCardButton";
 import { StatusBadge } from "./StatusBadge";
@@ -20,10 +21,17 @@ export function NextEventCard({ rounds, nextYear, qualificationName, isTechnical
   if (!today) return <div className="skeleton h-[236px] rounded-card" aria-hidden />;
 
   const next = getNextEvent(rounds, today);
-  return next ? <UpcomingEventCard event={next} today={today} qualificationName={qualificationName} showChecklist={isTechnical && next.kind === "exam" && isChecklistDue(next.days)} /> : <NoUpcomingEvent nextYear={nextYear} />;
+  return next ? <UpcomingEventCard event={next} today={today} qualificationName={qualificationName} nextStep={nextStepOf(next, isTechnical)} /> : <NoUpcomingEvent nextYear={nextYear} />;
 }
 
-function UpcomingEventCard({ event, today, qualificationName, showChecklist }: { event: UpcomingEvent; today: IsoDate; qualificationName: string; showChecklist: boolean }) {
+/** 다음 일정이 코앞이면 그때 할 일로: 접수 시작 7일 안 → 접수 준비, 국가기술자격 시험 7일 안 → 시험 전날 체크리스트 */
+function nextStepOf(event: UpcomingEvent, isTechnical: boolean): { href: string; label: string } | null {
+  if (event.kind === "registration" && event.days <= OPENING_LEAD_DAYS) return { href: "/open", label: "원서접수 준비하기" };
+  if (isTechnical && event.kind === "exam" && isChecklistDue(event.days)) return { href: "/tools/exam-checklist", label: "시험 전날 체크리스트" };
+  return null;
+}
+
+function UpcomingEventCard({ event, today, qualificationName, nextStep }: { event: UpcomingEvent; today: IsoDate; qualificationName: string; nextStep: { href: string; label: string } | null }) {
   const roundTitle = roundTitleOf(event.round.year, event.round.round);
   return (
     <div className={`${CARD} flex flex-col`} data-testid="next-event">
@@ -43,10 +51,9 @@ function UpcomingEventCard({ event, today, qualificationName, showChecklist }: {
           content={{ qualificationName, label: event.label, dday: formatDday(event.days), detail: `${roundTitle} · ${formatShortDate(event.date)}` }}
         />
       </div>
-      {/* 시험이 일주일 안이면 공통 준비물 확인으로 */}
-      {showChecklist && (
-        <Link href="/tools/exam-checklist" className="press mt-4 flex animate-rise items-center justify-between rounded-2xl bg-brand-soft px-4 py-3 text-sm font-bold text-brand-strong">
-          시험 전날 체크리스트
+      {nextStep && (
+        <Link href={nextStep.href} className="press mt-4 flex animate-rise items-center justify-between rounded-2xl bg-brand-soft px-4 py-3 text-sm font-bold text-brand-strong">
+          {nextStep.label}
           <span aria-hidden>→</span>
         </Link>
       )}
