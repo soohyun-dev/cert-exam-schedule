@@ -62,16 +62,8 @@ export default async function RankingTopicPage({ params }: PageProps<"/ranking/[
         ]}
       />
       <div className="space-y-3">
-        <nav aria-label="breadcrumb" className="text-[13px] text-sub">
-          <Link href="/ranking" className="hover:text-ink hover:underline">
-            응시자 순위
-          </Link>
-          <span className="mx-1.5" aria-hidden>
-            ›
-          </span>
-          <span>{topic.shortTitle}</span>
-        </nav>
         <PageHeader
+          back={{ href: "/ranking", label: "자격증 응시자 순위" }}
           title={
             <>
               {topic.title} <span className="text-brand-strong">{ranking.year}</span>

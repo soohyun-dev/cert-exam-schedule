@@ -40,7 +40,7 @@ export default async function FieldPage({ params }: PageProps<"/field/[field]">)
   return (
     <div className="animate-rise space-y-10">
       <PageHeader
-        eyebrow="분야별 자격증"
+        back={{ href: "/field", label: "분야별 자격증" }}
         title={`${field.label} 자격증 ${field.count}개`}
         description={`기능사부터 기술사까지 등급 순으로 모았어요. 등급 안은 ${statsYear ? `${statsYear}년 ` : ""}응시자가 많은 순이에요.`}
       />
