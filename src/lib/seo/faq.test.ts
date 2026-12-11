@@ -106,3 +106,18 @@ describe("examFaqs", () => {
     expect(examFaqs("전기기사", [yearOf(2026, electricRounds)], null).some((f) => f.question.includes("줄여"))).toBe(false);
   });
 });
+
+describe("시험 과목 질문", () => {
+  it("자격정보가 있으면 단계별 줄로 답하고, 변경 안내가 있으면 큐넷 확인을 덧붙임", () => {
+    const faqs = examFaqs("전기기사", [], null, [], "T", {
+      시험과목: [{ stage: "필기", text: "전기자기학" }, { stage: "실기", text: "전기설비설계 및 관리" }],
+      합격기준: [{ stage: "", text: "60점 이상" }],
+      hasChangeNotice: true,
+    });
+    expect(faqs.find((faq) => faq.question === "전기기사 시험 과목은 무엇인가요?")?.answerLines).toEqual([
+      "필기: 전기자기학",
+      "실기: 전기설비설계 및 관리",
+      "과목·시험 방법 변경 안내가 있으니 큐넷 종목 안내에서 적용 시기를 확인하세요.",
+    ]);
+  });
+});

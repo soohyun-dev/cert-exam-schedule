@@ -4,7 +4,7 @@ import { normalizeProfessionalRounds, normalizeRounds, parseScheduleJson } from 
 import type { ExamRound, IsoDate } from "../data/types";
 import { addDays } from "./date";
 import { getRoundStatus } from "./status";
-import { roundStatusTimeline, statusOn } from "./statusTimeline";
+import { compactTimeline, expandTimeline, roundStatusTimeline, statusOn } from "./statusTimeline";
 
 const technical = normalizeRounds(parseScheduleJson(readFixture("schd-2026-T-jm1150.json")).items);
 const continuous = normalizeRounds(parseScheduleJson(readFixture("schd-2026-T-jm7780.json")).items);
@@ -33,5 +33,16 @@ describe("roundStatusTimeline", () => {
     const timeline = roundStatusTimeline(technical[0]);
     expect(timeline.length).toBeLessThan(12);
     expect(timeline[0].from).toBe("0000-01-01");
+  });
+});
+
+describe("짧은 꼴로 보내고 되돌리기", () => {
+  it("배지·단계·추가 접수 여부가 그대로", () => {
+    const timeline = [
+      { from: "0000-01-01", status: { badge: "접수 예정" as const, stage: "필기" } },
+      { from: "2026-03-02", status: { badge: "접수 중" as const, stage: "필기", extra: true } },
+      { from: "2026-04-01", status: { badge: "시험 완료" as const, stage: null } },
+    ];
+    expect(expandTimeline(compactTimeline(timeline))).toEqual(timeline);
   });
 });

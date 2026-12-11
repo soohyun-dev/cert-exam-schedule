@@ -3,7 +3,7 @@
 import type { ExamRound, IsoDate } from "@/lib/data/types";
 import { formatDday, formatShortDate } from "@/lib/schedule/date";
 import { getNextEvent, type UpcomingEvent } from "@/lib/schedule/status";
-import { roundStatusTimeline } from "@/lib/schedule/statusTimeline";
+import { compactTimeline, roundStatusTimeline } from "@/lib/schedule/statusTimeline";
 import { useSeoulToday } from "@/lib/schedule/useSeoulToday";
 import Link from "@/components/common/Link";
 import { isChecklistDue } from "@/lib/checklist/examDay";
@@ -39,7 +39,7 @@ function UpcomingEventCard({ event, today, qualificationName, nextStep }: { even
         <p className="text-[13px] font-semibold text-sub">
           다음 일정 · {roundTitle}
         </p>
-        <StatusBadge timeline={roundStatusTimeline(event.round)} />
+        <StatusBadge timeline={compactTimeline(roundStatusTimeline(event.round))} />
       </div>
       <p className="num mt-4 text-[44px] leading-none font-bold tracking-tight text-brand-strong" data-testid="dday">
         {formatDday(event.days)}

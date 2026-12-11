@@ -5,6 +5,7 @@ import { CONTINUOUS_MIN_ROUNDS } from "../schedule/season";
 import { stagesOf } from "../schedule/stages";
 import type { PassRateBand } from "../stats/passRateBand";
 import { fieldsOf, type FieldEntry, type FieldSummary } from "./fields";
+import { fieldStatsSummary, type FieldStatsSummary } from "./summary";
 
 const CONTINUOUS_LABEL = "상시";
 
@@ -23,6 +24,7 @@ export interface FieldPage {
   field: FieldSummary;
   entries: (FieldEntry & { passRateBand: PassRateBand | null })[];
   statsYear: number | null;
+  summary: FieldStatsSummary | null;
 }
 
 export function getFields(): FieldSummary[] {
@@ -44,5 +46,8 @@ export function getFieldPage(slug: string, thisYear: number, renderedOn: IsoDate
     passRateBand: bands.get(qualification.jmCd) ?? null,
     nextRegistration: nextRegistrationOf(qualification.jmCd, thisYear, renderedOn),
   });
-  return { field, entries: getQualifications().filter((q) => q.field === field.name).map(toEntry), statsYear: ranking?.year ?? null };
+  const qualifications = getQualifications().filter((q) => q.field === field.name);
+  const jmCds = new Set(qualifications.map((q) => q.jmCd));
+  const summary = ranking ? fieldStatsSummary(ranking.entries.filter((entry) => jmCds.has(entry.jmCd)), ranking.year) : null;
+  return { field, entries: qualifications.map(toEntry), statsYear: ranking?.year ?? null, summary };
 }

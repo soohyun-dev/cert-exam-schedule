@@ -8,6 +8,7 @@ import { byExaminees, fieldPagePath, ladderOf } from "@/lib/field/fields";
 import { seoulYear, toSeoulDate } from "@/lib/schedule/date";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { formatCount } from "@/lib/stats/format";
+import { FieldSummaryCard } from "@/components/field/FieldSummaryCard";
 
 export const dynamicParams = false;
 
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: PageProps<"/field/[field]">) 
 export default async function FieldPage({ params }: PageProps<"/field/[field]">) {
   const page = await pageOf(params);
   if (!page) notFound();
-  const { field, entries, statsYear } = page;
+  const { field, entries, statsYear, summary } = page;
   const ladder = ladderOf(entries, byExaminees);
   return (
     <div className="animate-rise space-y-10">
@@ -43,6 +44,7 @@ export default async function FieldPage({ params }: PageProps<"/field/[field]">)
         title={`${field.label} 자격증 ${field.count}개`}
         description={`기능사부터 기술사까지 등급 순으로 모았어요. 등급 안은 ${statsYear ? `${statsYear}년 ` : ""}응시자가 많은 순이에요.`}
       />
+      {summary && <FieldSummaryCard label={field.label} summary={summary} />}
       <nav aria-label="등급 바로가기" className="flex flex-wrap gap-2">
         {ladder.map((step) => (
           <a key={step.grade} href={`#${step.grade}`} className="press rounded-full bg-white px-4 py-2 text-sm font-semibold hover:bg-line">
@@ -76,7 +78,7 @@ export default async function FieldPage({ params }: PageProps<"/field/[field]">)
           </ul>
         </section>
       ))}
-      <p className="text-xs text-sub">한국산업인력공단 국가기술자격 종목 분류(대직무분야) 기준. 응시자 수는 응시자 순위와 같은 기준(필기, 필기가 없으면 실기)입니다.</p>
+      <p className="text-xs text-sub">한국산업인력공단 국가기술자격 종목 분류(대직무분야) 기준. 응시자 수는 응시자 순위와 같은 기준(필기, 필기가 없으면 실기)입니다. 전년 대비는 전년에도 응시자가 있던 종목끼리, 합격률은 응시자 100명 이상 종목만 비교했어요.</p>
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { parseAcquisitionsSnapshot, type AcquisitionsSnapshot } from "../acquisitions/acquisitions";
+import { parseQualInfoSnapshot, type AcquisitionInfo, type QualInfoSnapshot } from "../info/acquisition";
 import { parseSitesSnapshot, type SitesSnapshot } from "../sites/sites";
 import { parseRegionsSnapshot, type RegionCounts, type RegionsSnapshot } from "../regions/regions";
 import { registrationOpenings, type RegistrationOpening } from "../registration/opening";
@@ -231,6 +233,19 @@ const DISQUALIFICATIONS_PATH = path.join(process.cwd(), "data", "disqualificatio
 const loadDisqualifications = cache((): DisqualificationsSnapshot | null =>
   existsSync(DISQUALIFICATIONS_PATH) ? parseDisqualificationsSnapshot(readFileSync(DISQUALIFICATIONS_PATH, "utf8")) : null,
 );
+
+const ACQUISITIONS_PATH = path.join(process.cwd(), "data", "acquisitions.json");
+/** 취득 당시 연령대·성별 취득자 (한 해가 다 찬 가장 최근 해). 아직 받기 전이면 null */
+export const getAcquisitions = cache((): AcquisitionsSnapshot | null => (existsSync(ACQUISITIONS_PATH) ? parseAcquisitionsSnapshot(readFileSync(ACQUISITIONS_PATH, "utf8")) : null));
+
+const QUAL_INFO_PATH = path.join(process.cwd(), "data", "qual-info.json");
+const loadQualInfo = cache((): QualInfoSnapshot | null => (existsSync(QUAL_INFO_PATH) ? parseQualInfoSnapshot(readFileSync(QUAL_INFO_PATH, "utf8")) : null));
+
+/** 종목의 시험과목·검정방법·합격기준 (국가기술자격, 원문에서 뽑은 것만). 없으면 null */
+export function getAcquisitionInfo(jmCd: string): { info: AcquisitionInfo; fetchedAt: string } | null {
+  const item = loadQualInfo()?.items[jmCd];
+  return item?.acquisition ? { info: item.acquisition, fetchedAt: item.fetchedAt } : null;
+}
 
 const SITES_PATH = path.join(process.cwd(), "data", "exam-sites.json");
 /** 시험장 목록 (상설·디지털, 정리된 것). 아직 받기 전이면 null */

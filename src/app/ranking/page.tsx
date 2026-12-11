@@ -1,9 +1,10 @@
 import Link from "@/components/common/Link";
 import { PageHeader } from "@/components/ui/headers";
 import { reportPagePath } from "@/lib/stats/report";
+import { agePagePath } from "@/lib/acquisitions/ageRanking";
 import { RankingBoard } from "@/components/ranking/RankingBoard";
 import { LastUpdated } from "@/components/common/LastUpdated";
-import { getRanking } from "@/lib/data/repository";
+import { getAcquisitions, getRanking } from "@/lib/data/repository";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { RANKING_TOPICS, TOPIC_TOP_COUNT } from "@/lib/stats/topics";
 
@@ -19,6 +20,7 @@ export function generateMetadata() {
 
 export default function RankingPage() {
   const ranking = getRanking();
+  const acquisitions = getAcquisitions();
   return (
     <div className="animate-rise space-y-6">
       <PageHeader
@@ -44,6 +46,11 @@ export default function RankingPage() {
               {topic.shortTitle} TOP {TOPIC_TOP_COUNT} →
             </Link>
           ))}
+          {acquisitions && (
+            <Link href={agePagePath("20대")} className="press inline-block rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-sub shadow-[0_0_0_1px_var(--color-line)] hover:text-ink">
+              연령대별 많이 딴 자격증 →
+            </Link>
+          )}
           <Link href={reportPagePath(ranking.year)} className="press inline-block rounded-full bg-brand-soft px-3.5 py-1.5 text-sm font-semibold text-brand-strong hover:bg-brand-soft/70">
             {ranking.year} 통계 리포트 →
           </Link>
