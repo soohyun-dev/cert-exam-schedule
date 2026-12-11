@@ -23,49 +23,58 @@ type Pick = { kind: "round"; key: string; passDate: IsoDate } | { kind: "date"; 
  */
 export function ExemptionCalculator({ qualificationName, rounds }: { qualificationName: string; rounds: ExamRound[] }) {
   const today = useSeoulToday();
-  const [pick, setPick] = useState<Pick | null>(null);
-  const passed = today ? passedWrittenRounds(rounds, today) : [];
-
   return (
     <section id={EXEMPTION_SECTION_ID} className={`space-y-4 ${SECTION_SCROLL_MARGIN}`} aria-labelledby="exemption-heading">
       <SectionHeader id="exemption-heading" title="필기 면제 기간 계산" description="필기에 붙었다면, 면제가 끝나기 전에 볼 수 있는 실기 회차를 알려 드려요." />
       {!today ? (
         <div className="skeleton h-[132px] rounded-card" aria-hidden />
       ) : (
-        <div className="space-y-5 rounded-card bg-white p-5">
-          <div>
-            <p className="text-sm font-semibold">언제 {qualificationName} 필기에 합격했나요?</p>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {passed.map(({ round, passDate }) => {
-                const key = `${round.year}-${round.round}`;
-                const isSelected = pick?.kind === "round" && pick.key === key;
-                return (
-                  <li key={key}>
-                    <button type="button" aria-pressed={isSelected} onClick={() => setPick({ kind: "round", key, passDate })} className={`${CHIP} ${isSelected ? "bg-brand text-white" : "bg-canvas hover:bg-line"}`}>
-                      {roundTitleOf(round.year, round.round)} <span className="num font-normal opacity-80">· {formatShortDate(passDate)} 발표</span>
-                    </button>
-                  </li>
-                );
-              })}
-              <li>
-                <label className={`${CHIP} inline-flex items-center gap-2 ${pick?.kind === "date" ? "bg-brand text-white" : "bg-canvas hover:bg-line"}`}>
-                  {passed.length > 0 ? "다른 날짜" : "합격 발표일"}
-                  <input
-                    type="date"
-                    max={today}
-                    value={pick?.kind === "date" ? pick.passDate : ""}
-                    onChange={(event) => event.target.value && setPick({ kind: "date", passDate: event.target.value })}
-                    className="num rounded-lg bg-white px-2 py-0.5 text-ink"
-                    aria-label="필기 합격 발표일"
-                  />
-                </label>
-              </li>
-            </ul>
-          </div>
-          {pick && <ExemptionView key={pick.passDate} result={exemptionOf(rounds, pick.passDate, today)} />}
+        <div className="rounded-card bg-white p-5">
+          <ExemptionPicker qualificationName={qualificationName} rounds={rounds} today={today} />
         </div>
       )}
     </section>
+  );
+}
+
+/** 합격 회차(또는 발표일) 고르기 + 결과. 종목 페이지와 필기 면제 계산 페이지가 같이 씀 */
+export function ExemptionPicker({ qualificationName, rounds, today }: { qualificationName: string; rounds: ExamRound[]; today: IsoDate }) {
+  const [pick, setPick] = useState<Pick | null>(null);
+  const passed = passedWrittenRounds(rounds, today);
+
+  return (
+    <div className="space-y-5">
+    <div>
+      <p className="text-sm font-semibold">언제 {qualificationName} 필기에 합격했나요?</p>
+      <ul className="mt-3 flex flex-wrap gap-2">
+        {passed.map(({ round, passDate }) => {
+          const key = `${round.year}-${round.round}`;
+          const isSelected = pick?.kind === "round" && pick.key === key;
+          return (
+            <li key={key}>
+              <button type="button" aria-pressed={isSelected} onClick={() => setPick({ kind: "round", key, passDate })} className={`${CHIP} ${isSelected ? "bg-brand text-white" : "bg-canvas hover:bg-line"}`}>
+                {roundTitleOf(round.year, round.round)} <span className="num font-normal opacity-80">· {formatShortDate(passDate)} 발표</span>
+              </button>
+            </li>
+          );
+        })}
+        <li>
+          <label className={`${CHIP} inline-flex items-center gap-2 ${pick?.kind === "date" ? "bg-brand text-white" : "bg-canvas hover:bg-line"}`}>
+            {passed.length > 0 ? "다른 날짜" : "합격 발표일"}
+            <input
+              type="date"
+              max={today}
+              value={pick?.kind === "date" ? pick.passDate : ""}
+              onChange={(event) => event.target.value && setPick({ kind: "date", passDate: event.target.value })}
+              className="num rounded-lg bg-white px-2 py-0.5 text-ink"
+              aria-label="필기 합격 발표일"
+            />
+          </label>
+        </li>
+      </ul>
+    </div>
+    {pick && <ExemptionView key={pick.passDate} result={exemptionOf(rounds, pick.passDate, today)} />}
+    </div>
   );
 }
 

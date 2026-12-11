@@ -109,6 +109,11 @@ test("필기 발표 날 배너는 두 갈래: 필기 붙었어요 → 종목을 
 
   await page.getByRole("combobox", { name: "필기 합격한 종목" }).fill("정처기");
   await page.getByRole("option").first().click();
+  // 그 자리에서 합격 회차를 고르면 면제가 끝나는 날, 자세히는 종목 페이지로
+  await expect(page.getByText("언제 정보처리기사 필기에 합격했나요?")).toBeVisible();
+  await page.getByRole("button", { name: /발표/ }).first().click();
+  await expect(page.getByText("면제가 끝나는 날", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: /정보처리기사 페이지에서/ }).click();
   await expect(page).toHaveURL(new RegExp(`/exam/${encodeURIComponent("정보처리기사")}#written-exemption$`));
   await expect(page.getByRole("heading", { name: "필기 면제 기간 계산" })).toBeInViewport();
 });
