@@ -38,6 +38,9 @@
   /* 내 일정 찾기: 앞으로는 오른쪽에서, 뒤로는 왼쪽에서 들어온다 */
   --animate-step-forward: step-forward 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-step-back: step-back 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-step-leave-forward: step-leave-forward 0.18s cubic-bezier(0.4, 0, 1, 1) both;
+  --animate-step-leave-back: step-leave-back 0.18s cubic-bezier(0.4, 0, 1, 1) both;
+  --animate-cascade: cascade 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-fade-up: fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-grow-down: grow-down 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
   --animate-draw: draw 0.6s cubic-bezier(0.65, 0, 0.35, 1) both;
@@ -75,6 +78,30 @@
     }
     to {
       opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes step-leave-forward {
+    to {
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+  }
+
+  @keyframes step-leave-back {
+    to {
+      opacity: 0;
+      transform: translateX(20px);
+    }
+  }
+
+  /* 차례로 올라오기: 화면 전체가 이미 흐려졌다 들어오므로 항목은 투명도를 다시 바꾸지 않는다(깜빡임 방지) */
+  @keyframes cascade {
+    from {
+      transform: translateY(10px);
+    }
+    to {
       transform: none;
     }
   }
@@ -253,7 +280,7 @@
 
 /* 목록 항목이 차례로 올라오게: style에 --i(순번)를 준다 */
 .stagger {
-  animation: var(--animate-fade-up);
+  animation: var(--animate-cascade);
   animation-delay: calc(var(--i, 0) * 45ms);
 }
 

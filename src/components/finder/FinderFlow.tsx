@@ -22,10 +22,19 @@ type Step = "qualification" | "timing" | "prep" | "analyzing" | "result";
 type Direction = "forward" | "back";
 const QUESTION_STEPS: Step[] = ["qualification", "timing", "prep"];
 
-/** 고른 선택지가 눌린 모습(체크)을 잠깐 보여 준 뒤 넘어간다 */
-const SELECT_FEEDBACK_MS = 260;
+/*
+ * 전환은 한 흐름으로: 고른 선택지에 체크 → 지금 화면이 나가는 방향으로 빠지며 흐려짐 → 다음 화면이 이어서 들어옴.
+ * 화면을 갈아 끼우는 건 나가는 애니메이션이 끝난 뒤 한 번뿐이라 중간에 다른 화면이 번쩍이지 않는다.
+ */
+/** 고른 선택지의 체크를 보여 주는 시간 */
+const SELECT_FEEDBACK_MS = 160;
+/** 지금 화면이 빠지는 시간 (globals.css --animate-step-leave-*와 같게) */
+const LEAVE_MS = 180;
 /** 추천을 고르는 짧은 연출. 계산은 즉시 끝나지만 결과가 갑자기 튀어나오지 않게 */
 const ANALYZING_MS = 1500;
+
+const ENTER_CLASS: Record<Direction, string> = { forward: "animate-step-forward", back: "animate-step-back" };
+const LEAVE_CLASS: Record<Direction, string> = { forward: "animate-step-leave-forward", back: "animate-step-leave-back" };
 
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -38,6 +47,8 @@ export function FinderFlow() {
   const [slug, setSlug] = useState<string | null>(presetSlug);
   const [step, setStep] = useState<Step>(presetSlug ? "timing" : "qualification");
   const [direction, setDirection] = useState<Direction>("forward");
+  /** 지금 화면이 빠지는 중이면 그 방향 */
+  const [leaving, setLeaving] = useState<Direction | null>(null);
   const [startStage, setStartStage] = useState<StartStage>(0);
   const [timing, setTiming] = useState<Timing | null>(null);
   const [prepMonths, setPrepMonths] = useState<PrepMonths | null>(null);
@@ -52,14 +63,20 @@ export function FinderFlow() {
   const rounds: ExamRound[] = item ? schedules.roundsOf(item.slug) : [];
   const stepNumber = QUESTION_STEPS.indexOf(step);
 
-  const goTo = (next: Step, nextDirection: Direction, delay = 0) => {
+  const goTo = (next: Step, nextDirection: Direction, feedbackMs = 0) => {
     window.clearTimeout(pendingStep.current);
-    const move = () => {
+    const enter = () => {
+      setLeaving(null);
       setDirection(nextDirection);
       setStep(next);
     };
-    if (delay === 0 || prefersReducedMotion()) move();
-    else pendingStep.current = window.setTimeout(move, delay);
+    if (prefersReducedMotion()) return enter();
+    const leave = () => {
+      setLeaving(nextDirection);
+      pendingStep.current = window.setTimeout(enter, LEAVE_MS);
+    };
+    if (feedbackMs === 0) leave();
+    else pendingStep.current = window.setTimeout(leave, feedbackMs);
   };
   const advance = (next: Step) => goTo(next, "forward", SELECT_FEEDBACK_MS);
   // 움직임을 줄인 사용자에겐 연출 없이 바로 결과
@@ -75,8 +92,8 @@ export function FinderFlow() {
   return (
     <div className="mx-auto max-w-xl space-y-6">
       <Progress current={isDone ? QUESTION_STEPS.length : stepNumber} onBack={step === "qualification" || step === "analyzing" ? null : goBack} />
-      {/* 단계가 바뀔 때마다 key로 다시 그려, 앞으로는 오른쪽에서·뒤로는 왼쪽에서 들어오게 */}
-      <div key={`${step}-${slug}`} className={direction === "forward" ? "animate-step-forward" : "animate-step-back"}>
+      {/* 단계가 바뀔 때만 key로 다시 그린다(종목을 고른 순간엔 다시 그리지 않음). 앞으로는 오른쪽에서·뒤로는 왼쪽에서 */}
+      <div key={step} className={leaving ? LEAVE_CLASS[leaving] : ENTER_CLASS[direction]} inert={leaving !== null}>
         {step === "qualification" && (
           <StepQualification
             items={index.data}
