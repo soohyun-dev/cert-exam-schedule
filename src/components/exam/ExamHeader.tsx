@@ -8,6 +8,9 @@ import { aliasesOf } from "@/lib/data/aliases";
 import type { Qualification } from "@/lib/data/types";
 import { gradeTitleOf, seasonPagePath } from "@/lib/schedule/season";
 
+/** 머리의 버튼 줄. 모바일 행동 바가 이 줄이 지나갔는지 본다 */
+export const EXAM_ACTIONS_ID = "exam-actions";
+
 interface ExamHeaderProps {
   qualification: Qualification;
   year: number;
@@ -45,7 +48,7 @@ export function ExamHeader({ qualification, year, titleYear, shareSummary }: Exa
           </span>
         }
         action={
-          <div className="flex flex-wrap gap-2">
+          <div id={EXAM_ACTIONS_ID} className="flex flex-wrap gap-2">
             <CompareBasketButton item={{ slug: qualification.slug, name }} />
             <KakaoShareButton title={`${name} 시험일정 ${year}`} description={shareSummary} />
             <ShareButton title={`${name} 시험일정 ${year}`} text={`${name} 원서접수·시험일·합격발표 일정`} />

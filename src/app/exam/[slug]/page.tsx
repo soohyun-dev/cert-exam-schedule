@@ -4,9 +4,10 @@ import { AdSlot } from "@/components/ads/AdSlot";
 import { JsonLd } from "@/components/common/JsonLd";
 import { LastUpdated } from "@/components/common/LastUpdated";
 import { BadgeEmbed } from "@/components/exam/BadgeEmbed";
-import { CalendarActions } from "@/components/exam/CalendarActions";
+import { CALENDAR_ACTIONS_ID, CalendarActions } from "@/components/exam/CalendarActions";
+import { ExamActionBar } from "@/components/exam/ExamActionBar";
 import { ExamFaq } from "@/components/exam/ExamFaq";
-import { ExamHeader } from "@/components/exam/ExamHeader";
+import { EXAM_ACTIONS_ID, ExamHeader } from "@/components/exam/ExamHeader";
 import { NextEventCard } from "@/components/exam/NextEventCard";
 import { StatsSection } from "@/components/exam/StatsSection";
 import { ExamPlanner } from "@/components/planner/ExamPlanner";
@@ -111,7 +112,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
   const faqs = examFaqs(qualification.name, schedule.years, stats, aliasesOf(qualification.name));
 
   return (
-    <article className="animate-rise space-y-8">
+    <article className="animate-rise space-y-8 pb-16 lg:pb-0">
       <JsonLd
         data={[
           ...examEventsJsonLd(qualification, rounds, pageUrl, renderedOn),
@@ -166,6 +167,13 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
           </div>
         </aside>
       </div>
+      <ExamActionBar
+        item={{ slug: qualification.slug, name: qualification.name }}
+        shareTitle={`${qualification.name} 시험일정 ${year}`}
+        shareText={`${qualification.name} 원서접수·시험일·합격발표 일정`}
+        watchId={EXAM_ACTIONS_ID}
+        calendarAnchorId={CALENDAR_ACTIONS_ID}
+      />
       <LastUpdated at={schedule.fetchedAt} />
     </article>
   );
