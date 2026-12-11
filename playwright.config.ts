@@ -10,7 +10,16 @@ const PORT = 3123;
 export default defineConfig({
   testDir: "e2e",
   timeout: 30_000,
-  use: { baseURL: `http://localhost:${PORT}`, timezoneId: "Asia/Seoul", locale: "ko-KR" },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    timezoneId: "Asia/Seoul",
+    locale: "ko-KR",
+    // 홈 안내 시트(FinderPromo)가 다른 테스트의 클릭을 가리지 않게 "다시 보지 않기" 상태로 시작한다. 시트 테스트만 지운다
+    storageState: {
+      cookies: [],
+      origins: [{ origin: `http://localhost:${PORT}`, localStorage: [{ name: "cert-exam-schedule:finder-promo:v1", value: "hidden" }] }],
+    },
+  },
   projects: [
     { name: "mobile", use: { ...devices["Pixel 7"] } },
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },

@@ -32,6 +32,8 @@ const noSubscribe = () => () => {};
 interface QuickAlertProps {
   slug: string;
   qualificationName: string;
+  /** 알림 받을 회차를 정해 줄 때 (내 일정 찾기의 추천 회차). 없으면 플래너 목표 → 다가오는 회차, null이면 종목 전체 */
+  fixedRoundKey?: string | null;
   rounds: ExamRound[];
 }
 
@@ -40,7 +42,7 @@ interface QuickAlertProps {
  * 서버가 사람에게 보내는 방식(푸시 서버·이메일)은 원칙상 쓰지 않고, 기기마다 되는 방법을 앞에 둔다:
  * 아이폰은 캘린더 구독(알림 포함), 안드로이드는 설치한 앱의 알림, 그 밖은 캘린더 구독·파일.
  */
-export function QuickAlert({ slug, qualificationName, rounds }: QuickAlertProps) {
+export function QuickAlert({ slug, qualificationName, rounds, fixedRoundKey }: QuickAlertProps) {
   const today = useSeoulToday();
   const { plans } = usePlans();
   // 기기는 브라우저에서만 알 수 있다 (서버 HTML에선 null → 자리표시)
@@ -50,7 +52,7 @@ export function QuickAlert({ slug, qualificationName, rounds }: QuickAlertProps)
 
   const choices = selectableRounds(rounds, today);
   const planned = choices.find((round) => roundKeyOf(round) === plans?.[slug]?.roundKey);
-  const target = planned ?? choices[0] ?? null;
+  const target = fixedRoundKey === undefined ? (planned ?? choices[0] ?? null) : (rounds.find((round) => roundKeyOf(round) === fixedRoundKey) ?? null);
   const roundKey = target ? roundKeyOf(target) : null;
   const feedPath = feedPathOf(slug, { roundKey, stage: null });
 

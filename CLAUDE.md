@@ -74,6 +74,8 @@ docs/API.md         API 실제 동작 기록
 - 시험 알림(사용자 결정 2026-12-11, 텔레그램 제외): 서버가 사람에게 보내는 방식(웹 푸시 서버·이메일·카톡 메시지)은 구독자 저장이 필요해 쓰지 않음. 종목 페이지 "이 시험 알림 받기" 카드 하나(`ExamAlerts`, 캘린더 구독과 합침: 맨 위 `QuickAlert`, 회차·시험 직접 고르기는 접어 둠)가 다가오는 회차(플래너 목표 우선)를 골라 기기별로: 아이폰은 캘린더 구독(webcal, 알림 포함), 안드로이드는 설치한 앱의 알림(Periodic Background Sync, `lib/alerts`, `public/sw.js`), 그 밖은 캘린더 구독·.ics. 앱 알림은 서비스 워커가 정적 파일 `/api/alerts/[slug]`(빌드 때 계산한 알림 날짜·문구, 캘린더 알림과 같은 규칙)에서 오늘 것만 띄움. 구독 목록은 localStorage + 서비스 워커용 Cache 사본(`exammoa-alerts`, activate에서 지우지 않음).
 - 월별 시험일정(`/schedule/[year]/month/[month]`): 원서접수·시험·합격발표 중 하나라도 있는 달마다 만든다(`monthPagesOf`, 사이트맵도 같은 기준). "12월 자격증 시험", "합격자 발표 일정" 검색용으로 그달 시험·발표 목록과 건수를 제목에.
 - 종목 FAQ(`seo/faq.ts`): 수험생 검색 표현(단계별 접수, 추가·빈자리 접수, 접수 시간, 필기 면제, 내년 일정)에 맞춘 질문. 데이터나 큐넷 공고 규칙만 답하고, 국가기술자격 규칙은 국가전문자격에 말하지 않음.
+- 내 시험 일정 찾기(`/finder`, `lib/finder/recommend.ts`): 종목 → 시기(처음 단계부터/다음 단계만) → 준비 기간(1·2·3·6개월, 추천값 없음: 근거 데이터가 없어 사용자가 고름, 사용자 결정 2026-12-11) → 준비를 마친 뒤 첫 회차 추천. 접수 중이면 큐넷 접수, 아니면 그 회차 알림(`QuickAlert`의 `fixedRoundKey`). 남은 회차가 없으면 직전 해 기준 예상 시기(참고·예상). 데이터는 정적 색인 두 개(`/api/search-index`, `/api/favorite-schedules`).
+- 홈 안내 시트(`FinderPromo`): 검색 순위에 불리한 "본문을 가리는 팝업"이 되지 않게 배경을 막지 않는 아래 시트(PC는 오른쪽 아래 카드), 1.2초 뒤 등장. "다시 보지 않기"는 localStorage, "닫기"는 sessionStorage. transform을 쓰는 `animate-rise` 안에 두면 fixed가 깨지므로 밖에 둠. E2E는 설정의 `storageState`로 시트를 숨긴 채 시작함.
 - 연간 응시 계획표(`/my/plan`): 내 종목 일정 표 한 장, 브라우저 인쇄로 PDF. 인쇄할 땐 틀(사이드바·탭바 등)을 `print:hidden`으로 숨김. 개인 페이지라 noindex.
 - 데이터 확인 시각: 스냅샷 `checkedAt`(변경 없어도 매일 확인 성공 시 갱신) → 메인 배지·데이터 상태 카드. 기록이 없으면 `refreshedAt`.
 - 커서: 버튼·탭·summary의 손가락 커서와 비활성 버튼의 금지 커서는 `globals.css`에서 전역으로 줌. 요소마다 `cursor-pointer`를 붙이지 말 것.
