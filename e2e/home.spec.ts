@@ -99,6 +99,20 @@ test("합격발표 당일에는 홈 맨 위에 발표 배너", async ({ page }) 
   await expect(banner.getByRole("link", { name: /큐넷에서 확인/ })).toHaveAttribute("href", /q-net\.or\.kr/);
 });
 
+test("필기 발표 날 배너는 두 갈래: 필기 붙었어요 → 종목을 고르면 그 종목의 면제 기간 계산으로", async ({ page }) => {
+  const round = engineerRoundsOnHome().find((r) => r.writtenPass);
+  test.skip(!round, "홈에 남은 기사 회차가 없음 (내년 일정 공고 전)");
+  await openHomeAt(page, `${round!.writtenPass}T10:00:00`);
+  const banner = page.getByRole("region", { name: "오늘 합격발표" });
+  await expect(banner.getByRole("link", { name: /다음 회차 알림 받기/ })).toHaveAttribute("href", "/finder");
+  await banner.getByRole("link", { name: /필기 붙었어요/ }).click();
+
+  await page.getByRole("combobox", { name: "필기 합격한 종목" }).fill("정처기");
+  await page.getByRole("option").first().click();
+  await expect(page).toHaveURL(new RegExp(`/exam/${encodeURIComponent("정보처리기사")}#written-exemption$`));
+  await expect(page.getByRole("heading", { name: "필기 면제 기간 계산" })).toBeInViewport();
+});
+
 test.describe("모바일 탭바", () => {
   test.skip(({ isMobile }) => !isMobile, "모바일 전용");
 
