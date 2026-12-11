@@ -7,7 +7,7 @@ import { getEntry, lastCheckedAt, parseSnapshot, type Snapshot } from "./snapsho
 import type { SearchItem } from "../search/searchQualifications";
 import { aliasesOf } from "./aliases";
 import { toCalendarEvents, type CalendarEvent } from "../calendar/events";
-import { buildRoundGroups, type RoundGroup } from "../schedule/roundGroups";
+import { buildRoundGroups, roundGroupMembersOf, type RoundGroup, type RoundGroupMembers } from "../schedule/roundGroups";
 import { gradeSeason, regularGroups, type GradeSeason } from "../schedule/season";
 import { SITE } from "../site";
 import { buildRanking, countsFor, rankOf, type RankingEntry } from "../stats/ranking";
@@ -95,12 +95,20 @@ export function getYearRounds(jmCd: string, year: number): ExamRound[] {
 
 /** 올해·내년의 회차 묶음 (메인 화면용) */
 export function getRoundGroups(thisYear: number): RoundGroup[] {
+  return buildRoundGroups(roundGroupEntries(thisYear), POPULAR_QUALIFICATIONS);
+}
+
+/** 홈 회차 묶음마다 전체 종목 이름 (getRoundGroups와 같은 묶음 키) */
+export function getRoundGroupMembers(thisYear: number): RoundGroupMembers {
+  return roundGroupMembersOf(roundGroupEntries(thisYear), POPULAR_QUALIFICATIONS);
+}
+
+function roundGroupEntries(thisYear: number) {
   const snapshot = loadSnapshot();
-  const entries = snapshot.qualifications.map((qualification) => ({
+  return snapshot.qualifications.map((qualification) => ({
     qualification,
     rounds: [thisYear, thisYear + 1].flatMap((year) => getEntry(snapshot, qualification.jmCd, year)?.rounds ?? []),
   }));
-  return buildRoundGroups(entries, POPULAR_QUALIFICATIONS);
 }
 
 /** 연도별 시험일정 페이지: 그해 정기 회차 묶음(전 등급)과 등급별 일정 */

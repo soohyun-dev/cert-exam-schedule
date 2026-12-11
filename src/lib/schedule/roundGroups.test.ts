@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFixture } from "@/test/fixtures";
 import { normalizeProfessionalRounds, normalizeRounds, parseScheduleJson } from "../data/schedule";
 import type { Qualification } from "../data/types";
-import { buildRoundGroups } from "./roundGroups";
+import { buildRoundGroups, roundGroupMembersOf } from "./roundGroups";
 
 const roundsOf = (fixture: string) => normalizeRounds(parseScheduleJson(readFixture(fixture)).items);
 const qualification = (name: string, grade: Qualification["grade"]): Qualification => ({
@@ -85,3 +85,15 @@ describe("buildRoundGroups 국가전문자격 제목", () => {
     expect(group.qualificationCount).toBe(2);
   });
 });
+
+describe("roundGroupMembersOf", () => {
+  it("홈 카드와 같은 묶음 키로 전체 종목을 인기 순으로", () => {
+    const rounds = roundsOf("schd-2026-T-jm1150.json");
+    const entries = ["가기사", "나기사", "다기사", "라기사", "마기사", "바기사"].map((name) => ({ qualification: qualification(name, "기사"), rounds }));
+    const [group] = buildRoundGroups(entries, ["바기사"]);
+    const members = roundGroupMembersOf(entries, ["바기사"]);
+    expect(group.examples).toHaveLength(4);
+    expect(members[group.key].map((member) => member.name)).toEqual(["바기사", "가기사", "나기사", "다기사", "라기사", "마기사"]);
+  });
+});
+

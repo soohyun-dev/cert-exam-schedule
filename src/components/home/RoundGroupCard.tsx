@@ -3,6 +3,7 @@ import { PeriodText } from "@/components/common/DateText";
 import type { Period } from "@/lib/data/types";
 import type { RoundGroup } from "@/lib/schedule/roundGroups";
 import { roundTitleOf } from "@/lib/schedule/roundName";
+import { MoreQualifications } from "./MoreQualifications";
 
 /**
  * 카드 강조 단계. 색만으로 구분하지 않도록 문구(highlight)도 함께 바뀐다.
@@ -74,7 +75,7 @@ export function RoundGroupCard({
             </Link>
           </li>
         ))}
-        {others > 0 && <li className="text-sub">외 {others}개 종목</li>}
+        {others > 0 && <MoreQualifications groupKey={group.key} shownCount={group.examples.length} otherCount={others} />}
       </ul>
     </li>
   );

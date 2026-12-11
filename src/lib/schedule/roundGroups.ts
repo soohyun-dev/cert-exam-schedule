@@ -64,6 +64,13 @@ export function buildRoundGroups(
   });
 }
 
+/** 묶음 키 → 묶음에 든 전체 종목 (인기 순). 홈 카드의 "외 N개 종목"을 펼칠 때 받는 정적 색인용 */
+export type RoundGroupMembers = Record<string, QualificationLink[]>;
+
+export function roundGroupMembersOf(entries: QualificationRounds[], popularNames: string[] = []): RoundGroupMembers {
+  return Object.fromEntries(buildRoundGroups(entries, popularNames, Infinity).map((group) => [group.key, group.examples]));
+}
+
 /**
  * 묶음 이름. 국가기술자격은 등급(예: "기사·산업기사"), 국가전문자격은 등급이 하나뿐이라
  * 자격 계열명(예: "공인노무사", "관광통역안내사")으로 부른다.

@@ -91,3 +91,18 @@ test.describe("모바일 탭바", () => {
     await expect(page.getByRole("complementary", { name: "사이드바" }).getByRole("combobox")).toBeFocused();
   });
 });
+
+test("회차 카드의 '외 N개 종목 보기'를 누르면 나머지 종목이 펼쳐진다", async ({ page }) => {
+  await openHomeAt(page, "2026-01-05T10:00:00");
+  // 펼치면 버튼이 사라지므로, 버튼이 있는 카드를 순서(nth)로 고정해 둔다
+  const cards = page.locator("[data-testid=round-group]");
+  const index = await cards.evaluateAll((elements) => elements.findIndex((element) => /외 \d+개 종목 보기/.test(element.textContent ?? "")));
+  const card = cards.nth(index);
+  const button = card.getByRole("button", { name: /외 \d+개 종목 보기/ });
+  const otherCount = Number((await button.textContent())!.match(/\d+/)![0]);
+  const shown = await card.getByRole("link").count();
+  await button.click();
+  await expect(card.getByRole("link")).toHaveCount(shown + otherCount);
+  await card.getByRole("button", { name: "접기" }).click();
+  await expect(card.getByRole("link")).toHaveCount(shown);
+});

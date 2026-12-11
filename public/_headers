@@ -29,6 +29,8 @@
   Content-Type: application/json; charset=utf-8
 /api/favorite-schedules
   Content-Type: application/json; charset=utf-8
+/api/round-group-members
+  Content-Type: application/json; charset=utf-8
 
 # 빌드 때 그린 PNG 이미지 (공유 미리보기·아이콘)
 /opengraph-image
