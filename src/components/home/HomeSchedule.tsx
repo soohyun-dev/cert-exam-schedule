@@ -16,6 +16,7 @@ import type { ExamKind, RegistrationKind } from "@/lib/schedule/windows";
 import { categoryOf, type IsoDate, type QualificationCategory } from "@/lib/data/types";
 import type { RoundGroup } from "@/lib/schedule/roundGroups";
 import { useSeoulToday } from "@/lib/schedule/useSeoulToday";
+import { FinderPromo } from "@/components/finder/FinderPromo";
 import { MyExams } from "@/components/favorites/MyExams";
 import { SegmentedControl, type SegmentOption } from "@/components/ui/SegmentedControl";
 import { HomeSection, type HomeSubgroup } from "./HomeSection";
@@ -137,6 +138,9 @@ export function HomeSchedule({ groups: allGroups, hero, renderedOn }: HomeSchedu
     : null;
   const month = today ? Number(today.slice(5, 7)) : null;
   const closingThisWeek = today ? splitOpenByWeek(openRegistrations(allGroups, today), today).thisWeek.length : 0;
+  const passAnnouncements = passAnnouncementsOn(allGroups, today ?? renderedOn);
+  // 홈 상단 알림은 한 번에 하나: 합격발표 배너 > 접수 마감 임박 > 새 기능 안내 시트
+  const isClosingSoon = today ? openRegistrations(allGroups, today).some(({ days }) => days <= URGENT_DAYS) : false;
 
   const tiles: SummaryTile[] = [
     {
@@ -162,12 +166,14 @@ export function HomeSchedule({ groups: allGroups, hero, renderedOn }: HomeSchedu
   return (
     <div className="space-y-12">
       <div className="space-y-4">
-        <PassBanner announcements={passAnnouncementsOn(allGroups, today ?? renderedOn)} />
+        <PassBanner announcements={passAnnouncements} />
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
           {hero}
           <SummaryTiles tiles={tiles} today={today} />
         </div>
       </div>
+
+      {today && <FinderPromo isSuppressed={passAnnouncements.length > 0 || isClosingSoon} />}
 
       {/* 날짜를 알기 전엔 한 화면 높이의 자리표시: 아래 영역이 화면 밖에서 밀려 CLS가 생기지 않게 */}
       {!today ? (

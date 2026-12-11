@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "@/components/common/Link";
 
 /*
@@ -8,9 +9,16 @@ import Link from "@/components/common/Link";
  * 검색 순위에 불리한 "본문을 가리는 팝업"이 되지 않게 배경을 막지 않고 화면 아래 일부만 쓰며,
  * 첫 화면이 다 그려진 뒤 잠깐 있다가 올라온다(사용자 결정 2026-12-11: 가운데 모달 대신 아래 시트).
  * "다시 보지 않기"는 이 브라우저에 영구히, "닫기"는 이번 방문(탭) 동안만 기억한다.
+ * 첫 방문엔 띄우지 않고 두 번째 방문부터(사용자 결정 2026-12-11). 홈 상단 알림은 한 번에 하나만이라
+ * 합격발표 배너나 접수 마감 임박이 있는 날엔 띄우지 않는다(isSuppressed).
+ * 본문의 등장 애니메이션(transform) 안에서도 화면 기준으로 고정되도록 body에 포털로 그린다.
  */
 export const FINDER_PROMO_KEY = "cert-exam-schedule:finder-promo:v1";
+const VISITS_KEY = "cert-exam-schedule:visits:v1";
+const VISIT_COUNTED = "counted";
 const HIDDEN = "hidden";
+/** 몇 번째 방문부터 보여 줄지 */
+const SHOW_FROM_VISIT = 2;
 /** 첫 화면을 다 본 뒤에 올라오게 */
 const SHOW_DELAY_MS = 1200;
 
@@ -24,6 +32,19 @@ function isDismissed(): boolean {
   }
 }
 
+/** 홈 방문 수. 같은 탭 안에서 다시 홈에 와도 한 번으로 센다 */
+function countVisit(): number {
+  try {
+    const visits = Number(localStorage.getItem(VISITS_KEY)) || 0;
+    if (sessionStorage.getItem(VISITS_KEY) === VISIT_COUNTED) return visits;
+    sessionStorage.setItem(VISITS_KEY, VISIT_COUNTED);
+    localStorage.setItem(VISITS_KEY, String(visits + 1));
+    return visits + 1;
+  } catch {
+    return 0;
+  }
+}
+
 function remember(storage: Storage) {
   try {
     storage.setItem(FINDER_PROMO_KEY, HIDDEN);
@@ -32,14 +53,15 @@ function remember(storage: Storage) {
   }
 }
 
-export function FinderPromo() {
+export function FinderPromo({ isSuppressed }: { isSuppressed: boolean }) {
   const [phase, setPhase] = useState<Phase>("waiting");
 
   useEffect(() => {
-    if (isDismissed()) return;
+    const visits = countVisit();
+    if (isSuppressed || isDismissed() || visits < SHOW_FROM_VISIT) return;
     const timer = window.setTimeout(() => setPhase("open"), SHOW_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [isSuppressed]);
 
   useEffect(() => {
     if (phase !== "open") return;
@@ -55,7 +77,7 @@ export function FinderPromo() {
 
   if (phase === "waiting" || phase === "closed") return null;
 
-  return (
+  return createPortal(
     <aside
       role="dialog"
       aria-labelledby="finder-promo-title"
@@ -93,6 +115,7 @@ export function FinderPromo() {
           닫기
         </button>
       </div>
-    </aside>
+    </aside>,
+    document.body,
   );
 }

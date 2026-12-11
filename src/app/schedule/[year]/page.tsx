@@ -10,6 +10,7 @@ import { toSeoulDate } from "@/lib/schedule/date";
 import { defaultMonthOn, gradeTitleOf, isAnnounced, registrationsByMonth, seasonPagePath } from "@/lib/schedule/season";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonLd";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { posterPagePath } from "@/lib/poster/poster";
 import { SITE } from "@/lib/site";
 
 // 스냅샷이 담은 해(올해·내년)만 만든다. 다른 해는 404.
@@ -58,6 +59,14 @@ export default async function YearSchedulePage({ params }: PageProps<"/schedule/
         }
         description="등급별 정기 시험과 월별 원서접수를 한 페이지에 모았습니다. 큐넷 공고 기준이며 매일 확인해 반영합니다."
       />
+
+      <Link href={posterPagePath(year)} className="press flex items-center justify-between gap-3 rounded-card bg-brand-soft px-5 py-4 hover:ring-2 hover:ring-brand/30">
+        <span>
+          <span className="block font-bold text-brand-strong">{year} 시험일정 한 장 정리</span>
+          <span className="text-sm text-sub">이미지로 저장하거나 인쇄해 두세요</span>
+        </span>
+        <span aria-hidden className="text-brand-strong">→</span>
+      </Link>
 
       <section className="space-y-3" aria-labelledby="grades-heading">
         <SectionHeader id="grades-heading" title="등급별 시험일정" />

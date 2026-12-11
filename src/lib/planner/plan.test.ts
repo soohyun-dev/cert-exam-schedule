@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { normalizeRounds, parseScheduleJson } from "@/lib/data/schedule";
 import { readFixture } from "@/test/fixtures";
-import { parsePlans, roundKeyOf, selectableRounds, setTargetRound, toggleCheck, upcomingMilestones, weeksLeftText } from "./plan";
+import { estimatedTargets, parsePlans, roundKeyOf, selectableRounds, setTargetRound, targetRounds, toggleCheck, upcomingMilestones, weeksLeftText } from "./plan";
 
 // 전기기사 2026: 1회 필기 원서접수 01.12~01.15, 필기시험 01.30~
 const rounds = normalizeRounds(parseScheduleJson(readFixture("schd-2026-T-jm1150.json")).items);
@@ -22,6 +22,21 @@ describe("나의 시험 플래너", () => {
   it("끝난 회차는 목표로 고를 수 없다", () => {
     expect(selectableRounds(rounds, "2026-01-13")).toContain(first);
     expect(selectableRounds(rounds, "2027-01-01")).toEqual([]);
+  });
+
+  it("시험이 다 끝나고 발표만 남은 회차는 목표에서 빠진다 (마지막 시험 당일까지는 고를 수 있음)", () => {
+    const third = rounds.find((round) => round.round === 3)!;
+    const lastExam = third.practicalExam!.end;
+    expect(targetRounds(rounds, lastExam)).toContain(third);
+    const dayAfter = `${lastExam.slice(0, 8)}${String(Number(lastExam.slice(8)) + 1).padStart(2, "0")}`;
+    expect(targetRounds(rounds, dayAfter)).not.toContain(third);
+  });
+
+  it("고를 회차가 없으면 내년 같은 회차를 예상으로 (실제 회차와 같은 키)", () => {
+    const estimates = estimatedTargets(rounds, "2026-12-11");
+    expect(estimates.map((estimate) => estimate.key)).toEqual(["2027-1", "2027-2", "2027-3"]);
+    expect(estimates[0].lines[0].label).toBe("필기 접수");
+    expect(estimatedTargets(rounds, "2026-01-13")).toEqual([]);
   });
 
   it("회차를 바꾸면 체크리스트는 새로 시작", () => {
