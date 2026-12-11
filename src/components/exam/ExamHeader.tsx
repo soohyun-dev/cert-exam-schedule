@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CompareBasketButton } from "@/components/compare/CompareBasketButton";
 import { KakaoShareButton } from "@/components/common/KakaoShareButton";
 import { ShareButton } from "@/components/common/ShareButton";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
@@ -43,12 +44,7 @@ export function ExamHeader({ qualification, year, shareSummary }: ExamHeaderProp
         }
         action={
           <div className="flex flex-wrap gap-2">
-            <Link
-              href={`/compare?items=${encodeURIComponent(qualification.slug)}`}
-              className="press inline-flex items-center rounded-full bg-white px-4 py-2.5 text-sm font-bold text-ink shadow-[0_0_0_1px_var(--color-line)] hover:bg-canvas"
-            >
-              비교하기
-            </Link>
+            <CompareBasketButton item={{ slug: qualification.slug, name }} />
             <KakaoShareButton title={`${name} 시험일정 ${year}`} description={shareSummary} />
             <ShareButton title={`${name} 시험일정 ${year}`} text={`${name} 원서접수·시험일·합격발표 일정`} />
             <FavoriteButton item={{ slug: qualification.slug, name }} />

@@ -25,9 +25,32 @@ test.describe("종목 비교", () => {
     await expect(table.getByRole("link", { name: "전기기사" })).toHaveCount(0);
   });
 
-  test("상세의 비교하기 버튼으로 그 종목이 담긴 비교 화면", async ({ page }) => {
+  test("종목 페이지에서 비교함에 담아 아래 비교함으로 한 번에 비교", async ({ page }) => {
     await page.goto(`/exam/${encodeURIComponent("전기기사")}`);
-    await page.getByRole("link", { name: "비교하기" }).click();
-    await expect(page.getByTestId("compare-table").getByRole("link", { name: "전기기사" })).toBeVisible();
+    await page.getByRole("button", { name: "비교에 담기" }).click();
+    const tray = page.getByRole("complementary", { name: "비교함" });
+    await expect(tray).toContainText("1/3");
+
+    await page.goto(`/exam/${encodeURIComponent("전기산업기사")}`);
+    await page.getByRole("button", { name: "비교에 담기" }).click();
+    await expect(tray).toContainText("2/3");
+    await tray.getByRole("link", { name: "2개 비교" }).click();
+
+    const table = page.getByTestId("compare-table");
+    await expect(table.getByRole("link", { name: "전기기사" })).toBeVisible();
+    await expect(table.getByRole("link", { name: "전기산업기사" })).toBeVisible();
+    await expect(tray).toHaveCount(0); // 비교 화면에선 숨김
+  });
+
+  test("비교함은 3개까지, 빼면 다시 담을 수 있다", async ({ page }) => {
+    for (const name of ["전기기사", "전기산업기사", "전기기능사"]) {
+      await page.goto(`/exam/${encodeURIComponent(name)}`);
+      await page.getByRole("button", { name: "비교에 담기" }).click();
+    }
+    await page.goto(`/exam/${encodeURIComponent("정보처리기사")}`);
+    await expect(page.getByRole("button", { name: /비교함 가득/ })).toBeDisabled();
+    const tray = page.getByRole("complementary", { name: "비교함" });
+    await tray.getByRole("button", { name: "전기기능사 비교함에서 빼기" }).click();
+    await expect(page.getByRole("button", { name: "비교에 담기" })).toBeEnabled();
   });
 });
