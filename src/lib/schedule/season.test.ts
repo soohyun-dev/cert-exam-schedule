@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ExamRound, Grade, Qualification } from "../data/types";
-import { CONTINUOUS_MIN_ROUNDS, adjacentMonths, defaultMonthOn, firstDateOf, gradeSeason, monthPagePath, registrationBarsOf, registrationHighlightOn, registrationStateOn, registrationsByMonth, regularGroups } from "./season";
+import { CONTINUOUS_MIN_ROUNDS, adjacentMonths, examEventsInMonth, monthPagesOf, defaultMonthOn, firstDateOf, gradeSeason, monthPagePath, registrationBarsOf, registrationHighlightOn, registrationStateOn, registrationsByMonth, regularGroups } from "./season";
 
 const qualification = (name: string, grade: Grade): Qualification =>
   ({ jmCd: name, name, slug: name, grade, field: grade, seriesName: grade }) as unknown as Qualification;
@@ -60,6 +60,21 @@ describe("season", () => {
       [4, ["기사·산업기사 제2회 필기 원서접수"]],
     ]);
     expect(months[0].rows[0].href).toBe(`/schedule/2027/${encodeURIComponent("기사")}`);
+  });
+
+  it("examEventsInMonth: 시험 시작일·발표일이 그달인 정기 회차만", () => {
+    const withPass = { ...second, writtenPass: "2027-05-28" };
+    const groups = regularGroups([{ qualification: qualification("전기기사", "기사"), rounds: [first, withPass] }]);
+    const may = examEventsInMonth(groups, 2027, 5);
+    expect(may.exams.map((r) => `${r.groupLabel} ${r.title}`)).toEqual(["기사 제2회 필기시험"]);
+    expect(may.passes.map((r) => [r.title, r.period.start])).toEqual([["제2회 필기 합격발표", "2027-05-28"]]);
+    expect(examEventsInMonth(groups, 2027, 3)).toEqual({ exams: [], passes: [] });
+  });
+
+  it("examEventsInMonth: 이름·내용·날짜가 같은 줄은 하나만", () => {
+    const groups = regularGroups([{ qualification: qualification("전기기사", "기사"), rounds: [second] }]);
+    const twin = groups.map((group) => ({ ...group, key: `${group.key}-twin` }));
+    expect(examEventsInMonth([...groups, ...twin], 2027, 5).exams).toHaveLength(1);
   });
 
   it("registrationStateOn: 시작·마감 당일은 접수 중, 전날은 D-1, 다음 날은 마감", () => {
@@ -128,12 +143,18 @@ describe("season", () => {
 });
 
 describe("월별 원서접수 페이지", () => {
-  const months = [3, 5, 9].map((month) => ({ month, rows: [{ key: String(month) }] })) as Parameters<typeof adjacentMonths>[0];
+  const months = [3, 5, 9];
 
-  it("접수가 있는 달끼리 이전·다음", () => {
+  it("페이지가 있는 달끼리 이전·다음", () => {
     expect(adjacentMonths(months, 5)).toEqual({ previous: 3, next: 9 });
     expect(adjacentMonths(months, 3)).toEqual({ previous: null, next: 5 });
     expect(adjacentMonths(months, 9)).toEqual({ previous: 5, next: null });
+  });
+
+  it("접수가 없어도 시험·발표가 있는 달은 페이지를 만든다", () => {
+    // 제1회: 1월 접수 → 2월 시험, 제2회: 4월 접수 → 5월 시험
+    const groups = regularGroups([{ qualification: qualification("전기기사", "기사"), rounds: [first, second] }]);
+    expect(monthPagesOf(groups, 2027)).toEqual([1, 2, 4, 5]);
   });
 
   it("주소", () => {

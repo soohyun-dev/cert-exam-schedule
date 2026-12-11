@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { examPagePath, getQualifications, getRefreshedAt, getSeasonYears, getYearSeason } from "@/lib/data/repository";
-import { monthPagePath, registrationsByMonth, seasonPagePath } from "@/lib/schedule/season";
+import { monthPagePath, monthPagesOf, seasonPagePath } from "@/lib/schedule/season";
 import { GRADES } from "@/lib/data/types";
 import { SITE } from "@/lib/site";
 import { RANKING_TOPICS } from "@/lib/stats/topics";
@@ -8,10 +8,10 @@ import { RANKING_TOPICS } from "@/lib/stats/topics";
 // 정적 내보내기(output: "export")에서 빌드 때 파일로 만든다
 export const dynamic = "force-static";
 
-/** 월별 원서접수 페이지가 있는 달 (페이지의 generateStaticParams와 같은 기준: 접수가 있는 달) */
-function registrationMonthsOf(year: number): number[] {
+/** 월별 시험일정 페이지가 있는 달 (페이지의 generateStaticParams와 같은 기준) */
+function monthPageMonthsOf(year: number): number[] {
   const season = getYearSeason(year);
-  return season ? registrationsByMonth(season.groups, year).filter((m) => m.rows.length > 0).map((m) => m.month) : [];
+  return season ? monthPagesOf(season.groups, year) : [];
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -34,7 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const seasonPages: MetadataRoute.Sitemap = getSeasonYears().flatMap((year) => [
     { url: `${SITE.url}${seasonPagePath(year)}`, lastModified, changeFrequency: "daily" as const, priority: 0.8 },
     ...GRADES.map((grade) => ({ url: `${SITE.url}${seasonPagePath(year, grade)}`, lastModified, changeFrequency: "daily" as const, priority: 0.7 })),
-    ...registrationMonthsOf(year).map((month) => ({ url: `${SITE.url}${monthPagePath(year, month)}`, lastModified, changeFrequency: "daily" as const, priority: 0.7 })),
+    ...monthPageMonthsOf(year).map((month) => ({ url: `${SITE.url}${monthPagePath(year, month)}`, lastModified, changeFrequency: "daily" as const, priority: 0.7 })),
   ]);
   return [...staticPages, ...seasonPages, ...examPages];
 }

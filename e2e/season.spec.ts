@@ -56,8 +56,10 @@ test.describe("연도별 시험일정", () => {
     const monthLink = page.getByRole("link", { name: /^\d+월만 보기/ }).filter({ visible: true }).first();
     const month = (await monthLink.textContent())!.match(/^\d+/)![0];
     await monthLink.click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(new RegExp(`^\\d{4}년 ${month}월 자격증 원서접수$`));
-    await expect(page.getByRole("region", { name: `${month}월 원서접수 목록` }).getByRole("link").first()).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(new RegExp(`^\\d{4}년 ${month}월 자격증 시험일정$`));
+    await expect(page.getByRole("region", { name: new RegExp(`^${month}월 원서접수 \\d+$`) }).getByRole("link").first()).toBeVisible();
+    // "12월 자격증 시험", "합격자 발표 일정" 검색용: 그달 시험·발표 건수가 제목에
+    await expect(page).toHaveTitle(new RegExp(`${month}월 자격증 시험일정 \\| 원서접수 \\d+건·시험 \\d+건·합격발표 \\d+건`));
     const neighbor = page.getByRole("navigation", { name: "다른 달" }).getByRole("link").last();
     await expect(neighbor).toBeVisible();
   });
