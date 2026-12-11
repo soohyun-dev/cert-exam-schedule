@@ -4,7 +4,8 @@ import { AdSlot } from "@/components/ads/AdSlot";
 import { JsonLd } from "@/components/common/JsonLd";
 import { LastUpdated } from "@/components/common/LastUpdated";
 import { BadgeEmbed } from "@/components/exam/BadgeEmbed";
-import { CALENDAR_ACTIONS_ID, CalendarActions } from "@/components/exam/CalendarActions";
+import { CalendarActions } from "@/components/exam/CalendarActions";
+import { EXAM_ALERT_ID, ExamAlertCard } from "@/components/exam/ExamAlertCard";
 import { ExamActionBar } from "@/components/exam/ExamActionBar";
 import { ExamFaq } from "@/components/exam/ExamFaq";
 import { EXAM_ACTIONS_ID, ExamHeader } from "@/components/exam/ExamHeader";
@@ -140,6 +141,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
           <NextEventCard rounds={rounds} nextYear={year + 1} qualificationName={qualification.name} />
         </div>
         <div className="min-w-0 space-y-10 [grid-area:main] lg:mt-6 2xl:mt-0">
+          <ExamAlertCard slug={qualification.slug} qualificationName={qualification.name} rounds={rounds} />
           {schedule.years.map((yearSchedule) => (
             <YearSection
               key={yearSchedule.year}
@@ -172,7 +174,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
         shareTitle={`${qualification.name} 시험일정 ${year}`}
         shareText={`${qualification.name} 원서접수·시험일·합격발표 일정`}
         watchId={EXAM_ACTIONS_ID}
-        calendarAnchorId={CALENDAR_ACTIONS_ID}
+        alertAnchorId={EXAM_ALERT_ID}
       />
       <LastUpdated at={schedule.fetchedAt} />
     </article>

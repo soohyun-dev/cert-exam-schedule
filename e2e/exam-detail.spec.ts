@@ -72,7 +72,7 @@ test("검색 결과와 응시 현황에 작년 합격률 구간(낮음·보통·
   await expect(page.getByRole("option").filter({ hasText: "전기기사" }).first()).toContainText(/합격률 (낮음|보통|높음)/);
 });
 
-test("모바일: 머리 버튼이 지나가면 아래 행동 바, 캘린더에 추가는 캘린더 칸으로", async ({ page, isMobile }) => {
+test("모바일: 머리 버튼이 지나가면 아래 행동 바, 알림 받기는 알림 카드로", async ({ page, isMobile }) => {
   test.skip(!isMobile, "모바일 전용");
   await page.goto(ELECTRICAL_ENGINEER);
   const bar = page.getByRole("toolbar", { name: "종목 바로 하기" });
@@ -81,6 +81,49 @@ test("모바일: 머리 버튼이 지나가면 아래 행동 바, 캘린더에 �
   await page.getByRole("heading", { name: /회차별 일정/ }).first().scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 800);
   await expect(bar).toBeVisible();
-  await bar.getByRole("link", { name: "캘린더에 추가" }).click();
-  await expect(page.getByRole("heading", { name: "캘린더에 추가" })).toBeInViewport();
+  await bar.getByRole("link", { name: /알림 받기/ }).click();
+  await expect(page.getByRole("heading", { name: "이 시험 알림 받기" })).toBeInViewport();
+});
+
+const ROUND_FEED = new RegExp(`/api/ics-round/${encodeURIComponent("전기기사")}/2026-1/`);
+
+async function openAlertCard(page: Page, seoulTime: string) {
+  // 2026-01-05: 전기기사 다가오는 회차는 2026년 제1회
+  await page.clock.setFixedTime(new Date(`${seoulTime}+09:00`));
+  await page.goto(ELECTRICAL_ENGINEER);
+  return page.getByRole("region", { name: "이 시험 알림 받기" });
+}
+
+test("알림 받기: 다가오는 회차, 안드로이드는 앱 설치 알림 + 캘린더 파일, 데스크톱은 캘린더 구독", async ({ page, isMobile }) => {
+  const card = await openAlertCard(page, "2026-01-05T10:00:00");
+  await expect(card).toContainText("2026년 제1회 원서접수 시작·마감");
+  if (isMobile) {
+    await expect(card).toContainText("휴대폰 알림을 받을 수 있어요");
+    await expect(card.getByRole("link", { name: /\.ics 파일로 캘린더에 넣기/ })).toHaveAttribute("href", ROUND_FEED);
+  } else {
+    await expect(card.getByRole("link", { name: "캘린더로 알림 받기" })).toHaveAttribute("href", new RegExp(`^webcal://.+${ROUND_FEED.source}`));
+  }
+
+  // 올해 회차가 다 끝났고 내년 공고 전: 종목 전체 피드("공고되면 자동으로")
+  await page.clock.setFixedTime(new Date("2027-12-31T10:00:00+09:00"));
+  await page.reload();
+  await expect(card).toContainText("다음 일정이 공고되면 자동으로");
+  await expect(card.getByRole("link").last()).toHaveAttribute("href", new RegExp(`/api/ics/${encodeURIComponent("전기기사")}$`));
+});
+
+test.describe("아이폰", () => {
+  test.use({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
+
+  test("알림 받기는 아이폰 캘린더 구독 한 번", async ({ page }) => {
+    const card = await openAlertCard(page, "2026-01-05T10:00:00");
+    await expect(card.getByRole("link", { name: "아이폰 캘린더로 알림 받기" })).toHaveAttribute("href", new RegExp(`^webcal://.+${ROUND_FEED.source}`));
+    await expect(card).toContainText("알림 제거");
+  });
+});
+
+test("앱 알림용 종목별 알림 파일", async ({ request }) => {
+  const response = await request.get(`/api/alerts/${encodeURIComponent("전기기사")}`);
+  expect(response.headers()["content-type"]).toContain("application/json");
+  const alerts: { key: string; date: string; roundKey: string; message: string }[] = await response.json();
+  for (const item of alerts) expect(item.message).toContain("전기기사");
 });

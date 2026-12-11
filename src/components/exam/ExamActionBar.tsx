@@ -13,15 +13,15 @@ interface ExamActionBarProps {
   shareText: string;
   /** 이 요소(머리의 버튼 줄)가 위로 지나가면 바를 띄운다 */
   watchId: string;
-  /** "캘린더에 추가"가 내려갈 곳 */
-  calendarAnchorId: string;
+  /** "알림 받기"가 내려갈 곳 */
+  alertAnchorId: string;
 }
 
 /**
- * 모바일 종목 페이지: 머리의 버튼이 스크롤로 사라지면 즐겨찾기·캘린더·공유를 탭바 위 한 줄로 띄운다(기획안 행동 바).
+ * 모바일 종목 페이지: 머리의 버튼이 스크롤로 사라지면 즐겨찾기·알림 받기·공유를 탭바 위 한 줄로 띄운다(기획안 행동 바).
  * 비교함이 떠 있으면 같은 자리라 숨긴다. 데스크톱은 버튼이 늘 가까워 띄우지 않는다.
  */
-export function ExamActionBar({ item, shareTitle, shareText, watchId, calendarAnchorId }: ExamActionBarProps) {
+export function ExamActionBar({ item, shareTitle, shareText, watchId, alertAnchorId }: ExamActionBarProps) {
   const [hasScrolledPast, setHasScrolledPast] = useState(false);
   const { items: basket } = useCompareBasket();
 
@@ -43,10 +43,10 @@ export function ExamActionBar({ item, shareTitle, shareText, watchId, calendarAn
     >
       <FavoriteButton item={item} />
       <a
-        href={`#${calendarAnchorId}`}
+        href={`#${alertAnchorId}`}
         className="press flex-1 rounded-full bg-brand py-2.5 text-center text-sm font-bold text-white hover:bg-brand-strong"
       >
-        캘린더에 추가
+        🔔 알림 받기
       </a>
       <ShareButton title={shareTitle} text={shareText} />
     </div>,
