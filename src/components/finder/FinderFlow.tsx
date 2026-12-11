@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { ExamRound } from "@/lib/data/types";
 import { useFavoriteSchedules } from "@/lib/favorites/useFavoriteSchedules";
@@ -8,6 +8,7 @@ import type { FinderAnswers, PrepMonths, StartStage, Timing } from "@/lib/finder
 import { useSeoulToday } from "@/lib/schedule/useSeoulToday";
 import type { SearchItem } from "@/lib/search/searchQualifications";
 import { useSearchIndex } from "@/lib/search/useSearchIndex";
+import { FinderAnalyzing } from "./FinderAnalyzing";
 import { FinderResult } from "./FinderResult";
 import { FinderSkeleton } from "./FinderSkeleton";
 import { StepPrep, StepQualification, StepTiming } from "./FinderSteps";
@@ -17,8 +18,16 @@ import { StepPrep, StepQualification, StepTiming } from "./FinderSteps";
  * 고르면 바로 다음으로 넘어가고, 위의 진행 막대와 "이전"으로 언제든 돌아간다.
  * 데이터는 정적 색인 두 개(종목 목록·전 종목 일정)를 페이지에 들어오자마자 받아 두어 단계 사이에 기다림이 없게 한다.
  */
-type Step = "qualification" | "timing" | "prep" | "result";
+type Step = "qualification" | "timing" | "prep" | "analyzing" | "result";
+type Direction = "forward" | "back";
 const QUESTION_STEPS: Step[] = ["qualification", "timing", "prep"];
+
+/** 고른 선택지가 눌린 모습(체크)을 잠깐 보여 준 뒤 넘어간다 */
+const SELECT_FEEDBACK_MS = 260;
+/** 추천을 고르는 짧은 연출. 계산은 즉시 끝나지만 결과가 갑자기 튀어나오지 않게 */
+const ANALYZING_MS = 1500;
+
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function FinderFlow() {
   const today = useSeoulToday();
@@ -28,9 +37,13 @@ export function FinderFlow() {
   const presetSlug = useSearchParams().get("exam");
   const [slug, setSlug] = useState<string | null>(presetSlug);
   const [step, setStep] = useState<Step>(presetSlug ? "timing" : "qualification");
+  const [direction, setDirection] = useState<Direction>("forward");
   const [startStage, setStartStage] = useState<StartStage>(0);
   const [timing, setTiming] = useState<Timing | null>(null);
   const [prepMonths, setPrepMonths] = useState<PrepMonths | null>(null);
+  const pendingStep = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(pendingStep.current), []);
 
   if (!today || index.state === "loading" || schedules.state === "loading") return <FinderSkeleton />;
   if (index.state === "error" || schedules.state === "error") return <LoadError />;
@@ -38,18 +51,32 @@ export function FinderFlow() {
   const item = index.data.find((candidate) => candidate.slug === slug) ?? null;
   const rounds: ExamRound[] = item ? schedules.roundsOf(item.slug) : [];
   const stepNumber = QUESTION_STEPS.indexOf(step);
-  const goBack = () => setStep(QUESTION_STEPS[Math.max(0, (stepNumber === -1 ? QUESTION_STEPS.length : stepNumber) - 1)]);
+
+  const goTo = (next: Step, nextDirection: Direction, delay = 0) => {
+    window.clearTimeout(pendingStep.current);
+    const move = () => {
+      setDirection(nextDirection);
+      setStep(next);
+    };
+    if (delay === 0 || prefersReducedMotion()) move();
+    else pendingStep.current = window.setTimeout(move, delay);
+  };
+  const advance = (next: Step) => goTo(next, "forward", SELECT_FEEDBACK_MS);
+  // 움직임을 줄인 사용자에겐 연출 없이 바로 결과
+  const showResult = () => (prefersReducedMotion() ? goTo("result", "forward") : advance("analyzing"));
+  const goBack = () => goTo(QUESTION_STEPS[Math.max(0, (stepNumber === -1 ? QUESTION_STEPS.length : stepNumber) - 1)], "back");
   const restart = () => {
     setTiming(null);
     setPrepMonths(null);
-    setStep("qualification");
+    goTo("qualification", "back");
   };
+  const isDone = step === "analyzing" || step === "result";
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
-      <Progress current={step === "result" ? QUESTION_STEPS.length : stepNumber} onBack={step === "qualification" ? null : goBack} />
-      {/* 단계가 바뀔 때마다 새로 올라오게 key로 다시 그린다 */}
-      <div key={`${step}-${slug}`} className="animate-step-in">
+      <Progress current={isDone ? QUESTION_STEPS.length : stepNumber} onBack={step === "qualification" || step === "analyzing" ? null : goBack} />
+      {/* 단계가 바뀔 때마다 key로 다시 그려, 앞으로는 오른쪽에서·뒤로는 왼쪽에서 들어오게 */}
+      <div key={`${step}-${slug}`} className={direction === "forward" ? "animate-step-forward" : "animate-step-back"}>
         {step === "qualification" && (
           <StepQualification
             items={index.data}
@@ -58,7 +85,7 @@ export function FinderFlow() {
               setSlug(picked.slug);
               setStartStage(0);
               setTiming(null);
-              setStep("timing");
+              advance("timing");
             }}
           />
         )}
@@ -68,10 +95,11 @@ export function FinderFlow() {
             rounds={rounds}
             today={today}
             startStage={startStage}
+            selected={timing}
             onStartStage={setStartStage}
             onSelect={(picked) => {
               setTiming(picked);
-              setStep("prep");
+              advance("prep");
             }}
           />
         )}
@@ -82,10 +110,11 @@ export function FinderFlow() {
             selected={prepMonths}
             onSelect={(picked) => {
               setPrepMonths(picked);
-              setStep("result");
+              showResult();
             }}
           />
         )}
+        {step === "analyzing" && item && <FinderAnalyzing name={item.name} durationMs={ANALYZING_MS} onDone={() => goTo("result", "forward")} />}
         {step === "result" && item && timing && prepMonths && (
           <FinderResult item={item} rounds={rounds} today={today} answers={{ startStage, timing, prepMonths } satisfies FinderAnswers} onRestart={restart} />
         )}
@@ -112,7 +141,7 @@ function Progress({ current, onBack }: { current: number; onBack: (() => void) |
       <ol className="flex flex-1 gap-1.5" aria-label={`${QUESTION_STEPS.length}단계 중 ${Math.min(current + 1, QUESTION_STEPS.length)}단계`}>
         {QUESTION_STEPS.map((step, index) => (
           <li key={step} className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
-            <span className={`block h-full rounded-full bg-brand transition-[width] duration-500 ease-out ${index <= current ? "w-full" : "w-0"}`} />
+            <span className={`block h-full rounded-full bg-gradient-to-r from-brand to-brand-bright transition-[width] duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] ${index <= current ? "w-full" : "w-0"}`} />
           </li>
         ))}
       </ol>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { PassRateBandPill } from "@/components/common/PassRateBandPill";
 import Link from "@/components/common/Link";
 import type { ExamRound, IsoDate } from "@/lib/data/types";
@@ -14,7 +14,11 @@ import { searchQualifications, type SearchItem } from "@/lib/search/searchQualif
 const POPULAR_LIMIT = 8;
 const DAYS_PER_MONTH = 30;
 
-const OPTION = "press flex w-full items-center justify-between gap-3 rounded-2xl bg-white px-5 py-4 text-left transition-colors hover:bg-brand-soft aria-pressed:bg-brand-soft aria-pressed:ring-2 aria-pressed:ring-brand";
+const OPTION =
+  "group press flex w-full items-center justify-between gap-3 rounded-2xl bg-white px-5 py-4 text-left transition-[background-color,box-shadow,transform] duration-200 hover:bg-brand-soft hover:shadow-[0_6px_20px_rgba(15,23,20,0.06)] aria-pressed:bg-brand-soft aria-pressed:ring-2 aria-pressed:ring-brand";
+
+/** 목록 항목이 순서대로 올라오게 (globals.css의 .stagger) */
+const staggerStyle = (index: number) => ({ "--i": index }) as CSSProperties;
 
 function Question({ title, hint }: { title: string; hint?: string }) {
   return (
@@ -25,11 +29,19 @@ function Question({ title, hint }: { title: string; hint?: string }) {
   );
 }
 
+/** 평소엔 화살표(마우스를 올리면 살짝 밀림), 고르면 체크가 튀어나온다 */
 function Chevron() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-sub" aria-hidden>
-      <path d="m9 5 7 7-7 7" />
-    </svg>
+    <span className="relative flex h-6 w-6 shrink-0 items-center justify-center" aria-hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 text-sub transition-transform duration-200 group-hover:translate-x-0.5 group-aria-pressed:hidden">
+        <path d="m9 5 7 7-7 7" />
+      </svg>
+      <span className="hidden h-6 w-6 animate-pop items-center justify-center rounded-full bg-brand text-white group-aria-pressed:flex">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 [--dash:24] [stroke-dasharray:24] animate-draw">
+          <path d="m5 12.5 4.5 4.5L19 7.5" />
+        </svg>
+      </span>
+    </span>
   );
 }
 
@@ -62,8 +74,8 @@ export function StepQualification({ items, selectedSlug, onSelect }: { items: Se
         <p className="rounded-2xl bg-white px-5 py-6 text-center text-sm text-sub">찾는 자격증이 없어요. 이름을 다시 확인해 주세요.</p>
       ) : (
         <ul className="space-y-2">
-          {results.map((item) => (
-            <li key={item.slug}>
+          {results.map((item, index) => (
+            <li key={item.slug} className="stagger" style={staggerStyle(index)}>
               <button type="button" aria-pressed={item.slug === selectedSlug} onClick={() => onSelect(item)} className={OPTION}>
                 <span className="min-w-0">
                   <span className="block truncate font-semibold">{item.name}</span>
@@ -82,11 +94,12 @@ export function StepQualification({ items, selectedSlug, onSelect }: { items: Se
 const monthLabelOf = (month: string) => `${Number(month.slice(0, 4))}년 ${Number(month.slice(5))}월`;
 
 /* 2단계: 시기 — 처음부터/다음 단계만을 고른 뒤, 가장 빠른 회차 또는 시험이 있는 달 */
-export function StepTiming({ item, rounds, today, startStage, onStartStage, onSelect }: {
+export function StepTiming({ item, rounds, today, startStage, selected, onStartStage, onSelect }: {
   item: SearchItem;
   rounds: ExamRound[];
   today: IsoDate;
   startStage: StartStage;
+  selected: Timing | null;
   onStartStage: (stage: StartStage) => void;
   onSelect: (timing: Timing) => void;
 }) {
@@ -98,7 +111,12 @@ export function StepTiming({ item, rounds, today, startStage, onStartStage, onSe
     <section>
       <Question title={`${examName} 시험, 언제 보고 싶으세요?`} hint={item.name} />
       {secondName && (
-        <div role="radiogroup" aria-label="볼 시험" className="mb-5 grid grid-cols-2 gap-1 rounded-full bg-line/60 p-1">
+        <div role="radiogroup" aria-label="볼 시험" className="relative mb-5 grid grid-cols-2 gap-1 rounded-full bg-line/60 p-1">
+          {/* 고른 쪽으로 미끄러지는 흰 받침 */}
+          <span
+            aria-hidden
+            className={`absolute inset-y-1 left-1 w-[calc(50%-6px)] rounded-full bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${startStage === 1 ? "translate-x-[calc(100%+4px)]" : ""}`}
+          />
           {([0, 1] as const).map((stage) => (
             <button
               key={stage}
@@ -106,7 +124,7 @@ export function StepTiming({ item, rounds, today, startStage, onStartStage, onSe
               role="radio"
               aria-checked={startStage === stage}
               onClick={() => onStartStage(stage)}
-              className="rounded-full py-2.5 text-sm font-semibold text-sub transition-all aria-checked:bg-white aria-checked:text-ink aria-checked:shadow-sm"
+              className="relative rounded-full py-2.5 text-sm font-semibold text-sub transition-colors duration-300 aria-checked:text-ink"
             >
               {stage === 0 ? `${firstName}부터` : `${secondName}만 (${firstName} 합격)`}
             </button>
@@ -116,9 +134,10 @@ export function StepTiming({ item, rounds, today, startStage, onStartStage, onSe
       {months.length === 0 ? (
         <NoRoundLeft item={item} rounds={rounds} />
       ) : (
-        <ul className="space-y-2">
-          <li>
-            <button type="button" onClick={() => onSelect({ kind: "asap" })} className={OPTION}>
+        // 처음/다음 단계를 바꾸면 고를 달이 달라지므로 목록을 다시 올린다
+        <ul key={startStage} className="space-y-2">
+          <li className="stagger" style={staggerStyle(0)}>
+            <button type="button" aria-pressed={selected?.kind === "asap"} onClick={() => onSelect({ kind: "asap" })} className={OPTION}>
               <span>
                 <span className="block font-semibold">준비되는 대로 가장 빨리</span>
                 <span className="text-[13px] text-sub">준비 기간 뒤 첫 회차로 골라 드려요</span>
@@ -126,9 +145,9 @@ export function StepTiming({ item, rounds, today, startStage, onStartStage, onSe
               <Chevron />
             </button>
           </li>
-          {months.map((month) => (
-            <li key={month}>
-              <button type="button" onClick={() => onSelect({ kind: "month", month })} className={OPTION}>
+          {months.map((month, index) => (
+            <li key={month} className="stagger" style={staggerStyle(index + 1)}>
+              <button type="button" aria-pressed={selected?.kind === "month" && selected.month === month} onClick={() => onSelect({ kind: "month", month })} className={OPTION}>
                 <span className="font-semibold">{monthLabelOf(month)}</span>
                 <Chevron />
               </button>
@@ -178,8 +197,8 @@ export function StepPrep({ item, today, selected, onSelect }: { item: SearchItem
     <section>
       <Question title="준비 기간은 얼마나 잡을까요?" hint="전공·경험에 따라 달라요. 나에게 맞는 기간을 골라 주세요." />
       <ul className="grid grid-cols-2 gap-2">
-        {PREP_MONTH_OPTIONS.map((months) => (
-          <li key={months}>
+        {PREP_MONTH_OPTIONS.map((months, index) => (
+          <li key={months} className="stagger" style={staggerStyle(index)}>
             <button type="button" aria-pressed={selected === months} onClick={() => onSelect(months)} className={`${OPTION} flex-col items-start! gap-0.5!`}>
               <span className="text-lg font-bold">{months}개월</span>
               <span className="num text-[13px] text-sub">{formatShortDate(addDays(today, months * DAYS_PER_MONTH))}까지</span>
@@ -188,7 +207,7 @@ export function StepPrep({ item, today, selected, onSelect }: { item: SearchItem
         ))}
       </ul>
       {item.passRateBand && (
-        <p className="mt-5 flex flex-wrap items-center gap-2 px-1 text-[13px] text-sub">
+        <p className="stagger mt-5 flex flex-wrap items-center gap-2 px-1 text-[13px] text-sub" style={staggerStyle(PREP_MONTH_OPTIONS.length)}>
           참고: 이 자격증은 작년 <PassRateBandPill band={item.passRateBand} /> 종목이에요
         </p>
       )}
