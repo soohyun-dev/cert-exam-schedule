@@ -144,7 +144,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
        *   (안내까지 캘린더 옆에 두면 오른쪽만 길어져 다음 일정 카드가 텅 빈 채 늘어난다)
        * 2xl: 왼쪽에 회차표·통계, 오른쪽 열에 다음 일정과 캘린더·안내(스크롤해도 따라옴).
        */}
-      <div className="grid grid-cols-1 gap-8 [grid-template-areas:'next'_'main'_'side'] lg:grid-cols-2 lg:gap-4 lg:[grid-template-areas:'next_side'_'main_main'_'more_more'] 2xl:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-rows-[auto_1fr] 2xl:gap-x-8 2xl:[grid-template-areas:'main_next'_'main_side']">
+      <div className="grid grid-cols-1 gap-8 [grid-template-areas:'next'_'main'_'side'] lg:grid-cols-2 lg:gap-4 lg:[grid-template-areas:'next_side'_'main_main'_'more_more'] 2xl:grid-cols-[minmax(0,1fr)_420px] 2xl:grid-rows-[auto_1fr] 2xl:gap-x-8 2xl:[grid-template-areas:'main_next'_'main_side']">
         <div className="[grid-area:next] lg:*:h-full">
           <NextEventCard rounds={clientRounds} nextYear={year + 1} qualificationName={qualification.name} isTechnical={categoryOf(qualification.grade) === "T"} />
         </div>

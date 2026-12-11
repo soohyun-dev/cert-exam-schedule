@@ -84,13 +84,17 @@ function IosActions({ feedPath }: { feedPath: string }) {
   );
 }
 
+/** 줄 안에서는 글자 너비만큼(줄바꿈 없이) 차지하고 남는 폭을 나눠 가진다 */
+const inRow = (buttonClass: string) => `${buttonClass.replace("w-full", "")} flex-auto whitespace-nowrap px-4`;
+
 function CalendarActionsCompact({ feedPath }: { feedPath: string }) {
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
-      <a href={webcalOf(feedPath)} className={PRIMARY}>
+    // 두 버튼이 한 줄에 들어가면 나란히, 좁거나 큰 글씨면 버튼 안에서 줄을 바꾸지 않고 위아래로
+    <div className="flex flex-wrap gap-2">
+      <a href={webcalOf(feedPath)} className={inRow(PRIMARY)}>
         캘린더로 알림 받기
       </a>
-      <a href={feedPath} download className={SECONDARY}>
+      <a href={feedPath} download className={inRow(SECONDARY)}>
         .ics 파일로 받기 (알림 포함)
       </a>
     </div>
