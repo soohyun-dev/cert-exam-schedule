@@ -1,5 +1,6 @@
 "use client";
 
+import { PassRateBandPill } from "@/components/common/PassRateBandPill";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState, type KeyboardEvent } from "react";
@@ -133,7 +134,10 @@ export function QualificationSearch({ items: givenItems, variant = "hero", onSel
                 className={`flex items-center justify-between px-4 py-2.5 text-sm ${index === activeIndex ? "bg-canvas" : ""}`}
               >
                 <span className="font-medium">{item.name}</span>
-                <span className="text-xs text-sub">{item.grade}</span>
+                <span className="flex items-center gap-1.5">
+                  {item.passRateBand && <PassRateBandPill band={item.passRateBand} note="작년 최종 합격률 기준" />}
+                  <span className="text-xs text-sub">{item.grade}</span>
+                </span>
               </Link>
             </li>
           ))}

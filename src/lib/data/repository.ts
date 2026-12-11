@@ -7,6 +7,7 @@ import { getEntry, lastCheckedAt, parseSnapshot, type Snapshot } from "./snapsho
 import type { SearchItem } from "../search/searchQualifications";
 import { aliasesOf } from "./aliases";
 import { toCalendarEvents, type CalendarEvent } from "../calendar/events";
+import { passRateBandsOf, type PassRateBand } from "../stats/passRateBand";
 import { gradeLadderOf, sameFieldPopular } from "./related";
 import { buildRoundGroups, roundGroupMembersOf, type RoundGroup, type RoundGroupMembers } from "../schedule/roundGroups";
 import { gradeSeason, regularGroups, type GradeSeason } from "../schedule/season";
@@ -173,17 +174,25 @@ export function getFavoriteScheduleIndex(thisYear: number): FavoriteScheduleInde
 
 /** 검색용 종목 목록 (클라이언트로 보내므로 필요한 필드만) */
 export function getSearchItems(): SearchItem[] {
-  return getQualifications().map(({ name, slug, grade }) => {
+  const bands = getPassRateBands();
+  return getQualifications().map(({ jmCd, name, slug, grade }) => {
     const popularity = POPULAR_QUALIFICATIONS.indexOf(name);
     const aliases = aliasesOf(name);
+    const passRateBand = bands.get(jmCd);
     return {
       name,
       slug,
       grade,
       ...(aliases.length > 0 && { aliases }),
       ...(popularity >= 0 && { popularity }),
+      ...(passRateBand && { passRateBand }),
     };
   });
+}
+
+/** 종목별 합격률 구간 (순위표와 같은 해·같은 대상) */
+export function getPassRateBands(): Map<string, PassRateBand> {
+  return passRateBandsOf(getRanking()?.entries ?? []);
 }
 
 export function examPagePath(slug: string): string {
@@ -218,6 +227,7 @@ export const getRanking = cache((): Ranking | null => {
 
 export interface CompareStat {
   examinees: number;
+  passRateBand?: PassRateBand;
   basis: RankingEntry["basis"];
   writtenRate: number | null;
   practicalRate: number | null;
@@ -235,10 +245,18 @@ export interface CompareStatsIndex {
 export function getCompareStats(): CompareStatsIndex {
   const ranking = getRanking();
   if (!ranking) return { year: null, bySlug: {} };
+  const bands = passRateBandsOf(ranking.entries);
   const bySlug = Object.fromEntries(
     ranking.entries.map((entry, index): [string, CompareStat] => [
       entry.slug,
-      { examinees: entry.examinees, basis: entry.basis, writtenRate: entry.writtenPassRate, practicalRate: entry.practicalPassRate, rank: index + 1 },
+      {
+        examinees: entry.examinees,
+        basis: entry.basis,
+        writtenRate: entry.writtenPassRate,
+        practicalRate: entry.practicalPassRate,
+        rank: index + 1,
+        ...(bands.has(entry.jmCd) && { passRateBand: bands.get(entry.jmCd) }),
+      },
     ]),
   );
   return { year: ranking.year, bySlug };
@@ -253,6 +271,7 @@ export interface QualificationStats {
   rank: ReturnType<typeof rankOf>;
   /** 합격률 낮은 순 순위. 응시자가 적어 합격률 순위 대상이 아니면 null */
   difficultyRank: ReturnType<typeof difficultyRankOf>;
+  passRateBand: PassRateBand | null;
 }
 
 /** 종목 상세용 응시 통계. 데이터가 없으면 null */
@@ -271,6 +290,7 @@ export function getQualificationStats(jmCd: string): QualificationStats | null {
     history: years.map((y) => ({ year: y, written: countsFor(entry.written, y), practical: countsFor(entry.practical, y) })),
     rank: rankOf(ranking.entries, jmCd),
     difficultyRank: difficultyRankOf(ranking.entries, jmCd),
+    passRateBand: passRateBandsOf(ranking.entries).get(jmCd) ?? null,
   };
 }
 

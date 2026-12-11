@@ -1,5 +1,6 @@
 "use client";
 
+import { PassRateBandPill } from "@/components/common/PassRateBandPill";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
@@ -248,7 +249,16 @@ function rowsFor(
     },
     {
       label: "최종 합격률",
-      render: (_, __, stat) => rate(stat?.practicalRate, bestRates.practical),
+      render: (_, __, stat) => (
+        <>
+          {rate(stat?.practicalRate, bestRates.practical)}
+          {stat?.passRateBand && (
+            <span className="mt-1 block">
+              <PassRateBandPill band={stat.passRateBand} note="최종 합격률 기준, 합격률 순위 대상 종목을 3등분" />
+            </span>
+          )}
+        </>
+      ),
     },
     {
       label: "응시자 순위",

@@ -61,3 +61,13 @@ test("다음 자격증: 같은 줄기 등급을 낮은 등급부터, 지금 종�
   await ladder.getByRole("link", { name: "전기기사" }).click();
   await expect(page).toHaveURL(new RegExp(`/exam/${encodeURIComponent("전기기사")}$`));
 });
+
+test("검색 결과와 응시 현황에 작년 합격률 구간(낮음·보통·높음)이 보인다", async ({ page }) => {
+  await page.goto(ELECTRICAL_ENGINEER);
+  await expect(page.getByRole("region", { name: /응시 현황/ }).getByText(/^합격률 (낮음|보통|높음)$/)).toBeVisible();
+  // 모바일은 종목 페이지에 검색창이 바로 보이지 않으므로 메인 검색창으로
+  await page.goto("/");
+  const search = page.getByRole("combobox").filter({ visible: true }).first();
+  await search.fill("전기기사");
+  await expect(page.getByRole("option").filter({ hasText: "전기기사" }).first()).toContainText(/합격률 (낮음|보통|높음)/);
+});

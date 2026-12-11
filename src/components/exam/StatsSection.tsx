@@ -1,3 +1,5 @@
+import { PassRateBandPill } from "@/components/common/PassRateBandPill";
+import { passRateBandNote } from "@/lib/stats/passRateBand";
 import Link from "next/link";
 import type { QualificationStats } from "@/lib/data/repository";
 import { formatCount, formatRate } from "@/lib/stats/format";
@@ -22,6 +24,7 @@ export function StatsSection({ name, stats }: { name: string; stats: Qualificati
               응시자 전체 {stats.rank.overall}위 →
             </Link>
           )}
+          {stats.passRateBand && <PassRateBandPill band={stats.passRateBand} note={passRateBandNote(stats.year)} />}
           {stats.difficultyRank && (
             <Link href="/ranking/hardest" className="text-sm font-semibold text-brand-strong hover:underline">
               합격률 낮은 순 {stats.difficultyRank.overall}위 / {stats.difficultyRank.total}개 →
