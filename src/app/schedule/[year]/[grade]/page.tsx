@@ -58,6 +58,7 @@ export async function generateMetadata({ params }: PageProps<"/schedule/[year]/[
     title: `${page.year} ${gradeTitleOf(page.season.grade)} 시험일정 | 원서접수·시험일·합격발표`,
     description: describe(page),
     path: seasonPagePath(page.year, page.season.grade),
+    hasOwnImage: true,
   });
 }
 

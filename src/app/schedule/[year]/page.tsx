@@ -32,6 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/schedule/[year]">
     title: `${year} 자격증 시험일정 | 기사·기능사·국가전문자격 원서접수 월별 정리`,
     description: `${year}년 국가기술자격(기술사·기능장·기사·산업기사·기능사)과 국가전문자격 시험일정을 등급별·월별로 정리했습니다. 원서접수·시험일·합격발표를 한눈에 확인하세요.`,
     path: seasonPagePath(year),
+    hasOwnImage: true,
   });
 }
 
