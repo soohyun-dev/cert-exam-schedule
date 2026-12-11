@@ -16,3 +16,16 @@ test("위젯은 스크립트 없는 HTML로 내려온다", async ({ request }) =
   expect(html).toContain("전기기사 시험일정");
   expect(html).not.toContain("<script");
 });
+
+test("위젯 '다음 회차만'은 같은 주소에 #next, 회차 하나만 보임", async ({ page }) => {
+  await page.goto("/kit");
+  await page.getByRole("combobox", { name: "위젯 종목" }).fill("제빵기능사");
+  await page.getByRole("option").first().click();
+  const title = 'iframe[title="제빵기능사 시험일정 위젯 미리보기"]';
+  await expect(page.frameLocator(title).getByRole("heading", { level: 2 }).nth(1)).toBeVisible();
+  await page.getByText("다음 회차만").click();
+  await expect(page.locator("code")).toContainText("#next");
+  const preview = page.frameLocator(title);
+  await expect(preview.getByRole("heading", { level: 2 }).first()).toBeVisible();
+  await expect(preview.getByRole("heading", { level: 2, includeHidden: false })).toHaveCount(1);
+});
