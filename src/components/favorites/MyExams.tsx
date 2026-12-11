@@ -15,6 +15,7 @@ import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { AlertSubscriptionList } from "./AlertSubscriptionList";
 import { FavoritesCalendarButton } from "./FavoritesCalendarButton";
 import { StarIcon } from "./StarIcon";
+import { STARTER_FAVORITES } from "@/lib/favorites/starters";
 
 const CARD = "rounded-card bg-white p-5";
 const GRID = "grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4";
@@ -51,7 +52,10 @@ export function MyExams({ today }: { today: IsoDate }) {
               >
                 계획표 인쇄·PDF
               </Link>
-              <FavoritesCalendarButton favorites={favorites} lookup={schedules} />
+              <FavoritesCalendarButton
+                favorites={favorites}
+                lookup={schedules}
+              />
             </div>
           ) : null
         }
@@ -71,7 +75,10 @@ export function MyExams({ today }: { today: IsoDate }) {
         </ul>
       )}
       <AlertSubscriptionList />
-      <Link href="/my/certificates" className="inline-block text-sm font-semibold text-brand-strong hover:underline">
+      <Link
+        href="/my/certificates"
+        className="inline-block text-sm font-semibold text-brand-strong hover:underline"
+      >
         딴 자격증 기록하고 다음 단계 보기 →
       </Link>
       {favorites.length > 0 && <InstallPrompt />}
@@ -80,16 +87,43 @@ export function MyExams({ today }: { today: IsoDate }) {
 }
 
 function EmptyHint() {
+  const { toggle } = useFavorites();
   return (
-    <div className={`${CARD} flex items-center gap-4`}>
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand-strong">
-        <StarIcon isFilled={false} className="h-6 w-6" />
-      </span>
-      <p className="text-sm text-sub">
-        종목 페이지에서{" "}
-        <strong className="font-semibold text-ink">☆ 즐겨찾기</strong>를 누르면
-        여기에서 다음 일정과 D-day를 바로 볼 수 있어요.
-      </p>
+    <div className={`${CARD} space-y-4`}>
+      <div className="flex items-center gap-4">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand-strong">
+          <StarIcon isFilled={false} className="h-6 w-6" />
+        </span>
+        <p className="text-sm text-sub">
+          종목 페이지에서{" "}
+          <strong className="font-semibold text-ink">☆ 즐겨찾기</strong>를
+          누르면 여기에서 다음 일정과 D-day를 바로 볼 수 있어요.
+        </p>
+      </div>
+      <div className="space-y-2">
+        <p className="text-sm font-semibold">많이 보는 종목 바로 담기</p>
+        <ul className="flex flex-wrap gap-2">
+          {STARTER_FAVORITES.map((item) => (
+            <li key={item.slug}>
+              <button
+                type="button"
+                onClick={() => toggle(item)}
+                aria-label={`${item.name} 즐겨찾기`}
+                className="flex items-center gap-1 rounded-full bg-canvas px-3 py-1.5 text-sm font-semibold hover:bg-brand-soft hover:text-brand-strong"
+              >
+                <StarIcon isFilled={false} className="h-4 w-4" />
+                {item.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Link
+        href="/finder"
+        className="inline-block text-sm font-semibold text-brand-strong hover:underline"
+      >
+        어떤 종목·회차가 맞을지 모르겠다면 내 시험 일정 찾기 →
+      </Link>
     </div>
   );
 }

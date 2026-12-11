@@ -13,7 +13,17 @@ import { escapeHtml } from "../utils/escapeHtml";
 
 /** 상시 시험 종목은 회차가 40개 넘어 앞의 몇 개만 */
 export const WIDGET_ROUND_LIMIT = 4;
-export const WIDGET_HEIGHT = 420;
+/**
+ * 위젯 크기: 전체(남은 회차 여러 개) / 다음 회차만(좁은 사이드바용).
+ * 같은 HTML 한 장을 주소 해시(#next)와 CSS :target으로 줄여 보여 준다(종목마다 파일을 하나 더 만들지 않음).
+ */
+export type WidgetSize = "full" | "next";
+export const WIDGET_SIZES: { value: WidgetSize; label: string }[] = [
+  { value: "full", label: "남은 회차 전체" },
+  { value: "next", label: "다음 회차만" },
+];
+export const WIDGET_HEIGHTS: Record<WidgetSize, number> = { full: 420, next: 280 };
+const NEXT_ONLY_ID = "next";
 
 export interface WidgetStageRow {
   label: string;
@@ -33,7 +43,7 @@ export interface WidgetEstimate {
   rounds: { title: string; lines: EstimatedLine[] }[];
 }
 
-export const embedPathOf = (slug: string) => `/embed/${encodeURIComponent(slug)}`;
+export const embedPathOf = (slug: string, size: WidgetSize = "full") => `/embed/${encodeURIComponent(slug)}${size === "next" ? `#${NEXT_ONLY_ID}` : ""}`;
 
 /** 회차의 마지막 날짜 (발표·시험·접수 중 가장 늦은 날) */
 function lastDateOf(round: ExamRound): IsoDate | null {
@@ -73,7 +83,7 @@ const STYLE = `*{box-sizing:border-box;margin:0}body{font-family:-apple-system,B
 section{margin-top:14px}h2{font-size:14px;color:#0b6f4c;margin-bottom:6px}h2 small{font-size:11px;color:#b25e09;background:#fff4e3;border-radius:99px;padding:1px 6px;margin-left:4px}table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:6px 4px;word-break:keep-all;border-top:1px solid #e3e8e5;text-align:left;vertical-align:top}th{color:#5b6660;font-weight:600;white-space:nowrap}
 td:first-child{font-weight:600;white-space:nowrap}.e{color:#5b6660;margin-top:14px}footer{margin-top:14px;font-size:12px;color:#5b6660}a{color:#0b6f4c;font-weight:600}
-.n{margin-top:10px;padding:8px 10px;border-radius:8px;background:#fff4e3;color:#8a4a07;font-size:12px}dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}dt{color:#5b6660}dd{margin:0;font-weight:600}`;
+.n{margin-top:10px;padding:8px 10px;border-radius:8px;background:#fff4e3;color:#8a4a07;font-size:12px}dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}dt{color:#5b6660}dd{margin:0;font-weight:600}#${NEXT_ONLY_ID}:target section~section{display:none}`;
 
 /** 기간은 "~" 뒤에서 줄을 바꿀 수 있게 (좁은 iframe에서 표가 넘치지 않게) */
 const cell = (text: string | null) => `<td>${text ? escapeHtml(text).replace("~", "~<wbr>") : "-"}</td>`;
@@ -116,10 +126,10 @@ export function renderWidgetHtml({
 }): string {
   const pageUrl = `${SITE.url}/exam/${encodeURIComponent(slug)}`;
   const body = bodyOf(rounds, estimate);
-  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(`${name} 시험일정`)}</title><style>${STYLE}</style></head><body><div class="w"><h1>${escapeHtml(name)} 시험일정<small>${escapeHtml(formatShortDate(today))} 기준 · 큐넷 공고</small></h1>${body}<footer><a href="${pageUrl}" target="_blank" rel="noopener">전체 일정·알림 받기 ↗</a> · ${escapeHtml(SITE.name)}</footer></div></body></html>`;
+  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(`${name} 시험일정`)}</title><style>${STYLE}</style></head><body><div class="w" id="${NEXT_ONLY_ID}"><h1>${escapeHtml(name)} 시험일정<small>${escapeHtml(formatShortDate(today))} 기준 · 큐넷 공고</small></h1>${body}<footer><a href="${pageUrl}" target="_blank" rel="noopener">전체 일정·알림 받기 ↗</a> · ${escapeHtml(SITE.name)}</footer></div></body></html>`;
 }
 
 /** 기관이 붙여 넣을 iframe 코드 */
-export function widgetEmbedCode(slug: string, name: string): string {
-  return `<iframe src="${SITE.url}${embedPathOf(slug)}" title="${escapeHtml(`${name} 시험일정`)}" width="100%" height="${WIDGET_HEIGHT}" style="border:1px solid #e3e8e5;border-radius:12px" loading="lazy"></iframe>`;
+export function widgetEmbedCode(slug: string, name: string, size: WidgetSize = "full"): string {
+  return `<iframe src="${SITE.url}${embedPathOf(slug, size)}" title="${escapeHtml(`${name} 시험일정`)}" width="100%" height="${WIDGET_HEIGHTS[size]}" style="border:1px solid #e3e8e5;border-radius:12px" loading="lazy"></iframe>`;
 }

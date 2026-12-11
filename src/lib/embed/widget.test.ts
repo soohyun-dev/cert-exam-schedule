@@ -52,3 +52,11 @@ describe("renderWidgetHtml", () => {
     expect(widgetEmbedCode("전기기사", "전기기사")).toMatch(/<iframe src="[^"]+\/embed\/%EC%A0%84%EA%B8%B0%EA%B8%B0%EC%82%AC" title="전기기사 시험일정"/);
   });
 });
+
+describe("위젯 크기", () => {
+  it("다음 회차만: 같은 위젯 주소에 #next를 붙이고 높이를 줄임", () => {
+    const code = widgetEmbedCode("전기기사", "전기기사", "next");
+    expect(code).toMatch(/\/embed\/%EC%A0%84%EA%B8%B0%EA%B8%B0%EC%82%AC#next"/);
+    expect(code).toContain('height="280"');
+  });
+});

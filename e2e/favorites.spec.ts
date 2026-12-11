@@ -26,6 +26,14 @@ test.describe("즐겨찾기 (내 종목)", () => {
     await expect(myExams.getByRole("link", { name: "전기기사" })).toHaveCount(0);
   });
 
+  test("비어 있으면 인기 종목을 한 번에 담을 수 있다", async ({ page }) => {
+    await page.goto("/");
+    const myExams = page.getByRole("main").getByRole("region", { name: /^내 종목/ });
+    await myExams.getByRole("button", { name: "정보처리기사 즐겨찾기" }).click();
+    await expect(myExams.getByRole("link", { name: "정보처리기사" })).toBeVisible();
+    await expect(myExams.getByText("많이 보는 종목 바로 담기")).toHaveCount(0);
+  });
+
   test("저장된 값이 손상돼도 화면은 정상", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("cert-exam-schedule:favorites:v1", "{broken"));
     await page.goto("/");
