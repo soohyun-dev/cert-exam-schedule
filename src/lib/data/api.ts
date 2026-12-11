@@ -1,3 +1,4 @@
+import { parseAgeXml } from "../acquisitions/acquisitions";
 import { parseSiteXml, type SiteRow } from "../sites/sites";
 import { parseResidenceXml } from "../regions/regions";
 import { parseDisqualificationXml, type Disqualifications } from "./disqualifications";
@@ -19,6 +20,9 @@ export const EXAM_AREA_BRANCH_CODES = Array.from({ length: 25 }, (_, index) => S
 /** 시험장소 API는 numOfRows를 무시하고 지사 전체를 주지만 필수 파라미터라 넉넉히 넣는다 */
 const EXAM_AREA_ROWS = 5000;
 const QUAL_INFO_URL = "http://openapi.q-net.or.kr/api/service/rest/InquiryInformationTradeNTQSVC/getList";
+const AGE_ACQUISITION_URL = "http://openapi.q-net.or.kr/api/service/rest/InquiryStatisYearSVC/getAgeQualYearList";
+/** 연령별 취득현황 한 페이지 행 수 (1,000까지 받음, 실측) */
+export const AGE_ACQUISITION_PAGE_SIZE = 1000;
 const RESIDENCE_URL = "http://openapi.q-net.or.kr/api/service/rest/InquiryExameeAbdSVC/getList";
 /** 거주지별 접수 API가 받는 한 페이지 최대 행 수 (실측 1,000행까지 옴) */
 export const RESIDENCE_PAGE_SIZE = 1000;
@@ -174,6 +178,18 @@ export async function fetchQualInfoXml(jmCd: string, options: ApiOptions = {}): 
   const query = new URLSearchParams({ serviceKey: resolveApiKey(options.apiKey), jmCd });
   const { text } = await get(`${QUAL_INFO_URL}?${query}`, options);
   return text;
+}
+
+/** 연령별 취득현황 한 페이지 (기준년도) */
+export async function fetchAgeAcquisitionPage(params: { baseYear: number; pageNo: number }, options: ApiOptions = {}) {
+  const query = new URLSearchParams({
+    serviceKey: resolveApiKey(options.apiKey),
+    baseYY: String(params.baseYear),
+    numOfRows: String(AGE_ACQUISITION_PAGE_SIZE),
+    pageNo: String(params.pageNo),
+  });
+  const { text } = await get(`${AGE_ACQUISITION_URL}?${query}`, options);
+  return parseAgeXml(text);
 }
 
 export function oldest(isoTimes: string[]): string {

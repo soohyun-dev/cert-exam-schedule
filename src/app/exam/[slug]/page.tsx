@@ -14,6 +14,7 @@ import { ExamFaq } from "@/components/exam/ExamFaq";
 import { EXAM_ACTIONS_ID, ExamHeader } from "@/components/exam/ExamHeader";
 import { NextEventCard } from "@/components/exam/NextEventCard";
 import { StatsSection } from "@/components/exam/StatsSection";
+import { acquisitionSummary } from "@/lib/acquisitions/ageRanking";
 import { ExamInfoSection } from "@/components/exam/ExamInfoSection";
 import { ExamDisqualifications } from "@/components/exam/ExamDisqualifications";
 import { EligibilityLink } from "@/components/eligibility/EligibilityLink";
@@ -30,6 +31,7 @@ import {
   getDisqualifications,
   getRegionCounts,
   getAcquisitionInfo,
+  getAcquisitions,
   getExamSchedule,
   getQualificationStats,
   getQualificationBySlug,
@@ -141,6 +143,13 @@ function sectionLinksOf({
   ];
 }
 
+/** 취득자 연령대·성별 한 줄 (취득자가 적은 종목은 없음) */
+function acquirersOf(jmCd: string) {
+  const snapshot = getAcquisitions();
+  const summary = acquisitionSummary(snapshot?.items[jmCd]);
+  return snapshot && summary ? { period: `${snapshot.fromYear}~${snapshot.toYear}년`, summary } : null;
+}
+
 export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
   const qualification = await findQualification(params);
   if (!qualification) notFound();
@@ -205,7 +214,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
           {examInfo && <ExamInfoSection name={qualification.name} info={examInfo.info} />}
           <ExamPlanner slug={qualification.slug} qualificationName={qualification.name} rounds={clientRounds} />
           {isTechnical && <ExemptionCalculator qualificationName={qualification.name} rounds={clientRounds} />}
-          {stats && <StatsSection name={qualification.name} stats={stats} regions={getRegionCounts(qualification.jmCd, stats.year)} />}
+          {stats && <StatsSection name={qualification.name} stats={stats} regions={getRegionCounts(qualification.jmCd, stats.year)} acquirers={acquirersOf(qualification.jmCd)} />}
           {disqualifications && <ExamDisqualifications name={qualification.name} {...disqualifications} />}
           <RelatedQualifications current={qualification} related={getRelatedQualifications(qualification)} />
           <ExamFaq name={qualification.name} faqs={faqs} />

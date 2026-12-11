@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "snapshot": "tsx --env-file-if-exists=.env.local scripts/refresh-snapshot.ts",
     "stats": "tsx --env-file-if-exists=.env.local scripts/refresh-stats.ts",
+    "acquisitions": "tsx --env-file-if-exists=.env.local scripts/refresh-acquisitions.ts",
     "qual-info": "tsx --env-file-if-exists=.env.local scripts/refresh-qual-info.ts",
     "sites": "tsx --env-file-if-exists=.env.local scripts/refresh-sites.ts",
     "regions": "tsx --env-file-if-exists=.env.local scripts/refresh-regions.ts",

@@ -10,10 +10,21 @@ import { ChangeText } from "@/components/ranking/ChangeText";
 import { buildTrend } from "@/lib/stats/trend";
 import { TrendCharts } from "./TrendCharts";
 import { RegionCountsCard } from "./RegionCountsCard";
+import { acquisitionSummary, agePagePath, withSubjectParticle } from "@/lib/acquisitions/ageRanking";
 import type { RegionCounts } from "@/lib/regions/regions";
 
 /** 종목 상세: 작년 응시 현황, 응시자 순위, 최근 5년 추이 */
-export function StatsSection({ name, stats, regions }: { name: string; stats: QualificationStats; regions: { year: number; counts: RegionCounts } | null }) {
+export function StatsSection({
+  name,
+  stats,
+  regions,
+  acquirers,
+}: {
+  name: string;
+  stats: QualificationStats;
+  regions: { year: number; counts: RegionCounts } | null;
+  acquirers: { period: string; summary: NonNullable<ReturnType<typeof acquisitionSummary>> } | null;
+}) {
   const previous = stats.history.find((h) => h.year === stats.year - 1);
   return (
     <section id={EXAM_SECTION_IDS.stats} className={`space-y-4 ${SECTION_SCROLL_MARGIN}`} aria-labelledby="stats-heading">
@@ -43,6 +54,14 @@ export function StatsSection({ name, stats, regions }: { name: string; stats: Qu
       </div>
 
       {regions && <RegionCountsCard year={regions.year} counts={regions.counts} />}
+      {acquirers && (
+        <p className="text-sm text-sub">
+          {acquirers.period} 취득자는 {withSubjectParticle(acquirers.summary.topAge)} {formatRate(acquirers.summary.topShare)}로 가장 많아요.{" "}
+          <Link href={agePagePath(acquirers.summary.topAge)} className="font-semibold text-brand-strong hover:underline">
+            {withSubjectParticle(acquirers.summary.topAge)} 많이 딴 자격증 →
+          </Link>
+        </p>
+      )}
 
       {stats.history.length > 1 && (
         <>
