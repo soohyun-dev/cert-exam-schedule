@@ -109,6 +109,7 @@ export async function generateMetadata({ params }: PageProps<"/exam/[slug]">): P
     title: `${nameWithAlias(qualification.name)} 시험일정 ${searchYearLabel(searchYear)} | 원서접수·시험일·합격발표`,
     description: `${scheduleSummaryOf(years, searchYear)}${describedName(qualification.name)} 회차별 ${stageWordsOf(qualification.grade)} 원서접수, 시험일, 합격자 발표일과 D-day를 한눈에 확인하고 캘린더에 추가하세요.`,
     path: examPagePath(qualification.slug),
+    hasOwnImage: true,
   });
 }
 
