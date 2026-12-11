@@ -127,3 +127,11 @@ test("앱 알림용 종목별 알림 파일", async ({ request }) => {
   const alerts: { key: string; date: string; roundKey: string; message: string }[] = await response.json();
   for (const item of alerts) expect(item.message).toContain("전기기사");
 });
+
+test("알림·캘린더 구독은 카드 하나: 바로 받는 버튼 하나, 직접 고르기는 접혀 있다", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-01-05T10:00:00+09:00"));
+  await page.goto(ELECTRICAL_ENGINEER);
+  await expect(page.getByRole("heading", { name: "캘린더에 추가" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "이 시험 알림 받기" })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "캘린더 구독" })).toBeHidden();
+});

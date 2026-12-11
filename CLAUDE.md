@@ -71,7 +71,7 @@ docs/API.md         API 실제 동작 기록
 - 즐겨찾기(내 종목): `lib/favorites` — localStorage(`cert-exam-schedule:favorites:v1`)에만 저장, 서버 전송 없음. 일정은 정적 색인 `/api/favorite-schedules`를 즐겨찾기가 있을 때만 받음.
 - 비교함·플래너: 종목 페이지의 "비교에 담기"(최대 3개, 꽉 차면 담기를 막음, 화면 아래 `CompareTray`)와 "나의 시험 플래너"(종목별 목표 회차 + 체크리스트)도 localStorage에만 저장(`lib/utils/localStore`의 `createLocalStore`를 즐겨찾기와 같이 씀).
 - 합격률 구간: "어려움" 같은 판단 대신 "합격률 낮음·보통·높음"(작년 최종 합격률로 합격률 순위 대상을 3등분, `stats/passRateBand.ts`)으로 표시.
-- 시험 알림(사용자 결정 2026-12-11, 텔레그램 제외): 서버가 사람에게 보내는 방식(웹 푸시 서버·이메일·카톡 메시지)은 구독자 저장이 필요해 쓰지 않음. 종목 페이지 "이 시험 알림 받기"(`ExamAlertCard`)가 다가오는 회차(플래너 목표 우선)를 골라 기기별로: 아이폰은 캘린더 구독(webcal, 알림 포함), 안드로이드는 설치한 앱의 알림(Periodic Background Sync, `lib/alerts`, `public/sw.js`), 그 밖은 캘린더 구독·.ics. 앱 알림은 서비스 워커가 정적 파일 `/api/alerts/[slug]`(빌드 때 계산한 알림 날짜·문구, 캘린더 알림과 같은 규칙)에서 오늘 것만 띄움. 구독 목록은 localStorage + 서비스 워커용 Cache 사본(`exammoa-alerts`, activate에서 지우지 않음).
+- 시험 알림(사용자 결정 2026-12-11, 텔레그램 제외): 서버가 사람에게 보내는 방식(웹 푸시 서버·이메일·카톡 메시지)은 구독자 저장이 필요해 쓰지 않음. 종목 페이지 "이 시험 알림 받기" 카드 하나(`ExamAlerts`, 캘린더 구독과 합침: 맨 위 `QuickAlert`, 회차·시험 직접 고르기는 접어 둠)가 다가오는 회차(플래너 목표 우선)를 골라 기기별로: 아이폰은 캘린더 구독(webcal, 알림 포함), 안드로이드는 설치한 앱의 알림(Periodic Background Sync, `lib/alerts`, `public/sw.js`), 그 밖은 캘린더 구독·.ics. 앱 알림은 서비스 워커가 정적 파일 `/api/alerts/[slug]`(빌드 때 계산한 알림 날짜·문구, 캘린더 알림과 같은 규칙)에서 오늘 것만 띄움. 구독 목록은 localStorage + 서비스 워커용 Cache 사본(`exammoa-alerts`, activate에서 지우지 않음).
 - 데이터 확인 시각: 스냅샷 `checkedAt`(변경 없어도 매일 확인 성공 시 갱신) → 메인 배지·데이터 상태 카드. 기록이 없으면 `refreshedAt`.
 - 커서: 버튼·탭·summary의 손가락 커서와 비활성 버튼의 금지 커서는 `globals.css`에서 전역으로 줌. 요소마다 `cursor-pointer`를 붙이지 말 것.
 - 방문 통계: Cloudflare Web Analytics(쿠키 없음, 개인 식별 없음)만 씀. Cloudflare가 응답에 비콘을 자동으로 넣으므로(대시보드 자동 설정) 코드에 스크립트를 넣지 말 것(중복 집계). GA처럼 쿠키·개인 식별을 쓰는 도구는 소개 페이지 개인정보 안내를 고치기 전에 넣지 않음.

@@ -4,8 +4,7 @@ import { AdSlot } from "@/components/ads/AdSlot";
 import { JsonLd } from "@/components/common/JsonLd";
 import { LastUpdated } from "@/components/common/LastUpdated";
 import { BadgeEmbed } from "@/components/exam/BadgeEmbed";
-import { CalendarActions } from "@/components/exam/CalendarActions";
-import { EXAM_ALERT_ID, ExamAlertCard } from "@/components/exam/ExamAlertCard";
+import { EXAM_ALERT_ID, ExamAlerts } from "@/components/exam/ExamAlerts";
 import { ExamActionBar } from "@/components/exam/ExamActionBar";
 import { ExamFaq } from "@/components/exam/ExamFaq";
 import { EXAM_ACTIONS_ID, ExamHeader } from "@/components/exam/ExamHeader";
@@ -141,7 +140,6 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
           <NextEventCard rounds={rounds} nextYear={year + 1} qualificationName={qualification.name} />
         </div>
         <div className="min-w-0 space-y-10 [grid-area:main] lg:mt-6 2xl:mt-0">
-          <ExamAlertCard slug={qualification.slug} qualificationName={qualification.name} rounds={rounds} />
           {schedule.years.map((yearSchedule) => (
             <YearSection
               key={yearSchedule.year}
@@ -159,7 +157,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
         {/* lg~xl에서는 aside를 풀어(contents) 캘린더와 안내를 각자의 칸에 둔다 */}
         <aside className="space-y-4 [grid-area:side] lg:contents 2xl:sticky 2xl:top-8 2xl:block 2xl:self-start" aria-label="캘린더와 안내">
           <div className="lg:[grid-area:side]">
-            <CalendarActions slug={qualification.slug} qualificationName={qualification.name} events={calendarEvents} renderedOn={renderedOn} />
+            <ExamAlerts slug={qualification.slug} qualificationName={qualification.name} rounds={rounds} events={calendarEvents} renderedOn={renderedOn} />
           </div>
           <div className="space-y-4 lg:mt-6 lg:[grid-area:more] 2xl:mt-0">
             <GradeSeasonLinks grade={qualification.grade} year={year} />
