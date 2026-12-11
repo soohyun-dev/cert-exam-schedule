@@ -43,6 +43,11 @@ test.describe("원서접수 오픈 준비", () => {
   });
 });
 
+test("접수 취소 환불은 큐넷 환불안내로 연결", async ({ page }) => {
+  await page.goto("/open");
+  await expect(page.getByRole("link", { name: /큐넷 환불 기준 보기/ })).toHaveAttribute("href", /q-net\.or\.kr\/crf022\.do/);
+});
+
 test("접수 준비의 시험장 후보에서 지역별 시험장으로", async ({ page }) => {
   await page.goto("/open");
   await page.getByRole("link", { name: "지역별 시험장 보기" }).click();

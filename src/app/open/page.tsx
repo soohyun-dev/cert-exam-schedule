@@ -1,3 +1,4 @@
+import { SITE } from "@/lib/site";
 import { OpeningBoard } from "@/components/registration/OpeningBoard";
 import { PageHeader, SectionHeader } from "@/components/ui/headers";
 import Link from "@/components/common/Link";
@@ -37,6 +38,12 @@ export default function OpeningPage() {
             </li>
           ))}
         </ol>
+        <p className="rounded-card bg-white p-5 text-sm text-sub">
+          접수를 취소하면 취소한 때에 따라 돌려받는 수수료가 달라요.{" "}
+          <a href={SITE.qnetRefundUrl} target="_blank" rel="noopener" className="font-semibold text-brand-strong hover:underline">
+            큐넷 환불 기준 보기 ↗
+          </a>
+        </p>
       </section>
     </div>
   );
