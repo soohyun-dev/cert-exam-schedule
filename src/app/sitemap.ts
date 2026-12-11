@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: SITE.url, lastModified, changeFrequency: "daily", priority: 1 },
     { url: `${SITE.url}/ranking`, lastModified, changeFrequency: "monthly", priority: 0.8 },
     ...RANKING_TOPICS.map((topic) => ({ url: `${SITE.url}/ranking/${topic.slug}`, lastModified, changeFrequency: "monthly" as const, priority: 0.8 })),
+    { url: `${SITE.url}/finder`, lastModified, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE.url}/compare`, lastModified, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE.url}/calendar`, lastModified, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE.url}/about`, changeFrequency: "yearly", priority: 0.3 },
