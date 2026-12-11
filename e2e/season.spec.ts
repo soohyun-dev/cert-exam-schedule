@@ -50,4 +50,15 @@ test.describe("연도별 시험일정", () => {
     await expect(page.getByRole("heading", { name: new RegExp(`^${label} 원서접수`) })).toBeVisible();
     await expect(page.getByRole("region", { name: /원서접수 \d+건/ }).filter({ visible: true })).toHaveCount(1);
   });
+
+  test("월별 원서접수 페이지: 연도 페이지에서 한 달만 따로 보고 이웃 달로 이동", async ({ page }) => {
+    await (await seasonLinkFromHome(page)).click();
+    const monthLink = page.getByRole("link", { name: /^\d+월만 보기/ }).filter({ visible: true }).first();
+    const month = (await monthLink.textContent())!.match(/^\d+/)![0];
+    await monthLink.click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(new RegExp(`^\\d{4}년 ${month}월 자격증 원서접수$`));
+    await expect(page.getByRole("region", { name: `${month}월 원서접수 목록` }).getByRole("link").first()).toBeVisible();
+    const neighbor = page.getByRole("navigation", { name: "다른 달" }).getByRole("link").last();
+    await expect(neighbor).toBeVisible();
+  });
 });

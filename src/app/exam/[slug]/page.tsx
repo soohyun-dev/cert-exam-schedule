@@ -115,7 +115,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
        */}
       <div className="grid grid-cols-1 gap-8 [grid-template-areas:'next'_'main'_'side'] lg:grid-cols-2 lg:gap-4 lg:[grid-template-areas:'next_side'_'main_main'_'more_more'] 2xl:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-rows-[auto_1fr] 2xl:gap-x-8 2xl:[grid-template-areas:'main_next'_'main_side']">
         <div className="[grid-area:next] lg:*:h-full">
-          <NextEventCard rounds={rounds} nextYear={year + 1} />
+          <NextEventCard rounds={rounds} nextYear={year + 1} qualificationName={qualification.name} />
         </div>
         <div className="min-w-0 space-y-10 [grid-area:main] lg:mt-6 2xl:mt-0">
           {schedule.years.map((yearSchedule) => (

@@ -168,6 +168,20 @@ export function registrationBarsOf(rows: RegistrationRow[]): RegistrationBar[] {
   }));
 }
 
+/** 월별 페이지의 이전·다음 달 (접수가 있는 달만, 없으면 null) */
+export function adjacentMonths(months: RegistrationMonth[], month: number): { previous: number | null; next: number | null } {
+  const withRows = months.filter((m) => m.rows.length > 0).map((m) => m.month);
+  return {
+    previous: withRows.filter((m) => m < month).at(-1) ?? null,
+    next: withRows.find((m) => m > month) ?? null,
+  };
+}
+
+/** 월별 원서접수 페이지. 예: /schedule/2027/month/1 ("1월 자격증 원서접수" 검색용) */
+export function monthPagePath(year: number, month: number): string {
+  return `/schedule/${year}/month/${month}`;
+}
+
 export function seasonPagePath(year: number, grade?: Grade): string {
   return grade ? `/schedule/${year}/${encodeURIComponent(grade)}` : `/schedule/${year}`;
 }

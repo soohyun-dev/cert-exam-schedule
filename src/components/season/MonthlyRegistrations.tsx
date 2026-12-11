@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { formatDday, formatShortPeriod } from "@/lib/schedule/date";
 import {
   defaultMonthOn,
+  monthPagePath,
   registrationBarKeyOf,
   registrationHighlightOn,
   registrationStateOn,
@@ -58,9 +59,14 @@ export function MonthlyRegistrations({ year, months, fallbackMonth, nextYearHref
             aria-labelledby={`month-${month}-heading`}
             className="rounded-card bg-white p-3 sm:p-4"
           >
-            <h3 id={`month-${month}-heading`} className="px-2 pt-1 pb-2 font-bold">
-              {month}월 원서접수 <span className="num text-brand-strong">{rows.length}</span>건
-            </h3>
+            <div className="flex items-center justify-between gap-3 px-2 pt-1 pb-2">
+              <h3 id={`month-${month}-heading`} className="font-bold">
+                {month}월 원서접수 <span className="num text-brand-strong">{rows.length}</span>건
+              </h3>
+              <Link href={monthPagePath(year, month)} className="shrink-0 text-sm font-semibold text-brand-strong hover:underline">
+                {month}월만 보기 →
+              </Link>
+            </div>
             <ul>
               {rows.map((row) => (
                 <RegistrationItem key={row.key} row={row} today={today} onHover={setHoveredBarKey} />
@@ -206,7 +212,19 @@ function MonthTabs({ selectedMonth, counts, onSelect }: { selectedMonth: number 
   );
 }
 
-function RegistrationItem({ row, today, onHover }: { row: RegistrationRow; today: IsoDate | null; onHover: (barKey: string | null) => void }) {
+/** 한 달의 원서접수 목록 (월별 페이지용). 상태는 브라우저 날짜로 */
+export function RegistrationList({ rows }: { rows: RegistrationRow[] }) {
+  const today = useSeoulToday();
+  return (
+    <ul>
+      {rows.map((row) => (
+        <RegistrationItem key={row.key} row={row} today={today} />
+      ))}
+    </ul>
+  );
+}
+
+function RegistrationItem({ row, today, onHover }: { row: RegistrationRow; today: IsoDate | null; onHover?: (barKey: string | null) => void }) {
   const state = today ? registrationStateOn(row.period, today) : null;
   const isClosed = state?.kind === "closed";
 
@@ -214,8 +232,8 @@ function RegistrationItem({ row, today, onHover }: { row: RegistrationRow; today
     <li>
       <Link
         href={row.href}
-        onMouseEnter={() => onHover(registrationBarKeyOf(row))}
-        onMouseLeave={() => onHover(null)}
+        onMouseEnter={() => onHover?.(registrationBarKeyOf(row))}
+        onMouseLeave={() => onHover?.(null)}
         className="press flex items-center gap-4 rounded-2xl px-2 py-3 hover:bg-canvas"
       >
         <DateTile date={row.period.start} isMuted={isClosed} />
