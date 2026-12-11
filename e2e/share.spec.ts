@@ -38,3 +38,12 @@ test("종목 페이지에 카카오톡 공유 버튼 (SDK는 손이 가기 전�
   await expect(page.getByRole("button", { name: "카톡 공유" })).toBeVisible();
   expect(sdkRequests).toHaveLength(0);
 });
+
+test("다음 일정 카드에서 D-day 카드 이미지를 만들어 저장할 수 있다", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-03-01T10:00:00+09:00"));
+  await page.goto(`/exam/${encodeURIComponent("정보처리기사")}`);
+  await page.getByRole("button", { name: "D-day 카드 만들기" }).click();
+  const dialog = page.getByRole("dialog", { name: "D-day 카드" });
+  await expect(dialog.getByRole("img", { name: /정보처리기사 .* D-\d+ 카드/ })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "이미지 저장" })).toHaveAttribute("download", /^정보처리기사-D-\d+\.png$/);
+});
