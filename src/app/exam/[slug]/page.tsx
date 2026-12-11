@@ -10,6 +10,7 @@ import { ExamFaq } from "@/components/exam/ExamFaq";
 import { EXAM_ACTIONS_ID, ExamHeader } from "@/components/exam/ExamHeader";
 import { NextEventCard } from "@/components/exam/NextEventCard";
 import { StatsSection } from "@/components/exam/StatsSection";
+import { EligibilityLink } from "@/components/eligibility/EligibilityLink";
 import { ExemptionCalculator } from "@/components/exemption/ExemptionCalculator";
 import { ExamPlanner } from "@/components/planner/ExamPlanner";
 import { RelatedQualifications } from "@/components/exam/RelatedQualifications";
@@ -167,6 +168,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
           </div>
           <div className="space-y-4 lg:mt-6 lg:[grid-area:more] 2xl:mt-0">
             <GradeSeasonLinks grade={qualification.grade} year={year} />
+            <EligibilityLink grade={qualification.grade} />
             <BadgeEmbed slug={qualification.slug} qualificationName={qualification.name} />
             <QnetNotice />
             <AdSlot placement="exam-bottom" />
