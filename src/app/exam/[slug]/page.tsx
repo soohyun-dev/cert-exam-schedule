@@ -1,3 +1,5 @@
+import { getFields } from "@/lib/field/entries";
+import { fieldPagePath } from "@/lib/field/fields";
 import { ExamSectionNav } from "@/components/exam/ExamSectionNav";
 import { EXAM_SECTION_IDS, SECTION_SCROLL_MARGIN, type ExamSectionLink } from "@/lib/exam/sections";
 import type { Metadata } from "next";
@@ -105,6 +107,13 @@ export async function generateMetadata({ params }: PageProps<"/exam/[slug]">): P
   });
 }
 
+/** 분야별 자격증 페이지가 있는 분야면 그 주소 (국가전문자격·종목 적은 분야는 없음) */
+function fieldHrefOf(field: string, grade: Grade): string | null {
+  if (grade === PROFESSIONAL_GRADE) return null;
+  const page = getFields().find((candidate) => candidate.name === field);
+  return page ? fieldPagePath(page.slug) : null;
+}
+
 /** 이 종목 페이지에 있는 섹션만 칩으로 (화면에 없는 섹션 칩은 눌러도 갈 곳이 없음) */
 function sectionLinksOf({ isTechnical, hasStats, hasDisqualifications }: { isTechnical: boolean; hasStats: boolean; hasDisqualifications: boolean }): ExamSectionLink[] {
   return [
@@ -153,7 +162,8 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
         qualification={qualification}
         year={year}
         titleYear={searchYearLabel(searchYearOf(schedule.years, year, renderedOn))}
-        shareSummary={shareSummaryOf(schedule, renderedOn)} />
+        shareSummary={shareSummaryOf(schedule, renderedOn)}
+        fieldHref={fieldHrefOf(qualification.field, qualification.grade)} />
       <ExamSectionNav sections={sectionLinksOf({ isTechnical, hasStats: Boolean(stats), hasDisqualifications: Boolean(disqualifications) })} />
       {/*
        * 모바일: 다음 일정 → 회차표·통계 → 캘린더·안내 순서.

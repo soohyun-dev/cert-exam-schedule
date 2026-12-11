@@ -1,3 +1,4 @@
+import Link from "@/components/common/Link";
 import { PageHeader } from "@/components/ui/headers";
 import { getQualifications } from "@/lib/data/repository";
 import { GRADES } from "@/lib/data/types";
@@ -25,6 +26,9 @@ export default function ExamsPage() {
             {grade}
           </a>
         ))}
+        <Link href="/field" className="press rounded-full bg-brand-soft px-4 py-2 text-sm font-semibold text-brand-strong hover:bg-line">
+          분야별로 보기 →
+        </Link>
       </nav>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         {GRADES.map((grade) => {
