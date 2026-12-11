@@ -23,6 +23,11 @@ function titleFontSize(title: string): number {
 const FONT_PATH = join(process.cwd(), "node_modules/pretendard/dist/web/static/woff/Pretendard-Bold.woff");
 const fontData = readFile(FONT_PATH);
 
+/** 빌드 때 그리는 이미지(OG·포스터)가 함께 쓰는 글꼴 */
+export async function imageFonts() {
+  return [{ name: "Pretendard", data: await fontData, style: "normal" as const, weight: 700 as const }];
+}
+
 interface OgCardProps {
   /** 작은 윗줄 (예: 등급) */
   eyebrow: string;
@@ -71,6 +76,6 @@ export async function renderOgCard({ eyebrow, title, subtitle, badge }: OgCardPr
         </div>
       </div>
     ),
-    { ...OG_SIZE, fonts: [{ name: "Pretendard", data: await fontData, style: "normal", weight: 700 }] },
+    { ...OG_SIZE, fonts: await imageFonts() },
   );
 }
