@@ -1,6 +1,6 @@
 import { TextSizeButton } from "./TextSizeButton";
 import Link from "@/components/common/Link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { CompareTray } from "@/components/compare/CompareTray";
 import { SidebarFavorites } from "@/components/favorites/SidebarFavorites";
@@ -8,6 +8,7 @@ import { QualificationSearch } from "@/components/search/QualificationSearch";
 import { getQualifications } from "@/lib/data/repository";
 import { SITE } from "@/lib/site";
 import { MobileMenuButton, MobileSearchButton } from "./MobileMenuButton";
+import { NavigationProgress } from "./NavigationProgress";
 import { SidebarDirectory } from "./SidebarDirectory";
 import { SidebarPanel } from "./SidebarPanel";
 import { SidebarSeasonLinks } from "./SidebarSeasonLinks";
@@ -68,6 +69,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <CompareTray />
       <BottomTabBar />
+      {/* 주소의 검색 파라미터를 읽어서 정적 내보내기에선 Suspense가 필요하다 */}
+      <Suspense fallback={null}>
+        <NavigationProgress />
+      </Suspense>
     </div>
   );
 }
