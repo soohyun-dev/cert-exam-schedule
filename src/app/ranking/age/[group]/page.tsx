@@ -38,6 +38,7 @@ export default async function AgeRankingPage({ params }: PageProps<"/ranking/age
   return (
     <div className="animate-rise mx-auto max-w-3xl space-y-6">
       <PageHeader
+        back={{ href: "/ranking", label: "자격증 응시자 순위" }}
         eyebrow="연령대별 취득자"
         title={`${withSubjectParticle(group)} 많이 딴 자격증 TOP ${AGE_RANKING_SIZE}`}
         description={`${period}에 국가기술자격을 딴 사람을 취득 당시 나이로 나눠, ${group} 취득자가 많은 종목 순으로 모았어요.`}

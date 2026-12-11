@@ -44,7 +44,7 @@ export default async function ReportPage({ params }: PageProps<"/report/[year]">
   return (
     <div className="animate-rise space-y-10">
       <div className="print:hidden">
-        <PageHeader eyebrow="한국산업인력공단 통계" title={title} description={`${year}년 국가기술자격 응시자는 얼마나, 어디로 움직였을까요?`} />
+        <PageHeader back={{ href: "/ranking", label: "자격증 응시자 순위" }} eyebrow="한국산업인력공단 통계" title={title} description={`${year}년 국가기술자격 응시자는 얼마나, 어디로 움직였을까요?`} />
       </div>
 
       <ul className="grid gap-3 sm:grid-cols-3 print:hidden">

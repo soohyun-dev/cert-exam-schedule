@@ -37,7 +37,7 @@ export default async function PosterPage({ params }: PageProps<"/schedule/[year]
   return (
     <div className="animate-rise space-y-8">
       <div className="print:hidden">
-        <PageHeader eyebrow="이미지 · PDF" title={title} description="정기시험 접수·시험 시기를 한 장으로. 저장해 두거나 단톡방·게시판에 공유하세요." />
+        <PageHeader back={{ href: seasonPagePath(year), label: `${year} 시험일정` }} eyebrow="이미지 · PDF" title={title} description="정기시험 접수·시험 시기를 한 장으로. 저장해 두거나 단톡방·게시판에 공유하세요." />
       </div>
       <PosterPreview src={posterImagePath(year)} alt={`${year} 국가기술자격 정기시험 원서접수·필기·실기 일정표`} />
       <PosterActions imagePath={posterImagePath(year)} fileName={posterFileName(year)} title={title} />

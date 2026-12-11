@@ -43,7 +43,7 @@ export default async function ExamSitesRegionPage({ params }: PageProps<"/exam-s
   const sites = snapshot.sites.filter((site) => site.region === region);
   return (
     <div className="animate-rise mx-auto max-w-3xl space-y-8">
-      <PageHeader eyebrow="시험장 찾기" title={`${region} 시험장 ${sites.length}곳`} description="공단 상설시험장과 디지털시험센터예요. 주소를 누르면 지도에서 열려요." />
+      <PageHeader back={{ href: "/exam-sites", label: "시험장 찾기" }} title={`${region} 시험장 ${sites.length}곳`} description="공단 상설시험장과 디지털시험센터예요. 주소를 누르면 지도에서 열려요." />
       <SiteNotice fetchedAt={snapshot.fetchedAt} />
       <nav aria-label="다른 지역" className="flex flex-wrap gap-2">
         <Link href={SITES_INDEX_PATH} className="press rounded-full bg-white px-3 py-1.5 text-sm font-semibold hover:bg-line">
