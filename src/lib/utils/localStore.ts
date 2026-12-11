@@ -1,25 +1,22 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { SavedItem } from "./savedList";
 
-const EMPTY: SavedItem[] = [];
-
-export interface SavedListStore {
+export interface LocalStore<T> {
   /** 서버 HTML에선 저장소를 읽을 수 없어 null */
-  useItems(): SavedItem[] | null;
-  read(): SavedItem[];
-  write(items: SavedItem[]): void;
+  useValue(): T | null;
+  read(): T;
+  write(value: T): void;
 }
 
 /**
- * localStorage 한 칸에 둔 종목 목록 저장소. 같은 탭의 다른 컴포넌트와 다른 탭에 바뀐 걸 알린다.
+ * localStorage 한 칸에 둔 값(종목 목록·플래너 등)의 저장소. 같은 탭의 다른 컴포넌트와 다른 탭에 바뀐 걸 알린다.
  * 로그인·서버 저장 없음. 형식이 바뀌면 key의 v 번호를 올린다.
  */
-export function createSavedListStore(key: string, parse: (raw: string | null) => SavedItem[]): SavedListStore {
+export function createLocalStore<T>(key: string, parse: (raw: string | null) => T): LocalStore<T> {
   const changeEvent = `${key}:change`;
   let cachedRaw: string | null = null;
-  let cachedList: SavedItem[] = EMPTY;
+  let cachedValue: T | undefined;
 
   const readRaw = (): string | null => {
     try {
@@ -30,13 +27,13 @@ export function createSavedListStore(key: string, parse: (raw: string | null) =>
   };
 
   /** useSyncExternalStore는 같은 값이면 같은 참조를 원하므로 원문이 같을 때 캐시를 돌려준다 */
-  const read = (): SavedItem[] => {
+  const read = (): T => {
     const raw = readRaw();
-    if (raw !== cachedRaw) {
+    if (cachedValue === undefined || raw !== cachedRaw) {
       cachedRaw = raw;
-      cachedList = parse(raw);
+      cachedValue = parse(raw);
     }
-    return cachedList;
+    return cachedValue;
   };
 
   const subscribe = (onChange: () => void) => {
@@ -51,9 +48,9 @@ export function createSavedListStore(key: string, parse: (raw: string | null) =>
     };
   };
 
-  const write = (items: SavedItem[]) => {
+  const write = (value: T) => {
     try {
-      localStorage.setItem(key, JSON.stringify(items));
+      localStorage.setItem(key, JSON.stringify(value));
     } catch {
       return;
     }
@@ -61,7 +58,7 @@ export function createSavedListStore(key: string, parse: (raw: string | null) =>
   };
 
   return {
-    useItems: () => useSyncExternalStore(subscribe, read, () => null),
+    useValue: () => useSyncExternalStore(subscribe, read, () => null),
     read,
     write,
   };

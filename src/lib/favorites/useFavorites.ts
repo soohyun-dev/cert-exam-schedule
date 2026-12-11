@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback } from "react";
-import { createSavedListStore } from "../utils/useSavedList";
+import { createLocalStore } from "../utils/localStore";
 import { hasFavorite, parseFavorites, toggleFavorite, type FavoriteItem } from "./favorites";
 
-const store = createSavedListStore("cert-exam-schedule:favorites:v1", parseFavorites);
+const store = createLocalStore("cert-exam-schedule:favorites:v1", parseFavorites);
 const EMPTY: FavoriteItem[] = [];
 
 export interface FavoritesState {
@@ -16,7 +16,7 @@ export interface FavoritesState {
 }
 
 export function useFavorites(): FavoritesState {
-  const favorites = store.useItems();
+  const favorites = store.useValue();
   const list = favorites ?? EMPTY;
   const isFavorite = useCallback((slug: string) => hasFavorite(list, slug), [list]);
   const toggle = useCallback((item: FavoriteItem) => store.write(toggleFavorite(store.read(), item)), []);
