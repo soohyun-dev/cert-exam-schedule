@@ -35,9 +35,12 @@ function Card({ title, entries, valueOf }: { title: string; entries: ReportEntry
 
 export async function renderReportImage(report: StatsReport): Promise<ImageResponse> {
   const { year, totals } = report;
-  const examinees = totals.writtenExaminees + totals.practicalExaminees;
-  const previousExaminees = totals.previous && totals.previous.writtenExaminees + totals.previous.practicalExaminees;
-  const examineeChange = changeRate(examinees, previousExaminees);
+  // 필기와 실기 응시자를 더하면 같은 사람이 두 번 세어지므로 나눠 보여 준다
+  const tiles = [
+    { label: "필기 응시", value: totals.writtenExaminees, previous: totals.previous?.writtenExaminees ?? null },
+    { label: "실기 응시", value: totals.practicalExaminees, previous: totals.previous?.practicalExaminees ?? null },
+    { label: "최종 합격(자격 취득)", value: totals.finalPassed, previous: totals.previous?.finalPassed ?? null },
+  ];
 
   return new ImageResponse(
     (
@@ -47,15 +50,16 @@ export async function renderReportImage(report: StatsReport): Promise<ImageRespo
           <div style={{ display: "flex", fontSize: 72, lineHeight: 1.1 }}>{year} 자격증 리포트</div>
         </div>
         <div style={{ display: "flex", gap: 20 }}>
-          <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: 28, borderRadius: 28, background: "#ffffff" }}>
-            <div style={{ display: "flex", fontSize: 24, color: SUB }}>필기·실기 응시</div>
-            <div style={{ display: "flex", fontSize: 56 }}>{NUMBER_FORMAT.format(examinees)}명</div>
-            {examineeChange !== null && <div style={{ display: "flex", fontSize: 24, color: SUB }}>전년 대비 {signedPercent(examineeChange)}</div>}
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: 28, borderRadius: 28, background: "#ffffff" }}>
-            <div style={{ display: "flex", fontSize: 24, color: SUB }}>최종 합격(자격 취득)</div>
-            <div style={{ display: "flex", fontSize: 56 }}>{NUMBER_FORMAT.format(totals.finalPassed)}명</div>
-          </div>
+          {tiles.map((tile) => {
+            const change = changeRate(tile.value, tile.previous);
+            return (
+              <div key={tile.label} style={{ display: "flex", flexDirection: "column", flex: 1, padding: 24, borderRadius: 28, background: "#ffffff" }}>
+                <div style={{ display: "flex", fontSize: 22, color: SUB }}>{tile.label}</div>
+                <div style={{ display: "flex", fontSize: 40 }}>{NUMBER_FORMAT.format(tile.value)}명</div>
+                {change !== null && <div style={{ display: "flex", fontSize: 20, color: SUB }}>전년 대비 {signedPercent(change)}</div>}
+              </div>
+            );
+          })}
         </div>
         <Card title="응시자가 가장 많이 늘어난 종목" entries={report.growing} valueOf={(entry) => signedPercent(entry.rate)} />
         <Card title="응시자가 가장 많이 줄어든 종목" entries={report.shrinking} valueOf={(entry) => signedPercent(entry.rate)} />
