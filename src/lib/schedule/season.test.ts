@@ -1,16 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ExamRound, Grade, Qualification } from "../data/types";
-import {
-  CONTINUOUS_MIN_ROUNDS,
-  defaultMonthOn,
-  firstDateOf,
-  gradeSeason,
-  registrationBarsOf,
-  registrationHighlightOn,
-  registrationsByMonth,
-  registrationStateOn,
-  regularGroups,
-} from "./season";
+import { CONTINUOUS_MIN_ROUNDS, adjacentMonths, defaultMonthOn, firstDateOf, gradeSeason, monthPagePath, registrationBarsOf, registrationHighlightOn, registrationStateOn, registrationsByMonth, regularGroups } from "./season";
 
 const qualification = (name: string, grade: Grade): Qualification =>
   ({ jmCd: name, name, slug: name, grade, field: grade, seriesName: grade }) as unknown as Qualification;
@@ -136,3 +126,18 @@ describe("season", () => {
     expect(months[0].rows.map((r) => r.stageLabel)).toEqual(["필기", "필기 추가"]);
   });
 });
+
+describe("월별 원서접수 페이지", () => {
+  const months = [3, 5, 9].map((month) => ({ month, rows: [{ key: String(month) }] })) as Parameters<typeof adjacentMonths>[0];
+
+  it("접수가 있는 달끼리 이전·다음", () => {
+    expect(adjacentMonths(months, 5)).toEqual({ previous: 3, next: 9 });
+    expect(adjacentMonths(months, 3)).toEqual({ previous: null, next: 5 });
+    expect(adjacentMonths(months, 9)).toEqual({ previous: 5, next: null });
+  });
+
+  it("주소", () => {
+    expect(monthPagePath(2027, 1)).toBe("/schedule/2027/month/1");
+  });
+});
+

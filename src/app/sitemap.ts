@@ -1,12 +1,18 @@
 import type { MetadataRoute } from "next";
-import { examPagePath, getQualifications, getRefreshedAt, getSeasonYears } from "@/lib/data/repository";
-import { seasonPagePath } from "@/lib/schedule/season";
+import { examPagePath, getQualifications, getRefreshedAt, getSeasonYears, getYearSeason } from "@/lib/data/repository";
+import { monthPagePath, registrationsByMonth, seasonPagePath } from "@/lib/schedule/season";
 import { GRADES } from "@/lib/data/types";
 import { SITE } from "@/lib/site";
 import { RANKING_TOPICS } from "@/lib/stats/topics";
 
 // 정적 내보내기(output: "export")에서 빌드 때 파일로 만든다
 export const dynamic = "force-static";
+
+/** 월별 원서접수 페이지가 있는 달 (페이지의 generateStaticParams와 같은 기준: 접수가 있는 달) */
+function registrationMonthsOf(year: number): number[] {
+  const season = getYearSeason(year);
+  return season ? registrationsByMonth(season.groups, year).filter((m) => m.rows.length > 0).map((m) => m.month) : [];
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // 일정이 바뀌면 스냅샷이 갱신되고 재배포되므로, 데이터 갱신 시각을 수정일로 쓴다
@@ -28,6 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const seasonPages: MetadataRoute.Sitemap = getSeasonYears().flatMap((year) => [
     { url: `${SITE.url}${seasonPagePath(year)}`, lastModified, changeFrequency: "daily" as const, priority: 0.8 },
     ...GRADES.map((grade) => ({ url: `${SITE.url}${seasonPagePath(year, grade)}`, lastModified, changeFrequency: "daily" as const, priority: 0.7 })),
+    ...registrationMonthsOf(year).map((month) => ({ url: `${SITE.url}${monthPagePath(year, month)}`, lastModified, changeFrequency: "daily" as const, priority: 0.7 })),
   ]);
   return [...staticPages, ...seasonPages, ...examPages];
 }
