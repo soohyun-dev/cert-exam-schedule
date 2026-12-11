@@ -131,6 +131,8 @@ test("회차 카드의 '외 N개 종목 보기'를 누르면 나머지 종목이
   await openHomeAt(page, `${round!.writtenReg!.start}T10:00:00`);
   // 펼치면 버튼이 사라지므로, 버튼이 있는 카드를 순서(nth)로 고정해 둔다
   const cards = page.locator("[data-testid=round-group]");
+  // 카드는 오늘 날짜로 클라이언트에서 그리므로, 버튼이 나타난 뒤에 순서를 잰다(그 전에 재면 -1)
+  await expect(cards.getByRole("button", { name: /외 \d+개 종목 보기/ }).first()).toBeVisible();
   const index = await cards.evaluateAll((elements) => elements.findIndex((element) => /외 \d+개 종목 보기/.test(element.textContent ?? "")));
   const card = cards.nth(index);
   const button = card.getByRole("button", { name: /외 \d+개 종목 보기/ });

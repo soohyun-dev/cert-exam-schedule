@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/report/[year]">):
   const top = report.growing[0];
   return pageMetadata({
     title: `${report.year} 자격증 통계 리포트 | 응시자 증가·감소·결시율 순위`,
-    description: `${report.year}년 국가기술자격 응시자 ${formatCount(report.totals.writtenExaminees + report.totals.practicalExaminees)}. ${top ? `응시자가 가장 많이 늘어난 종목은 ${top.name}. ` : ""}응시자 증감과 결시율 순위를 한국산업인력공단 공식 통계로 정리했습니다.`,
+    description: `${report.year}년 국가기술자격 필기 응시 ${formatCount(report.totals.writtenExaminees)}, 실기 응시 ${formatCount(report.totals.practicalExaminees)}. ${top ? `응시자가 가장 많이 늘어난 종목은 ${top.name}. ` : ""}응시자 증감과 결시율 순위를 한국산업인력공단 공식 통계로 정리했습니다.`,
     path: reportPagePath(report.year),
   });
 }

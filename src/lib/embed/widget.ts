@@ -1,4 +1,5 @@
 import type { ExamRound, IsoDate } from "../data/types";
+import { estimateRounds, type EstimatedLine } from "../schedule/estimate";
 import { formatShortDate, formatShortPeriod } from "../schedule/date";
 import { roundTitleOf } from "../schedule/roundName";
 import { stagesOf } from "../schedule/stages";
@@ -24,6 +25,12 @@ export interface WidgetStageRow {
 export interface WidgetRound {
   title: string;
   stages: WidgetStageRow[];
+}
+
+/** 남은 회차가 없을 때 보여 주는 다음 해 예상 시기 (직전 해 같은 회차 기준, 참고·예상) */
+export interface WidgetEstimate {
+  year: number;
+  rounds: { title: string; lines: EstimatedLine[] }[];
 }
 
 export const embedPathOf = (slug: string) => `/embed/${encodeURIComponent(slug)}`;
@@ -53,11 +60,20 @@ export function widgetRounds(rounds: ExamRound[], today: IsoDate): WidgetRound[]
     }));
 }
 
+/** 직전 해 회차로 만든 다음 해 예상 시기. 직전 해 회차가 없으면 null */
+export function widgetEstimate(previousRounds: ExamRound[], year: number): WidgetEstimate | null {
+  const rounds = estimateRounds(previousRounds)
+    .slice(0, WIDGET_ROUND_LIMIT)
+    .map((estimate) => ({ title: roundTitleOf(year, estimate.round), lines: estimate.lines }));
+  return rounds.length > 0 ? { year, rounds } : null;
+}
+
 const STYLE = `*{box-sizing:border-box;margin:0}body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#16201b;background:#fff;font-size:14px;line-height:1.45}
 .w{padding:16px}h1{font-size:17px}h1 small{display:block;font-size:12px;font-weight:400;color:#5b6660;margin-top:2px}
-section{margin-top:14px}h2{font-size:14px;color:#0b6f4c;margin-bottom:6px}table{width:100%;border-collapse:collapse;font-size:13px}
+section{margin-top:14px}h2{font-size:14px;color:#0b6f4c;margin-bottom:6px}h2 small{font-size:11px;color:#b25e09;background:#fff4e3;border-radius:99px;padding:1px 6px;margin-left:4px}table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:6px 4px;word-break:keep-all;border-top:1px solid #e3e8e5;text-align:left;vertical-align:top}th{color:#5b6660;font-weight:600;white-space:nowrap}
-td:first-child{font-weight:600;white-space:nowrap}.e{color:#5b6660;margin-top:14px}footer{margin-top:14px;font-size:12px;color:#5b6660}a{color:#0b6f4c;font-weight:600}`;
+td:first-child{font-weight:600;white-space:nowrap}.e{color:#5b6660;margin-top:14px}footer{margin-top:14px;font-size:12px;color:#5b6660}a{color:#0b6f4c;font-weight:600}
+.n{margin-top:10px;padding:8px 10px;border-radius:8px;background:#fff4e3;color:#8a4a07;font-size:12px}dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}dt{color:#5b6660}dd{margin:0;font-weight:600}`;
 
 /** 기간은 "~" 뒤에서 줄을 바꿀 수 있게 (좁은 iframe에서 표가 넘치지 않게) */
 const cell = (text: string | null) => `<td>${text ? escapeHtml(text).replace("~", "~<wbr>") : "-"}</td>`;
@@ -67,10 +83,39 @@ function roundSection(round: WidgetRound): string {
   return `<section><h2>${escapeHtml(round.title)}</h2><table><thead><tr><th>단계</th><th>원서접수</th><th>시험</th><th>발표</th></tr></thead><tbody>${rows}</tbody></table></section>`;
 }
 
+function estimateSection(estimate: WidgetEstimate): string {
+  const rounds = estimate.rounds
+    .map((round) => {
+      const lines = round.lines.map((line) => `<dt>${escapeHtml(line.label)}</dt><dd>${escapeHtml(line.when)}</dd>`).join("");
+      return `<section><h2>${escapeHtml(round.title)} <small>예상</small></h2><dl>${lines}</dl></section>`;
+    })
+    .join("");
+  const notice = `${estimate.year}년 일정은 아직 공고 전이에요. 아래는 작년 같은 회차 기준 예상 시기(참고·예상)이고, 공고되면 실제 날짜로 바뀌어요.`;
+  return `<p class="n">${escapeHtml(notice)}</p>${rounds}`;
+}
+
+function bodyOf(rounds: WidgetRound[], estimate: WidgetEstimate | null): string {
+  if (rounds.length > 0) return rounds.map(roundSection).join("");
+  if (estimate) return estimateSection(estimate);
+  return `<p class="e">남은 회차가 없어요. 다음 일정은 공고되면 자동으로 반영돼요.</p>`;
+}
+
 /** 위젯 HTML 한 장. 링크는 새 창(기관 페이지를 떠나지 않게) */
-export function renderWidgetHtml({ name, slug, rounds, today }: { name: string; slug: string; rounds: WidgetRound[]; today: IsoDate }): string {
+export function renderWidgetHtml({
+  name,
+  slug,
+  rounds,
+  estimate = null,
+  today,
+}: {
+  name: string;
+  slug: string;
+  rounds: WidgetRound[];
+  estimate?: WidgetEstimate | null;
+  today: IsoDate;
+}): string {
   const pageUrl = `${SITE.url}/exam/${encodeURIComponent(slug)}`;
-  const body = rounds.length > 0 ? rounds.map(roundSection).join("") : `<p class="e">남은 회차가 없어요. 다음 일정은 공고되면 자동으로 반영돼요.</p>`;
+  const body = bodyOf(rounds, estimate);
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(`${name} 시험일정`)}</title><style>${STYLE}</style></head><body><div class="w"><h1>${escapeHtml(name)} 시험일정<small>${escapeHtml(formatShortDate(today))} 기준 · 큐넷 공고</small></h1>${body}<footer><a href="${pageUrl}" target="_blank" rel="noopener">전체 일정·알림 받기 ↗</a> · ${escapeHtml(SITE.name)}</footer></div></body></html>`;
 }
 

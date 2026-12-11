@@ -163,7 +163,7 @@ export function HomeSchedule({ groups: allGroups, hero, renderedOn }: HomeSchedu
   const tiles: SummaryTile[] = [
     {
       targetId: SECTION_IDS.open,
-      label: "지금 원서접수 중",
+      label: "접수 중",
       count: totals?.open ?? null,
       caption: closingThisWeek > 0 ? `이번 주 마감 ${closingThisWeek}건` : "마감 전에 접수하세요",
     },

@@ -27,12 +27,8 @@ const BAR_COLOR: Record<PosterBarKind, string> = {
   secondRegistration: "#b9d3fb",
   secondExam: "#1d63c9",
 };
-const ESTIMATED_COLOR: Record<PosterBarKind, string> = {
-  firstRegistration: "#e6e9e7",
-  firstExam: "#a9b1ad",
-  secondRegistration: "#e6e9e7",
-  secondExam: "#8a938f",
-};
+/** 예상 일정은 같은 색을 흐리게: 색 안내(필기·실기, 접수·시험)가 예상 막대에도 그대로 통하게 */
+const ESTIMATED_OPACITY = 0.38;
 
 const LEGEND = Object.entries(POSTER_BAR_LABEL).map(([kind, label]) => ({ kind: kind as PosterBarKind, label }));
 
@@ -88,7 +84,8 @@ export async function renderPosterImage({ year, sections, asOf }: PosterImagePro
                             left: bar.from * CHART_WIDTH,
                             width: Math.max(MIN_BAR_WIDTH, (bar.to - bar.from) * CHART_WIDTH),
                             borderRadius: 999,
-                            background: (section.isEstimated ? ESTIMATED_COLOR : BAR_COLOR)[bar.kind],
+                            background: BAR_COLOR[bar.kind],
+                            opacity: section.isEstimated ? ESTIMATED_OPACITY : 1,
                           }}
                         />
                       ))}
@@ -105,6 +102,12 @@ export async function renderPosterImage({ year, sections, asOf }: PosterImagePro
                 {item.label}
               </div>
             ))}
+            {hasEstimate && (
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: "auto" }}>
+                <div style={{ display: "flex", width: 28, height: 12, borderRadius: 999, background: BAR_COLOR.firstExam, opacity: ESTIMATED_OPACITY }} />
+                흐린 막대 = 예상
+              </div>
+            )}
           </div>
         </div>
 
