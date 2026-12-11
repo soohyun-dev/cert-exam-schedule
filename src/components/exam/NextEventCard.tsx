@@ -5,6 +5,8 @@ import { formatDday, formatShortDate } from "@/lib/schedule/date";
 import { getNextEvent, type UpcomingEvent } from "@/lib/schedule/status";
 import { roundStatusTimeline } from "@/lib/schedule/statusTimeline";
 import { useSeoulToday } from "@/lib/schedule/useSeoulToday";
+import Link from "@/components/common/Link";
+import { isChecklistDue } from "@/lib/checklist/examDay";
 import { RoundProgress } from "./RoundProgress";
 import { ShareCardButton } from "./ShareCardButton";
 import { StatusBadge } from "./StatusBadge";
@@ -13,15 +15,15 @@ import { roundTitleOf } from "@/lib/schedule/roundName";
 const CARD = "rounded-card bg-white p-6";
 
 /** 다음 일정과 D-day. 현재 날짜가 필요해 브라우저에서만 그린다. */
-export function NextEventCard({ rounds, nextYear, qualificationName }: { rounds: ExamRound[]; nextYear: number; qualificationName: string }) {
+export function NextEventCard({ rounds, nextYear, qualificationName, isTechnical }: { rounds: ExamRound[]; nextYear: number; qualificationName: string; isTechnical: boolean }) {
   const today = useSeoulToday();
   if (!today) return <div className="skeleton h-[236px] rounded-card" aria-hidden />;
 
   const next = getNextEvent(rounds, today);
-  return next ? <UpcomingEventCard event={next} today={today} qualificationName={qualificationName} /> : <NoUpcomingEvent nextYear={nextYear} />;
+  return next ? <UpcomingEventCard event={next} today={today} qualificationName={qualificationName} showChecklist={isTechnical && next.kind === "exam" && isChecklistDue(next.days)} /> : <NoUpcomingEvent nextYear={nextYear} />;
 }
 
-function UpcomingEventCard({ event, today, qualificationName }: { event: UpcomingEvent; today: IsoDate; qualificationName: string }) {
+function UpcomingEventCard({ event, today, qualificationName, showChecklist }: { event: UpcomingEvent; today: IsoDate; qualificationName: string; showChecklist: boolean }) {
   const roundTitle = roundTitleOf(event.round.year, event.round.round);
   return (
     <div className={`${CARD} flex flex-col`} data-testid="next-event">
@@ -41,6 +43,13 @@ function UpcomingEventCard({ event, today, qualificationName }: { event: Upcomin
           content={{ qualificationName, label: event.label, dday: formatDday(event.days), detail: `${roundTitle} · ${formatShortDate(event.date)}` }}
         />
       </div>
+      {/* 시험이 일주일 안이면 공통 준비물 확인으로 */}
+      {showChecklist && (
+        <Link href="/tools/exam-checklist" className="press mt-4 flex animate-rise items-center justify-between rounded-2xl bg-brand-soft px-4 py-3 text-sm font-bold text-brand-strong">
+          시험 전날 체크리스트
+          <span aria-hidden>→</span>
+        </Link>
+      )}
       <div className="mt-auto pt-6">
         <RoundProgress round={event.round} today={today} />
       </div>
