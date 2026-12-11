@@ -1,3 +1,4 @@
+import { parseSitesSnapshot, type SitesSnapshot } from "../sites/sites";
 import { parseRegionsSnapshot, type RegionCounts, type RegionsSnapshot } from "../regions/regions";
 import { registrationOpenings, type RegistrationOpening } from "../registration/opening";
 import { parseDisqualificationsSnapshot, type DisqualificationsSnapshot } from "./disqualifications";
@@ -230,6 +231,10 @@ const DISQUALIFICATIONS_PATH = path.join(process.cwd(), "data", "disqualificatio
 const loadDisqualifications = cache((): DisqualificationsSnapshot | null =>
   existsSync(DISQUALIFICATIONS_PATH) ? parseDisqualificationsSnapshot(readFileSync(DISQUALIFICATIONS_PATH, "utf8")) : null,
 );
+
+const SITES_PATH = path.join(process.cwd(), "data", "exam-sites.json");
+/** 시험장 목록 (상설·디지털, 정리된 것). 아직 받기 전이면 null */
+export const getExamSites = cache((): SitesSnapshot | null => (existsSync(SITES_PATH) ? parseSitesSnapshot(readFileSync(SITES_PATH, "utf8")) : null));
 
 const REGIONS_PATH = path.join(process.cwd(), "data", "regions.json");
 const loadRegions = cache((): RegionsSnapshot | null => (existsSync(REGIONS_PATH) ? parseRegionsSnapshot(readFileSync(REGIONS_PATH, "utf8")) : null));

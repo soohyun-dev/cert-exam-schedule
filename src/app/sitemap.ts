@@ -1,7 +1,8 @@
+import { siteRegionPath, SITES_INDEX_PATH } from "@/lib/sites/sites";
 import { getFields } from "@/lib/field/entries";
 import { fieldPagePath } from "@/lib/field/fields";
 import type { MetadataRoute } from "next";
-import { examPagePath, getQualifications, getStatsReport, getRefreshedAt, getSeasonYears, getYearSeason } from "@/lib/data/repository";
+import { examPagePath, getExamSites, getQualifications, getStatsReport, getRefreshedAt, getSeasonYears, getYearSeason } from "@/lib/data/repository";
 import { posterPagePath } from "@/lib/poster/poster";
 import { monthPagePath, monthPagesOf, seasonPagePath } from "@/lib/schedule/season";
 import { GRADES } from "@/lib/data/types";
@@ -30,6 +31,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE.url}/exams`, lastModified, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE.url}/open`, lastModified, changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE.url}/field`, lastModified, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${SITE.url}${SITES_INDEX_PATH}`, lastModified, changeFrequency: "weekly", priority: 0.6 },
+    ...[...new Set(getExamSites()?.sites.map((site) => site.region))].map((region) => ({ url: `${SITE.url}${siteRegionPath(region)}`, lastModified, changeFrequency: "weekly" as const, priority: 0.5 })),
     ...getFields().map((field) => ({ url: `${SITE.url}${fieldPagePath(field.slug)}`, lastModified, changeFrequency: "weekly" as const, priority: 0.7 })),
     { url: `${SITE.url}/tools/exam-checklist`, lastModified, changeFrequency: "yearly", priority: 0.5 },
     { url: `${SITE.url}/tools/eligibility`, lastModified, changeFrequency: "monthly", priority: 0.6 },

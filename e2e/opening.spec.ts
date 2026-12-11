@@ -42,3 +42,12 @@ test.describe("원서접수 오픈 준비", () => {
     await expect(page).toHaveURL(/\/open$/);
   });
 });
+
+test("접수 준비의 시험장 후보에서 지역별 시험장으로", async ({ page }) => {
+  await page.goto("/open");
+  await page.getByRole("link", { name: "지역별 시험장 보기" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "시험장 찾기" })).toBeVisible();
+  await page.getByRole("link", { name: /^서울/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /서울 시험장 \d+곳/ })).toBeVisible();
+  await expect(page.getByText("서울국가자격시험장").first()).toBeVisible();
+});
