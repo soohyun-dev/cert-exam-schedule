@@ -53,6 +53,14 @@ jobs:
         continue-on-error: true
         run: npm run disqualifications
 
+      - name: Refresh qualification info
+        id: qual_info
+        env:
+          DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+        # 30일 지난 종목만 종목당 1회(평소 0회). 실패해도 다른 갱신은 커밋한다
+        continue-on-error: true
+        run: npm run qual-info
+
       - name: Refresh exam sites
         id: sites
         env:
@@ -70,15 +78,15 @@ jobs:
         run: npm run regions
 
       - name: Validate data
-        if: steps.refresh.outputs.changed == 'true' || steps.stats.outputs.changed == 'true' || steps.disqualifications.outputs.changed == 'true' || steps.regions.outputs.changed == 'true' || steps.sites.outputs.changed == 'true'
+        if: steps.refresh.outputs.changed == 'true' || steps.stats.outputs.changed == 'true' || steps.disqualifications.outputs.changed == 'true' || steps.regions.outputs.changed == 'true' || steps.sites.outputs.changed == 'true' || steps.qual_info.outputs.changed == 'true'
         run: npm test
 
       - name: Commit data
-        if: steps.refresh.outputs.changed == 'true' || steps.stats.outputs.changed == 'true' || steps.disqualifications.outputs.changed == 'true' || steps.regions.outputs.changed == 'true' || steps.sites.outputs.changed == 'true'
+        if: steps.refresh.outputs.changed == 'true' || steps.stats.outputs.changed == 'true' || steps.disqualifications.outputs.changed == 'true' || steps.regions.outputs.changed == 'true' || steps.sites.outputs.changed == 'true' || steps.qual_info.outputs.changed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/snapshot.json data/stats.json data/disqualifications.json data/regions.json data/exam-sites.json
+          git add -A data
           git diff --cached --quiet && exit 0
-          git commit -m "chore(data): refresh data (schedule: ${{ steps.refresh.outputs.reason || 'unchanged' }}, stats: ${{ steps.stats.outputs.changed || 'false' }}, disqualifications: ${{ steps.disqualifications.outputs.changed || 'false' }}, regions: ${{ steps.regions.outputs.changed || 'false' }}, sites: ${{ steps.sites.outputs.changed || 'false' }})"
+          git commit -m "chore(data): refresh data (schedule: ${{ steps.refresh.outputs.reason || 'unchanged' }}, stats: ${{ steps.stats.outputs.changed || 'false' }}, disqualifications: ${{ steps.disqualifications.outputs.changed || 'false' }}, regions: ${{ steps.regions.outputs.changed || 'false' }}, sites: ${{ steps.sites.outputs.changed || 'false' }}, qual-info: ${{ steps.qual_info.outputs.changed || 'false' }})"
           git push

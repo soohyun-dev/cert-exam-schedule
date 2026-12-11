@@ -94,6 +94,13 @@ JSON 응답 형태:
 - **공개문제** `https://apis.data.go.kr/B490007/openQst/getOpenQstList`(목록, 한 쪽 최대 50), `.../getOpenQst`(상세, `artlSeq`). 문서에 오퍼레이션 경로가 없어 호출로 찾았다. 국가기술 게시물 307개, 첨부 450개, **합계 약 733MB, 가장 큰 파일 64MB**(Cloudflare 무료 정적 파일 한 개 25MiB 상한 초과). 첨부 주소는 토큰이 붙어 1시간 뒤 만료. 43개는 종목코드가 비어 제목으로만 종목을 알 수 있다.
 - **병무청 모집병 특기별 지원가능** `https://apis.data.go.kr/1300000/mjbJiWon/list`(문서에 경로 없음, 호출로 찾음): 거르기 조건이 없고 전체 **약 138만 행**(전공·자격·면허), 1,000행씩 약 1,390회 호출이 필요하다.
 
+## 7. 국가자격 종목별 자격정보 (종목 페이지 시험 과목·합격 기준)
+- 데이터셋: https://www.data.go.kr/data/15003003/openapi.do
+- 주소: `http://openapi.q-net.or.kr/api/service/rest/InquiryInformationTradeNTQSVC/getList?serviceKey=&jmCd=` (종목당 1회, 페이지 없음)
+- 응답: `item`마다 `infogb`(국가기술: 출제경향·출제기준·취득방법 / 국가전문: 응시자격·시험과목 및 배점 등)와 `contents`(큐넷 화면 HTML을 줄바꿈으로 펼친 글, `&#xD;` 섞임, `&middot;`가 두 번 인코딩돼 남기도 함)
+- "출제기준"은 본문 없이 큐넷 자료실 안내뿐. 국가전문은 표가 한 칸씩 흩어져 뽑지 않음.
+- 원본: `fixtures/qual-info-{1150,7910,0011,1022,0770,1592}.xml`
+
 ## 호출 한도 (실측)
 - 시험일정 API: 응답 헤더 `X-RateLimit-Limit: 30`. 넘으면 HTTP 429가 나고 약 50초 뒤 풀림 → **분당 30회**.
 - 개발계정 일일 한도: **1,000회** (사용자 확인).

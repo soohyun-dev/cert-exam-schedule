@@ -14,6 +14,7 @@ import { ExamFaq } from "@/components/exam/ExamFaq";
 import { EXAM_ACTIONS_ID, ExamHeader } from "@/components/exam/ExamHeader";
 import { NextEventCard } from "@/components/exam/NextEventCard";
 import { StatsSection } from "@/components/exam/StatsSection";
+import { ExamInfoSection } from "@/components/exam/ExamInfoSection";
 import { ExamDisqualifications } from "@/components/exam/ExamDisqualifications";
 import { EligibilityLink } from "@/components/eligibility/EligibilityLink";
 import { EXEMPTION_SECTION_ID, ExemptionCalculator } from "@/components/exemption/ExemptionCalculator";
@@ -28,6 +29,7 @@ import {
   getCalendarEvents,
   getDisqualifications,
   getRegionCounts,
+  getAcquisitionInfo,
   getExamSchedule,
   getQualificationStats,
   getQualificationBySlug,
@@ -116,9 +118,20 @@ function fieldHrefOf(field: string, grade: Grade): string | null {
 }
 
 /** 이 종목 페이지에 있는 섹션만 칩으로 (화면에 없는 섹션 칩은 눌러도 갈 곳이 없음) */
-function sectionLinksOf({ isTechnical, hasStats, hasDisqualifications }: { isTechnical: boolean; hasStats: boolean; hasDisqualifications: boolean }): ExamSectionLink[] {
+function sectionLinksOf({
+  isTechnical,
+  hasExamInfo,
+  hasStats,
+  hasDisqualifications,
+}: {
+  isTechnical: boolean;
+  hasExamInfo: boolean;
+  hasStats: boolean;
+  hasDisqualifications: boolean;
+}): ExamSectionLink[] {
   return [
     { id: EXAM_SECTION_IDS.schedule, label: "회차 일정" },
+    ...(hasExamInfo ? [{ id: EXAM_SECTION_IDS.examInfo, label: "시험 과목" }] : []),
     { id: EXAM_ALERT_ID, label: "알림 받기", isPinnedOnWide: true },
     { id: EXAM_SECTION_IDS.planner, label: "플래너" },
     ...(isTechnical ? [{ id: EXEMPTION_SECTION_ID, label: "필기 면제" }] : []),
@@ -142,9 +155,10 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
   // 브라우저 컴포넌트로 보내는 회차엔 API 설명 원문을 뺀다 (구조화 데이터에만 쓰고, 상시 시험은 회차 40여 개라 페이지가 수 KB 커짐)
   const clientRounds = rounds.map(withoutDescription);
   const stats = getQualificationStats(qualification.jmCd);
+  const examInfo = getAcquisitionInfo(qualification.jmCd);
   const disqualifications = getDisqualifications(qualification.name);
   const isTechnical = categoryOf(qualification.grade) === "T";
-  const faqs = examFaqs(qualification.name, schedule.years, stats, aliasesOf(qualification.name), categoryOf(qualification.grade));
+  const faqs = examFaqs(qualification.name, schedule.years, stats, aliasesOf(qualification.name), categoryOf(qualification.grade), examInfo?.info ?? null);
 
   return (
     <article className="animate-rise space-y-8 pb-16 lg:pb-0">
@@ -165,7 +179,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
         titleYear={searchYearLabel(searchYearOf(schedule.years, year, renderedOn))}
         shareSummary={shareSummaryOf(schedule, renderedOn)}
         fieldHref={fieldHrefOf(qualification.field, qualification.grade)} />
-      <ExamSectionNav sections={sectionLinksOf({ isTechnical, hasStats: Boolean(stats), hasDisqualifications: Boolean(disqualifications) })} />
+      <ExamSectionNav sections={sectionLinksOf({ isTechnical, hasExamInfo: Boolean(examInfo), hasStats: Boolean(stats), hasDisqualifications: Boolean(disqualifications) })} />
       {/*
        * 모바일: 다음 일정 → 회차표·통계 → 캘린더·안내 순서.
        * lg~xl: 다음 일정·캘린더를 위에 나란히, 회차표는 아래 전체 너비(표가 잘리지 않게), 안내는 맨 아래.
@@ -188,6 +202,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
               />
             ))}
           </div>
+          {examInfo && <ExamInfoSection name={qualification.name} info={examInfo.info} />}
           <ExamPlanner slug={qualification.slug} qualificationName={qualification.name} rounds={clientRounds} />
           {isTechnical && <ExemptionCalculator qualificationName={qualification.name} rounds={clientRounds} />}
           {stats && <StatsSection name={qualification.name} stats={stats} regions={getRegionCounts(qualification.jmCd, stats.year)} />}

@@ -200,3 +200,12 @@ test("응시 현황에 작년 거주지별 접수자 상위 지역", async ({ pa
   await expect(card).toBeVisible();
   await expect(page.getByRole("region", { name: /응시 현황/ }).getByRole("listitem").filter({ hasText: /서울|경기/ }).first()).toBeVisible();
 });
+
+test("시험 과목·합격 기준: 공단 자격정보의 필기·실기 과목과 칩으로 이동", async ({ page }) => {
+  await page.goto(ELECTRICAL_ENGINEER);
+  await page.getByRole("navigation", { name: /섹션/ }).getByRole("link", { name: "시험 과목" }).click();
+  const section = page.getByRole("region", { name: "전기기사 시험 과목·합격 기준" });
+  await expect(section).toBeInViewport();
+  await expect(section).toContainText("전기자기학");
+  await expect(section).toContainText("과목당 40점 이상");
+});

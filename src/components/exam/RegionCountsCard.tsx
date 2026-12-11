@@ -27,7 +27,7 @@ export function RegionCountsCard({ year, counts }: { year: number; counts: Regio
           </li>
         ))}
       </ol>
-      <p className="text-xs text-sub">한 해 모든 회차·단계의 원서접수 인원을 접수자 거주지(시·도)별로 더한 값이에요. 한국산업인력공단 거주지별 접수 현황.</p>
+      <p className="text-xs text-sub">한 해 모든 회차의 원서접수 인원(응시 아님)을 거주지 시·도별로 더한 값이에요.</p>
     </div>
   );
 }

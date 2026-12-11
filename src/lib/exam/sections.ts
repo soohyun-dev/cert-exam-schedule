@@ -4,6 +4,7 @@
  */
 export const EXAM_SECTION_IDS = {
   schedule: "schedule",
+  examInfo: "exam-info",
   planner: "planner",
   stats: "stats",
   disqualifications: "disqualifications",

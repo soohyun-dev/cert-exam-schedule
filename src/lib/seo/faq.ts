@@ -1,3 +1,4 @@
+import type { AcquisitionInfo, StageLine } from "../info/acquisition";
 import type { YearSchedule } from "../data/repository";
 import type { ExamRound, QualificationCategory } from "../data/types";
 import { formatShortDate, formatShortPeriod } from "../schedule/date";
@@ -61,6 +62,7 @@ export function examFaqs(
   stats: FaqStats | null,
   aliases: string[] = [],
   category: QualificationCategory = "T",
+  acquisition: AcquisitionInfo | null = null,
 ): FaqItem[] {
   const target = targetYear(years);
   const isTechnical = category === "T";
@@ -73,7 +75,19 @@ export function examFaqs(
     ...(isTechnical ? [{ question: `${name} 원서접수 시간은 몇 시부터 몇 시까지인가요?`, answerLines: [TECHNICAL_REGISTRATION_HOURS] }] : []),
     ...(isTechnical && target && hasWrittenAndPractical(target) ? [writtenExemptionFaq(name)] : []),
     ...(stats ? passRateFaq(name, stats) : []),
+    ...(acquisition ? acquisitionFaqs(name, acquisition) : []),
   ];
+}
+
+const CHANGE_NOTICE_LINE = "과목·시험 방법 변경 안내가 있으니 큐넷 종목 안내에서 적용 시기를 확인하세요.";
+
+/** 시험 과목 (공단 종목별 자격정보 원문 그대로). 합격 기준은 본문 섹션에만 둔다: FAQ 구조화 데이터까지 세 벌이 되면 상시 시험 종목 페이지가 무게 상한을 넘음 */
+function acquisitionFaqs(name: string, info: AcquisitionInfo): FaqItem[] {
+  const linesOf = (lines: StageLine[] | undefined) => (lines ?? []).map((line) => (line.stage ? `${line.stage}: ${line.text}` : line.text));
+  const notice = info.hasChangeNotice ? [CHANGE_NOTICE_LINE] : [];
+  return [
+    { question: `${name} 시험 과목은 무엇인가요?`, answerLines: [...linesOf(info.시험과목), ...notice] },
+  ].filter((faq) => faq.answerLines.length > 0);
 }
 
 /** 일정이 있는 가장 늦은 해. 없으면 조회에 성공한 가장 이른 해(미공고 안내용), 그것도 없으면 null */
