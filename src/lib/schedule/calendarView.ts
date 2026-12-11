@@ -1,6 +1,6 @@
 import type { Grade, IsoDate } from "../data/types";
 import { addDays, monthRangeOf } from "./date";
-import type { RoundGroup } from "./roundGroups";
+import type { RoundGroup, RoundGroupMembers } from "./roundGroups";
 import { examWindows, registrationWindows, resultWindows, type ScheduleWindow } from "./windows";
 
 /** 'YYYY-MM' */
@@ -34,6 +34,12 @@ export function shiftMonth(month: YearMonth, delta: number): YearMonth {
 }
 
 /** 등급 필터. null이면 전체 */
+/** 내 종목(즐겨찾기)이 하나라도 들어 있는 회차 묶음만. 묶음의 전체 종목은 따로 받은 색인으로 본다 */
+export function filterByMembers(groups: RoundGroup[], members: RoundGroupMembers, slugs: string[]): RoundGroup[] {
+  const mine = new Set(slugs);
+  return groups.filter((group) => (members[group.key] ?? group.examples).some((member) => mine.has(member.slug)));
+}
+
 export function filterByGrade(groups: RoundGroup[], grade: Grade | null): RoundGroup[] {
   return grade ? groups.filter((g) => g.grades.includes(grade)) : groups;
 }

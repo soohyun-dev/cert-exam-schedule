@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFixture } from "@/test/fixtures";
 import { normalizeRounds, parseScheduleJson } from "../data/schedule";
 import type { Qualification } from "../data/types";
-import { buildMonthAgenda, filterByGrade, monthGrid, shiftMonth, yearMonthOf } from "./calendarView";
+import { buildMonthAgenda, filterByGrade, filterByMembers, monthGrid, shiftMonth, yearMonthOf } from "./calendarView";
 import { buildRoundGroups } from "./roundGroups";
 
 const roundsOf = (fixture: string) => normalizeRounds(parseScheduleJson(readFixture(fixture)).items);
@@ -20,6 +20,17 @@ const groups = buildRoundGroups([
   { qualification: qualification("전기산업기사", "산업기사"), rounds: roundsOf("schd-2026-T-jm1150.json") },
   { qualification: qualification("전기기능사", "기능사"), rounds: roundsOf("schd-2026-T-jm7780.json") },
 ]);
+
+describe("filterByMembers", () => {
+  it("내 종목이 들어 있는 회차 묶음만 (대표 종목에 없어도 전체 종목 색인으로)", () => {
+    const members = Object.fromEntries(groups.map((group) => [group.key, [...group.examples, { name: "숨은종목", slug: "숨은종목" }]]));
+    const first = groups[0];
+    members[first.key] = [{ name: "숨은종목", slug: "숨은종목" }];
+    expect(filterByMembers(groups, members, ["숨은종목"])).toHaveLength(groups.length);
+    expect(filterByMembers(groups, members, [first.examples[0].slug]).map((g) => g.key)).not.toContain(first.key);
+    expect(filterByMembers(groups, members, [])).toEqual([]);
+  });
+});
 
 describe("filterByGrade", () => {
   it("null이면 전체", () => {
