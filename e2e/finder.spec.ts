@@ -4,10 +4,30 @@ import { expect, test } from "@playwright/test";
 const BEFORE_ROUND_2 = new Date("2026-03-01T10:00:00+09:00");
 const AFTER_ALL_ROUNDS = new Date("2026-12-11T10:00:00+09:00");
 
-test.describe("홈 안내 시트", () => {
+/*
+ * 홈 안내 시트는 두 번째 방문부터, 그리고 합격발표·접수 마감 임박 같은 다른 알림이 없는 날에만 뜬다.
+ * 스냅샷 일정이 모두 끝난 먼 날짜(2028년 중순)는 홈에 알릴 일이 없어 시트 조건만 확인할 수 있다.
+ */
+const QUIET_DAY = new Date("2028-06-15T10:00:00+09:00");
+const BASE_URL = "http://localhost:3123";
+const secondVisit = { cookies: [], origins: [{ origin: BASE_URL, localStorage: [{ name: "cert-exam-schedule:visits:v1", value: "1" }] }] };
+
+test.describe("홈 안내 시트: 첫 방문", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
+  test("첫 방문엔 뜨지 않는다", async ({ page }) => {
+    await page.clock.setFixedTime(QUIET_DAY);
+    await page.goto("/");
+    await page.waitForTimeout(2000);
+    await expect(page.getByRole("dialog", { name: /질문 3개로/ })).toHaveCount(0);
+  });
+});
+
+test.describe("홈 안내 시트: 두 번째 방문", () => {
+  test.use({ storageState: secondVisit });
+
   test("잠시 뒤 올라오고, 다시 보지 않기를 누르면 다시 뜨지 않는다", async ({ page }) => {
+    await page.clock.setFixedTime(QUIET_DAY);
     await page.goto("/");
     const sheet = page.getByRole("dialog", { name: /질문 3개로/ });
     await expect(sheet).toBeVisible();
@@ -19,10 +39,20 @@ test.describe("홈 안내 시트", () => {
   });
 
   test("보러 가기를 누르면 일정 찾기로 간다", async ({ page }) => {
+    await page.clock.setFixedTime(QUIET_DAY);
     await page.goto("/");
     await page.getByRole("link", { name: "내 일정 찾아보기" }).click();
     await expect(page).toHaveURL(/\/finder/);
     await expect(page.getByRole("heading", { name: "어떤 자격증을 준비하세요?" })).toBeVisible();
+  });
+
+  test("합격발표 배너가 있는 날엔 띄우지 않는다 (상단 알림은 하나만)", async ({ page }) => {
+    // 2026-12-11: 기술사·기사·기능사 최종 합격발표
+    await page.clock.setFixedTime(AFTER_ALL_ROUNDS);
+    await page.goto("/");
+    await expect(page.getByText(/오늘 합격발표/)).toBeVisible();
+    await page.waitForTimeout(2000);
+    await expect(page.getByRole("dialog", { name: /질문 3개로/ })).toHaveCount(0);
   });
 });
 
