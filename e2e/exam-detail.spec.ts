@@ -51,3 +51,23 @@ test("없는 종목은 404", async ({ page }) => {
   const response = await page.goto(`/exam/${encodeURIComponent("없는종목")}`);
   expect(response?.status()).toBe(404);
 });
+
+test("다음 자격증: 같은 줄기 등급을 낮은 등급부터, 지금 종목은 표시만", async ({ page }) => {
+  await page.goto(`/exam/${encodeURIComponent("전기산업기사")}`);
+  const section = page.getByRole("region", { name: "다음 자격증·같은 분야 종목" });
+  const ladder = section.getByRole("list").first();
+  await expect(ladder.getByRole("listitem")).toHaveText([/전기기능사/, /전기산업기사/, /전기기사/, /전기기능장/]);
+  await expect(ladder.getByText("전기산업기사")).toHaveAttribute("aria-current", "page");
+  await ladder.getByRole("link", { name: "전기기사" }).click();
+  await expect(page).toHaveURL(new RegExp(`/exam/${encodeURIComponent("전기기사")}$`));
+});
+
+test("검색 결과와 응시 현황에 작년 합격률 구간(낮음·보통·높음)이 보인다", async ({ page }) => {
+  await page.goto(ELECTRICAL_ENGINEER);
+  await expect(page.getByRole("region", { name: /응시 현황/ }).getByText(/^합격률 (낮음|보통|높음)$/)).toBeVisible();
+  // 모바일은 종목 페이지에 검색창이 바로 보이지 않으므로 메인 검색창으로
+  await page.goto("/");
+  const search = page.getByRole("combobox").filter({ visible: true }).first();
+  await search.fill("전기기사");
+  await expect(page.getByRole("option").filter({ hasText: "전기기사" }).first()).toContainText(/합격률 (낮음|보통|높음)/);
+});

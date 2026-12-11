@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
+import { CompareTray } from "@/components/compare/CompareTray";
 import { SidebarFavorites } from "@/components/favorites/SidebarFavorites";
 import { QualificationSearch } from "@/components/search/QualificationSearch";
 import { getQualifications } from "@/lib/data/repository";
@@ -58,6 +59,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </footer>
       </div>
 
+      <CompareTray />
       <BottomTabBar />
     </div>
   );

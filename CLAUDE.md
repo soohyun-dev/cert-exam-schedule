@@ -53,7 +53,7 @@ docs/API.md         API 실제 동작 기록
 - 데이터 흐름(통계): 같은 Actions에서 `scripts/refresh-stats.ts` → `stats/refresh.ts` → `data/stats.json`. 순위는 `displayYear`(전 종목 수집을 마친 해)만 보여주고, 새 해 수집 중엔 예전 해를 유지함.
 - 데이터 흐름(사이트): `repository.ts`가 스냅샷을 읽음 → 페이지. **사이트 코드에서 API를 직접 부르지 말 것.**
 - 상태 배지·D-day는 **클라이언트에서** 현재 날짜로 계산함(`useSeoulToday`). 페이지는 하루 동안 캐시되므로 서버에서 계산하면 자정 경계가 틀림.
-- **페이지 무게**: 종목 페이지 600여 개를 사람이 열 때마다 받으므로 가볍게 유지함. 전 종목 목록처럼 큰 데이터를 레이아웃·공용 컴포넌트에 넣지 말고 정적 JSON(`/api/search-index` 등)으로 빼서 필요할 때 받음(`useStaticJson`). `e2e/page-weight.spec.ts`가 종목 페이지 120KB 상한을 지킴.
+- **페이지 무게**: 종목 페이지 600여 개를 사람이 열 때마다 받으므로 가볍게 유지함. 전 종목 목록처럼 큰 데이터를 레이아웃·공용 컴포넌트에 넣지 말고 정적 JSON(`/api/search-index` 등)으로 빼서 필요할 때 받음(`useStaticJson`). `e2e/page-weight.spec.ts`가 종목 페이지의 압축 크기 상한(보통 종목 30KB: 정보처리기사·전기기사 등 무거운 인기 종목 기준, 상시 시험 종목 40KB)을 지킴. 원본 크기는 HTML+RSC로 두 배로 보이므로 기준으로 쓰지 않음.
 - 연도별 시험일정(`/schedule/[year]`, `/schedule/[year]/[grade]`): 스냅샷의 해(작년·올해·내년)마다 만든다. `schedule/season.ts`가 정기 회차 묶음과 상시 시험 종목(한 해 8회 이상)을 나누고, 공고 전 등급은 전년도 일정을 "참고"로 표시함. E2E는 연도를 하드코딩하지 말고 메인 링크를 따라감.
 - 지난해 보관: 매일 확인은 올해·내년만 하고, 해가 바뀌면 작년 일정은 API 호출 없이 예전 스냅샷에서 옮김(`refresh.ts`의 `ARCHIVED_PAST_YEARS = 1`). 종목 페이지·메인·달력은 계속 올해·내년만 보여 줌.
 - 정적 생성: 페이지·`/api/ics/[slug]` 피드·종목별 OG 이미지 모두 `generateStaticParams` + `dynamicParams = false`로 빌드 때 만든다. 정적 내보내기라 라우트 핸들러·메타데이터 파일(아이콘·robots·sitemap·OG)은 `dynamic = "force-static"`이 필요하고, 요청을 읽는 기능(쿠키·헤더·검색 파라미터 서버 처리·ISR·미들웨어)은 쓸 수 없음. 응답 헤더(Content-Type·캐시)는 라우트가 아니라 `public/_headers`에서 정함.
@@ -66,6 +66,8 @@ docs/API.md         API 실제 동작 기록
 - 공고 전 예상 시기: 종목 페이지에서 공고 전인 해는 직전 해 같은 회차를 초순·중순·말 단위로 보여 준다(`lib/schedule/estimate.ts`). 반드시 "참고·예상" 표시와 함께, 일 단위 날짜는 쓰지 않는다(사용자 결정 2026-12-11; 그 외 추측 데이터 금지는 유지).
 - 캘린더 구독: 수험생은 자기 회차 하나만 필요하므로 회차 → 시험(필기/실기/회차 전체) 순으로 고르게 하고 "전체 회차" 선택지는 없다(사용자 결정). 피드 `/api/ics-round/[slug]/[round]/[stage]`(모든 종목·모든 회차, 끝난 회차도 생성해 구독 주소 유지). 고를 회차가 없으면(올해 끝, 내년 미공고) 전체 피드 `/api/ics/[slug]` 구독을 "공고되면 자동으로 들어옴"으로 안내. `/api/ics-stage/...`는 기존 구독자용으로 유지. 주소 규칙은 `lib/calendar/feeds.ts`.
 - 즐겨찾기(내 종목): `lib/favorites` — localStorage(`cert-exam-schedule:favorites:v1`)에만 저장, 서버 전송 없음. 일정은 정적 색인 `/api/favorite-schedules`를 즐겨찾기가 있을 때만 받음.
+- 비교함·플래너: 종목 페이지의 "비교에 담기"(최대 3개, 꽉 차면 담기를 막음, 화면 아래 `CompareTray`)와 "나의 시험 플래너"(종목별 목표 회차 + 체크리스트)도 localStorage에만 저장(`lib/utils/localStore`의 `createLocalStore`를 즐겨찾기와 같이 씀).
+- 합격률 구간: "어려움" 같은 판단 대신 "합격률 낮음·보통·높음"(작년 최종 합격률로 합격률 순위 대상을 3등분, `stats/passRateBand.ts`)으로 표시.
 - 데이터 확인 시각: 스냅샷 `checkedAt`(변경 없어도 매일 확인 성공 시 갱신) → 메인 배지·데이터 상태 카드. 기록이 없으면 `refreshedAt`.
 - 커서: 버튼·탭·summary의 손가락 커서와 비활성 버튼의 금지 커서는 `globals.css`에서 전역으로 줌. 요소마다 `cursor-pointer`를 붙이지 말 것.
 - 방문 통계: Cloudflare Web Analytics(쿠키 없음, 개인 식별 없음)만 씀. Cloudflare가 응답에 비콘을 자동으로 넣으므로(대시보드 자동 설정) 코드에 스크립트를 넣지 말 것(중복 집계). GA처럼 쿠키·개인 식별을 쓰는 도구는 소개 페이지 개인정보 안내를 고치기 전에 넣지 않음.

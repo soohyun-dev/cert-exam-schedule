@@ -1,8 +1,9 @@
 "use client";
 
+import { PassRateBandPill } from "@/components/common/PassRateBandPill";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { QualificationSearch } from "@/components/search/QualificationSearch";
 import {
   compareSummary,
@@ -57,13 +58,23 @@ export function CompareBoard({ searchItems }: { searchItems: SearchItem[] }) {
   const schedules = useFavoriteSchedules(slugs.length > 0);
   const stats = useStaticJson<CompareStatsIndex>(STATS_PATH, slugs.length > 0);
 
-  const setSlugs = (next: string[]) =>
-    router.replace(compareHref(pathname, next.slice(0, MAX_COMPARE)), {
-      scroll: false,
-    });
-  const add = (item: SearchItem) =>
-    !slugs.includes(item.slug) && setSlugs([...slugs, item.slug]);
-  const remove = (slug: string) => setSlugs(slugs.filter((s) => s !== slug));
+  // 주소 갱신(router.replace)은 바로 반영되지 않는다. 그 사이 또 추가하면 예전 목록에 덧붙여
+  // 앞서 고른 종목이 빠지므로, 마지막으로 요청한 목록을 기준으로 삼고 주소가 바뀌면 맞춘다.
+  const requestedSlugs = useRef(slugs);
+  const slugsKey = slugs.join(",");
+  useEffect(() => {
+    requestedSlugs.current = slugsKey ? slugsKey.split(",") : [];
+  }, [slugsKey]);
+
+  const setSlugs = (next: string[]) => {
+    requestedSlugs.current = next.slice(0, MAX_COMPARE);
+    router.replace(compareHref(pathname, requestedSlugs.current), { scroll: false });
+  };
+  const add = (item: SearchItem) => {
+    const current = requestedSlugs.current;
+    if (!current.includes(item.slug)) setSlugs([...current, item.slug]);
+  };
+  const remove = (slug: string) => setSlugs(requestedSlugs.current.filter((s) => s !== slug));
   const isFull = slugs.length >= MAX_COMPARE;
 
   return (
@@ -248,7 +259,16 @@ function rowsFor(
     },
     {
       label: "최종 합격률",
-      render: (_, __, stat) => rate(stat?.practicalRate, bestRates.practical),
+      render: (_, __, stat) => (
+        <>
+          {rate(stat?.practicalRate, bestRates.practical)}
+          {stat?.passRateBand && (
+            <span className="mt-1 block">
+              <PassRateBandPill band={stat.passRateBand} note="최종 합격률 기준, 합격률 순위 대상 종목을 3등분" />
+            </span>
+          )}
+        </>
+      ),
     },
     {
       label: "응시자 순위",

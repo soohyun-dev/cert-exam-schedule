@@ -1,3 +1,4 @@
+import type { PassRateBand } from "../stats/passRateBand";
 import type { Grade } from "../data/types";
 import { indexOfKorean, normalizeForSearch } from "./hangul";
 
@@ -9,6 +10,8 @@ export interface SearchItem {
   aliases?: string[];
   /** 인기 순위 (작을수록 위). 없으면 맨 뒤 */
   popularity?: number;
+  /** 작년 최종 합격률 구간. 합격률 순위 대상이 아니면 없음 */
+  passRateBand?: PassRateBand;
 }
 
 interface ScoredItem {

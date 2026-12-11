@@ -9,6 +9,8 @@ import { ExamFaq } from "@/components/exam/ExamFaq";
 import { ExamHeader } from "@/components/exam/ExamHeader";
 import { NextEventCard } from "@/components/exam/NextEventCard";
 import { StatsSection } from "@/components/exam/StatsSection";
+import { ExamPlanner } from "@/components/planner/ExamPlanner";
+import { RelatedQualifications } from "@/components/exam/RelatedQualifications";
 import { QnetNotice } from "@/components/exam/QnetNotice";
 import { YearSection } from "@/components/exam/YearSection";
 import { GradeSeasonLinks } from "@/components/season/GradeSeasonLinks";
@@ -20,6 +22,7 @@ import {
   getQualificationStats,
   getQualificationBySlug,
   getQualifications,
+  getRelatedQualifications,
   getYearRounds,
   type ExamSchedule,
   type YearSchedule,
@@ -127,7 +130,9 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
               estimate={estimateOf(qualification.jmCd, yearSchedule)}
             />
           ))}
+          <ExamPlanner slug={qualification.slug} qualificationName={qualification.name} rounds={rounds} />
           {stats && <StatsSection name={qualification.name} stats={stats} />}
+          <RelatedQualifications current={qualification} related={getRelatedQualifications(qualification)} />
           <ExamFaq name={qualification.name} faqs={faqs} />
         </div>
         {/* lg~xl에서는 aside를 풀어(contents) 캘린더와 안내를 각자의 칸에 둔다 */}
