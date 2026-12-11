@@ -12,8 +12,8 @@ import { roundTitleOf } from "@/lib/schedule/roundName";
 import { useSeoulToday } from "@/lib/schedule/useSeoulToday";
 import { SITE } from "@/lib/site";
 
-/** 모바일 행동 바의 "알림 받기"가 내려오는 자리 */
-export const EXAM_ALERT_ID = "alerts";
+/** 기기를 알기 전 자리: 안내 문구 + 버튼 한 줄 높이 (가장 흔한 모양) */
+const SKELETON_HEIGHT = "h-[92px]";
 
 const PRIMARY = "press block w-full rounded-full bg-brand py-3 text-center text-sm font-bold text-white hover:bg-brand-strong";
 const SECONDARY = "press block w-full rounded-full bg-canvas py-2.5 text-center text-sm font-semibold text-ink hover:bg-line";
@@ -28,24 +28,24 @@ function detectDevice(): Device {
 
 const noSubscribe = () => () => {};
 
-interface ExamAlertCardProps {
+interface QuickAlertProps {
   slug: string;
   qualificationName: string;
   rounds: ExamRound[];
 }
 
 /**
- * "이 시험 알림 받기": 다가오는 회차(플래너 목표가 있으면 그 회차)의 접수·시험·발표 알림을 한 번에.
+ * 한 번 누르기 알림: 다가오는 회차(플래너 목표가 있으면 그 회차)의 접수·시험·발표 알림을 한 번에.
  * 서버가 사람에게 보내는 방식(푸시 서버·이메일)은 원칙상 쓰지 않고, 기기마다 되는 방법을 앞에 둔다:
  * 아이폰은 캘린더 구독(알림 포함), 안드로이드는 설치한 앱의 알림, 그 밖은 캘린더 구독·파일.
  */
-export function ExamAlertCard({ slug, qualificationName, rounds }: ExamAlertCardProps) {
+export function QuickAlert({ slug, qualificationName, rounds }: QuickAlertProps) {
   const today = useSeoulToday();
   const { plans } = usePlans();
   // 기기는 브라우저에서만 알 수 있다 (서버 HTML에선 null → 자리표시)
   const device = useSyncExternalStore(noSubscribe, detectDevice, () => null);
 
-  if (!today || !device) return <div className="skeleton h-[196px] rounded-card" aria-hidden />;
+  if (!today || !device) return <div className={`skeleton rounded-2xl ${SKELETON_HEIGHT}`} aria-hidden />;
 
   const choices = selectableRounds(rounds, today);
   const planned = choices.find((round) => roundKeyOf(round) === plans?.[slug]?.roundKey);
@@ -54,10 +54,7 @@ export function ExamAlertCard({ slug, qualificationName, rounds }: ExamAlertCard
   const feedPath = feedPathOf(slug, { roundKey, stage: null });
 
   return (
-    <section id={EXAM_ALERT_ID} aria-labelledby="alert-heading" className="scroll-mt-20 space-y-3 rounded-card bg-white p-5">
-      <h2 id="alert-heading" className="text-lg font-bold">
-        이 시험 알림 받기
-      </h2>
+    <div className="space-y-3">
       <p className="text-sm text-sub">
         {target
           ? `${roundTitleOf(target.year, target.round)} 원서접수 시작·마감, 시험 전날, 합격발표 날 아침에 알려 드려요.`
@@ -67,7 +64,7 @@ export function ExamAlertCard({ slug, qualificationName, rounds }: ExamAlertCard
       {device === "android-app" && <AppAlertToggle subscription={{ slug, name: qualificationName, roundKey }} />}
       {device === "android-browser" && <InstallForAlerts feedPath={feedPath} />}
       {device === "other" && <CalendarActionsCompact feedPath={feedPath} />}
-    </section>
+    </div>
   );
 }
 

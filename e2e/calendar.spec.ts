@@ -7,6 +7,11 @@ async function pickScope(page: Page, round: string, stage: string) {
   await page.getByRole("radiogroup", { name: "시험" }).getByRole("radio", { name: stage, exact: true }).click();
 }
 
+/** 직접 고르는 구독은 알림 카드 안에 접혀 있다 */
+async function openManualSubscribe(page: Page) {
+  await page.getByText("회차·시험 직접 골라 구독").click();
+}
+
 const ROUND_FEED = (round: string, stage: string) => `/api/ics-round/${SLUG}/${round}/${encodeURIComponent(stage)}`;
 
 async function textOf(download: import("@playwright/test").Download): Promise<string> {
@@ -15,10 +20,11 @@ async function textOf(download: import("@playwright/test").Download): Promise<st
   return Buffer.concat(chunks).toString("utf8").replace(/\r\n /g, "");
 }
 
-test.describe("캘린더에 추가 – 전기기사", () => {
+test.describe("회차·시험 직접 골라 구독 – 전기기사", () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.setFixedTime(new Date("2026-03-01T12:00:00+09:00"));
     await page.goto(`/exam/${SLUG}`);
+    await openManualSubscribe(page);
   });
 
   test("회차를 먼저 고르게 하고, '전체 회차' 선택지는 없다", async ({ page }) => {
@@ -82,6 +88,7 @@ test.describe("캘린더에 추가 – 전기기사", () => {
 test("고를 회차가 없으면 공고되면 들어오는 종목 전체 구독을 안내한다", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2030-01-01T12:00:00+09:00"));
   await page.goto(`/exam/${SLUG}`);
+  await openManualSubscribe(page);
   await expect(page.getByText("지금 고를 수 있는 회차가 없어요")).toBeVisible();
   await expect(page.getByRole("link", { name: "캘린더 구독" })).toHaveAttribute("href", new RegExp(`^webcal://.+/api/ics/${SLUG}$`));
 });
