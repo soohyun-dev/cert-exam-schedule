@@ -22,12 +22,16 @@ export function SidebarPanel({ children }: { children: ReactNode }) {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();
     };
-    // 서랍이 열린 동안 뒤 본문이 함께 스크롤되지 않게
+    // 서랍이 열린 동안 뒤 본문이 함께 스크롤되지 않게 (스크롤 주체가 html인 브라우저도 있어 둘 다 막는다)
+    const root = document.documentElement;
     const previousOverflow = document.body.style.overflow;
+    const previousRootOverflow = root.style.overflow;
     document.body.style.overflow = "hidden";
+    root.style.overflow = "hidden";
     window.addEventListener("keydown", closeOnEscape);
     return () => {
       document.body.style.overflow = previousOverflow;
+      root.style.overflow = previousRootOverflow;
       window.removeEventListener("keydown", closeOnEscape);
     };
   }, [isOpen, close]);
@@ -42,7 +46,7 @@ export function SidebarPanel({ children }: { children: ReactNode }) {
       <div
         aria-hidden
         onClick={close}
-        className={`fixed inset-0 z-40 bg-ink/30 print:hidden transition-opacity duration-200 lg:hidden ${isOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`fixed inset-0 z-40 touch-none bg-ink/30 print:hidden transition-opacity duration-200 lg:hidden ${isOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
       />
       <aside
         ref={panelRef}

@@ -25,7 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
           <QualificationSearch variant="sidebar" />
         </div>
-        <nav aria-label="주 메뉴" className="flex-1 space-y-8 overflow-y-auto px-3 pb-6">
+        <nav aria-label="주 메뉴" className="flex-1 space-y-8 overflow-y-auto overscroll-contain px-3 pb-6">
           <SideNav />
           <SidebarFavorites />
           <SidebarSeasonLinks />
