@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFixture } from "@/test/fixtures";
 import { ApiError } from "./errors";
-import { normalizeProfessionalRounds, normalizeRounds, parseScheduleJson, parseSchedulePage } from "./schedule";
+import { compareRounds, normalizeProfessionalRounds, normalizeRounds, parseScheduleJson, parseSchedulePage } from "./schedule";
 
 const itemsOf = (fixture: string) => parseScheduleJson(readFixture(fixture)).items;
 const roundsOf = (fixture: string) => normalizeRounds(itemsOf(fixture));
@@ -73,9 +73,9 @@ describe("normalizeRounds (실제 응답)", () => {
     expect(roundsOf("schd-2026-T-jm1320.json")).toEqual(roundsOf("schd-2026-T-jm1150.json"));
   });
 
-  it("전기기능사 2026: 정기 4회 + 실기 단독(0회), 날짜순 정렬", () => {
+  it("전기기능사 2026: 정기 4회는 날짜순, 실기 단독(0회)은 맨 뒤", () => {
     const rounds = roundsOf("schd-2026-T-jm7780.json");
-    expect(rounds.map((r) => r.round)).toEqual([1, 2, 0, 3, 4]);
+    expect(rounds.map((r) => r.round)).toEqual([1, 2, 3, 4, 0]);
 
     const zero = rounds.find((r) => r.round === 0)!;
     expect(zero.writtenReg).toBeNull();
@@ -165,5 +165,15 @@ describe("normalizeProfessionalRounds (국가전문자격 실제 응답)", () =>
     const [round] = roundsOf("schd-2026-S-jm9641.json");
     expect(round.round).toBe(63);
     expect(round.stages?.map((s) => s.label)).toEqual(["1차", "2차"]);
+  });
+});
+
+describe("회차 순서", () => {
+  it("실기 단독 회차(제0회)는 일정이 일러도 그해 정기 회차 뒤로", () => {
+    const base = { description: "", writtenReg: null, writtenRegExtra: null, writtenExam: null, writtenPass: null, practicalReg: null, practicalExam: null, finalPass: null };
+    const practicalOnly = { ...base, year: 2026, round: 0, practicalReg: { start: "2026-01-02", end: "2026-01-05" } };
+    const first = { ...base, year: 2026, round: 1, writtenReg: { start: "2026-01-12", end: "2026-01-15" } };
+    const nextYear = { ...base, year: 2027, round: 1, writtenReg: { start: "2027-01-12", end: "2027-01-15" } };
+    expect([nextYear, practicalOnly, first].sort(compareRounds).map((r) => `${r.year}-${r.round}`)).toEqual(["2026-1", "2026-0", "2027-1"]);
   });
 });

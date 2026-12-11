@@ -3,6 +3,7 @@ import { difficultyRankOf } from "../stats/topics";
 import path from "node:path";
 import { cache } from "react";
 import { oldest } from "./api";
+import { compareRounds } from "./schedule";
 import { getEntry, lastCheckedAt, parseSnapshot, type Snapshot } from "./snapshot";
 import type { SearchItem } from "../search/searchQualifications";
 import { aliasesOf } from "./aliases";
@@ -24,7 +25,15 @@ import { GRADES, type ExamRound, type Qualification } from "./types";
  */
 const SNAPSHOT_PATH = path.join(process.cwd(), "data", "snapshot.json");
 
-const loadSnapshot = cache((): Snapshot => parseSnapshot(readFileSync(SNAPSHOT_PATH, "utf8")));
+const loadSnapshot = cache((): Snapshot => inDisplayOrder(parseSnapshot(readFileSync(SNAPSHOT_PATH, "utf8"))));
+
+/** 예전 규칙으로 정렬해 저장된 스냅샷도 지금 화면 순서(실기 단독 회차는 맨 뒤)로 읽는다 */
+function inDisplayOrder(snapshot: Snapshot): Snapshot {
+  for (const years of Object.values(snapshot.schedules)) {
+    for (const entry of Object.values(years)) entry?.rounds.sort(compareRounds);
+  }
+  return snapshot;
+}
 
 export interface DataStatus {
   /** 마지막으로 공식 API에서 변경 여부를 확인한 시각 (ISO) */
