@@ -21,6 +21,8 @@ import { MyExams } from "@/components/favorites/MyExams";
 import { SegmentedControl, type SegmentOption } from "@/components/ui/SegmentedControl";
 import { HomeSection, type HomeSubgroup } from "./HomeSection";
 import { PassBanner } from "./PassBanner";
+import { OpeningStrip } from "@/components/registration/OpeningStrip";
+import { nearestOpening, type RegistrationOpening } from "@/lib/registration/opening";
 import { RoundGroupCard, type CardTone } from "./RoundGroupCard";
 import { SummaryTiles, type SummaryTile } from "./SummaryTiles";
 
@@ -129,10 +131,12 @@ interface HomeScheduleProps {
   hero: ReactNode;
   /** 빌드 날짜. 브라우저가 오늘을 알기 전 발표 배너를 이 날짜로 그린다 */
   renderedOn: IsoDate;
+  /** 곧 열리는 정기 원서접수 (접수 오픈 띠용) */
+  openings: RegistrationOpening[];
 }
 
 /** 오늘 기준 요약 + 접수 중 / 다가오는 접수 / 이번 달 시험. 현재 날짜가 필요해 브라우저에서 계산한다 */
-export function HomeSchedule({ groups: allGroups, hero, renderedOn }: HomeScheduleProps) {
+export function HomeSchedule({ groups: allGroups, hero, renderedOn, openings }: HomeScheduleProps) {
   const today = useSeoulToday();
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [chosenSection, setChosenSection] = useState<SectionId | null>(null);
@@ -159,6 +163,8 @@ export function HomeSchedule({ groups: allGroups, hero, renderedOn }: HomeSchedu
   const passAnnouncements = passAnnouncementsOn(allGroups, today ?? renderedOn);
   // 홈 상단 알림은 한 번에 하나: 합격발표 배너 > 접수 마감 임박 > 새 기능 안내 시트
   const isClosingSoon = today ? openRegistrations(allGroups, today).some(({ days }) => days <= URGENT_DAYS) : false;
+  // 접수 오픈 띠는 발표 배너가 없을 때만 (맨 위 띠는 한 번에 하나). 상시 시험 때문에 마감 임박은 거의 늘 있어 띠를 막지 않는다
+  const opening = today && passAnnouncements.length === 0 ? nearestOpening(openings, today) : null;
 
   const tiles: SummaryTile[] = [
     {
@@ -185,13 +191,14 @@ export function HomeSchedule({ groups: allGroups, hero, renderedOn }: HomeSchedu
     <div className="space-y-12">
       <div className="space-y-4">
         <PassBanner announcements={passAnnouncements} />
+        {opening && today && <OpeningStrip opening={opening} today={today} />}
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
           {hero}
           <SummaryTiles tiles={tiles} today={today} activeId={activeSection} onSelect={selectSection} />
         </div>
       </div>
 
-      {today && <FinderPromo isSuppressed={passAnnouncements.length > 0 || isClosingSoon} />}
+      {today && <FinderPromo isSuppressed={passAnnouncements.length > 0 || isClosingSoon || opening !== null} />}
 
       {/* 날짜를 알기 전엔 한 화면 높이의 자리표시: 아래 영역이 화면 밖에서 밀려 CLS가 생기지 않게 */}
       {!today ? (

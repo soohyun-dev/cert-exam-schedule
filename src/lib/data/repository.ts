@@ -1,3 +1,4 @@
+import { registrationOpenings, type RegistrationOpening } from "../registration/opening";
 import { parseDisqualificationsSnapshot, type DisqualificationsSnapshot } from "./disqualifications";
 import { existsSync, readFileSync } from "node:fs";
 import { difficultyRankOf } from "../stats/topics";
@@ -19,7 +20,7 @@ import { parseStatsSnapshot } from "../stats/refresh";
 import { buildStatsReport, type StatsReport } from "../stats/report";
 import type { StatsSnapshot, YearCounts } from "../stats/types";
 import { POPULAR_QUALIFICATIONS } from "./popular";
-import { GRADES, type ExamRound, type Qualification } from "./types";
+import { GRADES, type ExamRound, type IsoDate, type Qualification } from "./types";
 
 /*
  * 사이트는 GitHub Actions가 커밋한 data/snapshot.json만 읽는다 (빌드 때 API 호출 없음).
@@ -109,6 +110,12 @@ export function getYearRounds(jmCd: string, year: number): ExamRound[] {
 /** 올해·내년의 회차 묶음 (메인 화면용) */
 export function getRoundGroups(thisYear: number): RoundGroup[] {
   return buildRoundGroups(roundGroupEntries(thisYear), POPULAR_QUALIFICATIONS);
+}
+
+/** 올해·내년 정기 회차의 원서접수 (상시 시험 제외). 빌드한 날 이전에 마감한 접수는 뺀다(페이지에 보낼 양 줄이기) */
+export function getRegistrationOpenings(thisYear: number, renderedOn: IsoDate): RegistrationOpening[] {
+  const entries = roundGroupEntries(thisYear).filter((entry) => entry.rounds.length > 0);
+  return registrationOpenings(regularGroups(entries, POPULAR_QUALIFICATIONS)).filter((opening) => opening.end >= renderedOn);
 }
 
 /** 홈 회차 묶음마다 전체 종목 이름 (getRoundGroups와 같은 묶음 키) */
