@@ -1,18 +1,12 @@
 import type { ExamRound, IsoDate } from "@/lib/data/types";
 import { lastDateOf } from "@/lib/schedule/round";
-import { RoundCards } from "./RoundCards";
 import { RoundTable } from "./RoundTable";
 
 /** 회차가 이보다 많으면(상시검정 등) 지난 회차를 접는다 */
 const COLLAPSE_THRESHOLD = 8;
 
 function Rounds({ rounds }: { rounds: ExamRound[] }) {
-  return (
-    <>
-      <RoundCards rounds={rounds} />
-      <RoundTable rounds={rounds} />
-    </>
-  );
+  return <RoundTable rounds={rounds} />;
 }
 
 /**
