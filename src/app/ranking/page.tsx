@@ -1,5 +1,6 @@
 import Link from "@/components/common/Link";
 import { PageHeader } from "@/components/ui/headers";
+import { reportPagePath } from "@/lib/stats/report";
 import { RankingBoard } from "@/components/ranking/RankingBoard";
 import { LastUpdated } from "@/components/common/LastUpdated";
 import { getRanking } from "@/lib/data/repository";
@@ -43,6 +44,9 @@ export default function RankingPage() {
               {topic.shortTitle} TOP {TOPIC_TOP_COUNT} →
             </Link>
           ))}
+          <Link href={reportPagePath(ranking.year)} className="press inline-block rounded-full bg-brand-soft px-3.5 py-1.5 text-sm font-semibold text-brand-strong hover:bg-brand-soft/70">
+            {ranking.year} 통계 리포트 →
+          </Link>
         </nav>
       )}
 

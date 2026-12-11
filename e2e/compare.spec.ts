@@ -1,4 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+/** 종목 머리의 더보기(⋯) 메뉴에서 비교에 담기 */
+async function addToCompare(page: Page) {
+  await page.getByRole("button", { name: "이 종목 더보기" }).click();
+  await page.getByRole("button", { name: "비교에 담기" }).click();
+}
 
 test.describe("종목 비교", () => {
   test("검색으로 두 종목을 추가하면 일정·합격률을 나란히, 주소에 남는다", async ({ page }) => {
@@ -27,12 +33,12 @@ test.describe("종목 비교", () => {
 
   test("종목 페이지에서 비교함에 담아 아래 비교함으로 한 번에 비교", async ({ page }) => {
     await page.goto(`/exam/${encodeURIComponent("전기기사")}`);
-    await page.getByRole("button", { name: "비교에 담기" }).click();
+    await addToCompare(page);
     const tray = page.getByRole("complementary", { name: "비교함" });
     await expect(tray).toContainText("1/3");
 
     await page.goto(`/exam/${encodeURIComponent("전기산업기사")}`);
-    await page.getByRole("button", { name: "비교에 담기" }).click();
+    await addToCompare(page);
     await expect(tray).toContainText("2/3");
     await tray.getByRole("link", { name: "2개 비교" }).click();
 
@@ -45,12 +51,14 @@ test.describe("종목 비교", () => {
   test("비교함은 3개까지, 빼면 다시 담을 수 있다", async ({ page }) => {
     for (const name of ["전기기사", "전기산업기사", "전기기능사"]) {
       await page.goto(`/exam/${encodeURIComponent(name)}`);
-      await page.getByRole("button", { name: "비교에 담기" }).click();
+      await addToCompare(page);
     }
     await page.goto(`/exam/${encodeURIComponent("정보처리기사")}`);
+    await page.getByRole("button", { name: "이 종목 더보기" }).click();
     await expect(page.getByRole("button", { name: /비교함 가득/ })).toBeDisabled();
     const tray = page.getByRole("complementary", { name: "비교함" });
     await tray.getByRole("button", { name: "전기기능사 비교함에서 빼기" }).click();
+    await page.getByRole("button", { name: "이 종목 더보기" }).click();
     await expect(page.getByRole("button", { name: "비교에 담기" })).toBeEnabled();
   });
 });

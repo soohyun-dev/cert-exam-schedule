@@ -22,6 +22,11 @@
   Content-Type: image/svg+xml; charset=utf-8
   Cache-Control: public, max-age=3600
 
+# 기관 홈페이지용 종목 일정 위젯 (iframe, 매일 배포로 바뀌므로 짧게 캐시)
+/embed/*
+  Content-Type: text/html; charset=utf-8
+  Cache-Control: public, max-age=3600
+
 # 브라우저가 받아 가는 정적 JSON 색인
 /api/search-index
   Content-Type: application/json; charset=utf-8

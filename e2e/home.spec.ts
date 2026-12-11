@@ -38,6 +38,18 @@ test.describe("메인", () => {
     await expect(laborCard).toHaveCount(0);
   });
 
+  test("요약 타일을 누르면 그 목록 하나만 아래에 보여 준다", async ({ page }) => {
+    // 공인노무사 1차 접수 중 → 처음엔 접수 중 목록
+    await openHomeAt(page, "2026-03-31T10:00:00");
+    await expect(page.getByRole("region", { name: "지금 원서접수 중" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "다가오는 접수" })).toHaveCount(0);
+    const upcomingTile = page.getByRole("button", { name: /다가오는 접수/ });
+    await upcomingTile.click();
+    await expect(upcomingTile).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("region", { name: "다가오는 접수" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "지금 원서접수 중" })).toHaveCount(0);
+  });
+
   test("메인 바로가기에 인기 전문자격", async ({ page }) => {
     await openHomeAt(page, "2026-12-08T12:00:00");
     await page.getByRole("link", { name: "공인중개사", exact: true }).first().click();
@@ -46,6 +58,7 @@ test.describe("메인", () => {
 
   test("이번 달 시험 섹션 제목에 현재 월을 쓴다", async ({ page }) => {
     await openHomeAt(page, "2026-05-10T10:00:00");
+    await page.getByRole("button", { name: /5월 시험/ }).click();
     await expect(page.getByRole("heading", { name: /^5월 시험/ })).toBeVisible();
   });
 
@@ -86,6 +99,20 @@ test("합격발표 당일에는 홈 맨 위에 발표 배너", async ({ page }) 
   await expect(banner.getByRole("link", { name: /큐넷에서 확인/ })).toHaveAttribute("href", /q-net\.or\.kr/);
 });
 
+test("필기 발표 날 배너는 두 갈래: 필기 붙었어요 → 종목을 고르면 그 종목의 면제 기간 계산으로", async ({ page }) => {
+  const round = engineerRoundsOnHome().find((r) => r.writtenPass);
+  test.skip(!round, "홈에 남은 기사 회차가 없음 (내년 일정 공고 전)");
+  await openHomeAt(page, `${round!.writtenPass}T10:00:00`);
+  const banner = page.getByRole("region", { name: "오늘 합격발표" });
+  await expect(banner.getByRole("link", { name: /다음 회차 알림 받기/ })).toHaveAttribute("href", "/finder");
+  await banner.getByRole("link", { name: /필기 붙었어요/ }).click();
+
+  await page.getByRole("combobox", { name: "필기 합격한 종목" }).fill("정처기");
+  await page.getByRole("option").first().click();
+  await expect(page).toHaveURL(new RegExp(`/exam/${encodeURIComponent("정보처리기사")}#written-exemption$`));
+  await expect(page.getByRole("heading", { name: "필기 면제 기간 계산" })).toBeInViewport();
+});
+
 test.describe("모바일 탭바", () => {
   test.skip(({ isMobile }) => !isMobile, "모바일 전용");
 
@@ -113,4 +140,13 @@ test("회차 카드의 '외 N개 종목 보기'를 누르면 나머지 종목이
   await expect(card.getByRole("link")).toHaveCount(shown + otherCount);
   await card.getByRole("button", { name: "접기" }).click();
   await expect(card.getByRole("link")).toHaveCount(shown);
+});
+
+test("전체 종목 페이지: 홈의 등급 카드에서 들어가 모든 종목으로 갈 수 있다", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /^기능사\s*\d+개 종목/ }).click();
+  await expect(page).toHaveURL(/\/exams#grade-/);
+  await expect(page.getByRole("heading", { level: 1, name: "전체 자격증 종목" })).toBeVisible();
+  await page.getByRole("link", { name: "지게차운전기능사", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("지게차운전기능사");
 });

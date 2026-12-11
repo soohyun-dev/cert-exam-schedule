@@ -1,8 +1,7 @@
 import Link from "@/components/common/Link";
-import { CompareBasketButton } from "@/components/compare/CompareBasketButton";
-import { KakaoShareButton } from "@/components/common/KakaoShareButton";
-import { ShareButton } from "@/components/common/ShareButton";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
+import { ExamMoreMenu } from "./ExamMoreMenu";
+import { ExamShareMenu } from "./ExamShareMenu";
 import { PageHeader } from "@/components/ui/headers";
 import { aliasesOf } from "@/lib/data/aliases";
 import type { Qualification } from "@/lib/data/types";
@@ -53,11 +52,11 @@ export function ExamHeader({ qualification, year, titleYear, shareSummary }: Exa
           </span>
         }
         action={
+          // 위계: 즐겨찾기(채운 버튼) → 공유(카톡·다른 앱을 한 메뉴로) → 더보기(드물게 쓰는 비교)
           <div id={EXAM_ACTIONS_ID} className="flex flex-wrap gap-2">
-            <CompareBasketButton item={{ slug: qualification.slug, name }} />
-            <KakaoShareButton title={`${name} 시험일정 ${year}`} description={shareSummary} />
-            <ShareButton title={`${name} 시험일정 ${year}`} text={`${name} 원서접수·시험일·합격발표 일정`} />
-            <FavoriteButton item={{ slug: qualification.slug, name }} />
+            <FavoriteButton item={{ slug: qualification.slug, name }} emphasis="primary" />
+            <ExamShareMenu title={`${name} 시험일정 ${year}`} text={`${name} 원서접수·시험일·합격발표 일정`} kakaoDescription={shareSummary} />
+            <ExamMoreMenu item={{ slug: qualification.slug, name }} />
           </div>
         }
       />

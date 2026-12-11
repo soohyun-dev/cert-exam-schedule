@@ -27,3 +27,13 @@ for (const name of HEAVY_REGULAR_EXAMS) {
 test("회차가 많은 상시 시험 종목 페이지도 압축 크기가 상한 안이다", async ({ request }) => {
   expect(gzipSync(await examPageBody(request, "제빵기능사")).length).toBeLessThan(MAX_CONTINUOUS_EXAM_PAGE_GZIP_BYTES);
 });
+
+/**
+ * 홈 무게 상한. 전 종목 링크 613개를 홈에서 /exams로 옮기고(2026-12-11 35KB → 15KB), 다시 쌓이지 않게 지킨다.
+ */
+const MAX_HOME_GZIP_BYTES = 30_000;
+
+test("홈 압축 크기가 상한 안이다", async ({ request }) => {
+  const response = await request.get("/");
+  expect(gzipSync(await response.body()).length).toBeLessThan(MAX_HOME_GZIP_BYTES);
+});

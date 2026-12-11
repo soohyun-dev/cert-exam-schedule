@@ -1,3 +1,4 @@
+import { escapeHtml } from "../utils/escapeHtml";
 import { SITE } from "../site";
 import type { Headline } from "../schedule/headline";
 
@@ -30,10 +31,6 @@ export function estimateTextWidth(text: string): number {
   return [...text].reduce((width, char) => width + FONT_SIZE * (/[ㄱ-힣]/.test(char) ? WIDE_CHAR_RATIO : NARROW_CHAR_RATIO), 0);
 }
 
-function escapeXml(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
 export function renderBadgeSvg(content: BadgeContent): string {
   const label = SITE.name;
   const message = badgeTextOf(content);
@@ -43,15 +40,15 @@ export function renderBadgeSvg(content: BadgeContent): string {
   const baseline = HEIGHT / 2 + FONT_SIZE * 0.35;
   const textAttributes = `font-family="${FONT_FAMILY}" font-size="${FONT_SIZE}" font-weight="700" fill="#fff" lengthAdjust="spacingAndGlyphs"`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${HEIGHT}" viewBox="0 0 ${width} ${HEIGHT}" role="img" aria-label="${escapeXml(`${label}: ${message}`)}">
-<title>${escapeXml(`${label}: ${message}`)}</title>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${HEIGHT}" viewBox="0 0 ${width} ${HEIGHT}" role="img" aria-label="${escapeHtml(`${label}: ${message}`)}">
+<title>${escapeHtml(`${label}: ${message}`)}</title>
 <clipPath id="r"><rect width="${width}" height="${HEIGHT}" rx="5"/></clipPath>
 <g clip-path="url(#r)">
 <rect width="${labelWidth}" height="${HEIGHT}" fill="${BRAND_COLOR}"/>
 <rect x="${labelWidth}" width="${messageWidth}" height="${HEIGHT}" fill="${TEXT_BG_COLOR}"/>
 </g>
-<text x="${PADDING_X}" y="${baseline}" textLength="${labelWidth - PADDING_X * 2}" ${textAttributes}>${escapeXml(label)}</text>
-<text x="${labelWidth + PADDING_X}" y="${baseline}" textLength="${messageWidth - PADDING_X * 2}" ${textAttributes}>${escapeXml(message)}</text>
+<text x="${PADDING_X}" y="${baseline}" textLength="${labelWidth - PADDING_X * 2}" ${textAttributes}>${escapeHtml(label)}</text>
+<text x="${labelWidth + PADDING_X}" y="${baseline}" textLength="${messageWidth - PADDING_X * 2}" ${textAttributes}>${escapeHtml(message)}</text>
 </svg>
 `;
 }
@@ -65,5 +62,5 @@ export function badgePathOf(slug: string): string {
 export function badgeEmbedHtml(slug: string, qualificationName: string): string {
   const pageUrl = `${SITE.url}/exam/${encodeURIComponent(slug)}?ref=badge`;
   const imageUrl = `${SITE.url}${badgePathOf(slug)}`;
-  return `<a href="${pageUrl}"><img src="${imageUrl}" alt="${escapeXml(`${qualificationName} 시험 D-day · ${SITE.name}`)}"></a>`;
+  return `<a href="${pageUrl}"><img src="${imageUrl}" alt="${escapeHtml(`${qualificationName} 시험 D-day · ${SITE.name}`)}"></a>`;
 }

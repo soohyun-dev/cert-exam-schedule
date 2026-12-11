@@ -49,6 +49,7 @@ export default async function PosterPage({ params }: PageProps<"/schedule/[year]
             {other} 한 장 정리
           </Link>
         ))}
+        <Link href="/kit">학원·기관 홈페이지 위젯 →</Link>
       </nav>
     </div>
   );
