@@ -71,6 +71,9 @@ export function MyExams({ today }: { today: IsoDate }) {
         </ul>
       )}
       <AlertSubscriptionList />
+      <Link href="/my/certificates" className="inline-block text-sm font-semibold text-brand-strong hover:underline">
+        딴 자격증 기록하고 다음 단계 보기 →
+      </Link>
       {favorites.length > 0 && <InstallPrompt />}
     </section>
   );

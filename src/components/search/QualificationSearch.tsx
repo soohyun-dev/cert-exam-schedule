@@ -32,6 +32,11 @@ const VARIANTS = {
     placeholder: "위젯에 넣을 종목 (예: 전기기사, 정처기)",
     input: "rounded-2xl px-4 py-3 text-[15px]",
   },
+  certificate: {
+    label: "딴 자격증 추가",
+    placeholder: "딴 자격증 검색 (예: 전기기능사, 컴활)",
+    input: "rounded-2xl px-4 py-3 text-[15px]",
+  },
   compare: {
     label: "비교할 종목 추가",
     placeholder: "비교할 종목 검색 (초성 가능)",

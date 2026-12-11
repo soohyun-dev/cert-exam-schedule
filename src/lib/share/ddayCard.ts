@@ -2,10 +2,9 @@
  * "전기기사 · 필기시험 D-30" 공유 카드 이미지. 브라우저 캔버스로 그려 서버를 거치지 않는다.
  * 인스타 스토리·카톡에서 잘리지 않게 4:5 세로 비율. 색은 사이트 디자인 토큰(CSS 변수)을 읽어 쓴다.
  */
-export const CARD_WIDTH = 1080;
-export const CARD_HEIGHT = 1350;
+import { canvasToPng, CARD_FONT, CARD_HEIGHT, CARD_WIDTH, createCardCanvas, fittingFontSize } from "./canvas";
+
 const PADDING = 96;
-const FONT = '"Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
 const NAME_MAX_SIZE = 112;
 const NAME_MIN_SIZE = 64;
 const DDAY_SIZE = 260;
@@ -25,36 +24,10 @@ export interface DdayCardContent {
   siteName: string;
 }
 
-interface Palette {
-  ink: string;
-  sub: string;
-  brand: string;
-  brandStrong: string;
-  brandSoft: string;
-}
-
-function paletteOf(element: Element): Palette {
-  const style = getComputedStyle(element);
-  const token = (name: string) => style.getPropertyValue(`--color-${name}`).trim();
-  return { ink: token("ink"), sub: token("sub"), brand: token("brand"), brandStrong: token("brand-strong"), brandSoft: token("brand-soft") };
-}
-
-/** 한 줄에 들어가는 가장 큰 글자 크기 */
-export function fittingFontSize(measure: (size: number) => number, maxWidth: number, maxSize: number, minSize: number): number {
-  for (let size = maxSize; size > minSize; size -= 4) {
-    if (measure(size) <= maxWidth) return size;
-  }
-  return minSize;
-}
-
 export async function drawDdayCard(content: DdayCardContent): Promise<Blob> {
-  await document.fonts.ready;
-  const palette = paletteOf(document.documentElement);
-  const canvas = Object.assign(document.createElement("canvas"), { width: CARD_WIDTH, height: CARD_HEIGHT });
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("캔버스를 쓸 수 없습니다");
+  const { canvas, context, palette } = await createCardCanvas();
   const maxWidth = CARD_WIDTH - PADDING * 2;
-  const font = (size: number, weight = 700) => `${weight} ${size}px ${FONT}`;
+  const font = (size: number, weight = 700) => `${weight} ${size}px ${CARD_FONT}`;
 
   const background = context.createLinearGradient(0, 0, CARD_WIDTH, CARD_HEIGHT);
   background.addColorStop(0, palette.brandSoft);
@@ -96,5 +69,5 @@ export async function drawDdayCard(content: DdayCardContent): Promise<Blob> {
   const siteWidth = context.measureText(content.siteLabel).width;
   context.fillText(content.siteLabel, CARD_WIDTH - PADDING - siteWidth, CARD_HEIGHT - PADDING);
 
-  return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("이미지를 만들지 못했습니다"))), "image/png"));
+  return canvasToPng(canvas);
 }

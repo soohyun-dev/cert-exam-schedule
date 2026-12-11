@@ -101,25 +101,29 @@ function latestEnd(registrations: Registration[]): IsoDate | null {
   return registrations.map((r) => r.period.end).sort().at(-1) ?? null;
 }
 
+export type ScheduleEventKind = "registration" | "exam" | "pass";
+
 export interface ScheduleEvent {
   date: IsoDate;
   label: string;
+  kind: ScheduleEventKind;
   round: ExamRound;
 }
 
 /** 회차의 주요 날짜를 시간순으로 */
 export function roundEvents(round: ExamRound): ScheduleEvent[] {
-  const candidates: [IsoDate | null | undefined, string][] = stagesOf(round).flatMap((stage) => [
-    ...stage.registrations.flatMap((r): [IsoDate, string][] => [
-      [r.period.start, `${r.label} 시작`],
-      [r.period.end, `${r.label} 마감`],
+  type Candidate = [IsoDate | null | undefined, string, ScheduleEventKind];
+  const candidates: Candidate[] = stagesOf(round).flatMap((stage): Candidate[] => [
+    ...stage.registrations.flatMap((r): Candidate[] => [
+      [r.period.start, `${r.label} 시작`, "registration"],
+      [r.period.end, `${r.label} 마감`, "registration"],
     ]),
-    [stage.exam?.start, `${stage.examLabel} 시작`] as [IsoDate | undefined, string],
-    [stage.pass, stage.passLabel] as [IsoDate | null, string],
+    [stage.exam?.start, `${stage.examLabel} 시작`, "exam"],
+    [stage.pass, stage.passLabel, "pass"],
   ]);
   return candidates
-    .filter((c): c is [IsoDate, string] => Boolean(c[0]))
-    .map(([date, label]) => ({ date, label, round }))
+    .filter((c): c is [IsoDate, string, ScheduleEventKind] => Boolean(c[0]))
+    .map(([date, label, kind]) => ({ date, label, kind, round }))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
