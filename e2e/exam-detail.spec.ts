@@ -51,3 +51,13 @@ test("없는 종목은 404", async ({ page }) => {
   const response = await page.goto(`/exam/${encodeURIComponent("없는종목")}`);
   expect(response?.status()).toBe(404);
 });
+
+test("다음 자격증: 같은 줄기 등급을 낮은 등급부터, 지금 종목은 표시만", async ({ page }) => {
+  await page.goto(`/exam/${encodeURIComponent("전기산업기사")}`);
+  const section = page.getByRole("region", { name: "다음 자격증·같은 분야 종목" });
+  const ladder = section.getByRole("list").first();
+  await expect(ladder.getByRole("listitem")).toHaveText([/전기기능사/, /전기산업기사/, /전기기사/, /전기기능장/]);
+  await expect(ladder.getByText("전기산업기사")).toHaveAttribute("aria-current", "page");
+  await ladder.getByRole("link", { name: "전기기사" }).click();
+  await expect(page).toHaveURL(new RegExp(`/exam/${encodeURIComponent("전기기사")}$`));
+});

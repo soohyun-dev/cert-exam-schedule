@@ -7,6 +7,7 @@ import { getEntry, lastCheckedAt, parseSnapshot, type Snapshot } from "./snapsho
 import type { SearchItem } from "../search/searchQualifications";
 import { aliasesOf } from "./aliases";
 import { toCalendarEvents, type CalendarEvent } from "../calendar/events";
+import { gradeLadderOf, sameFieldPopular } from "./related";
 import { buildRoundGroups, roundGroupMembersOf, type RoundGroup, type RoundGroupMembers } from "../schedule/roundGroups";
 import { gradeSeason, regularGroups, type GradeSeason } from "../schedule/season";
 import { SITE } from "../site";
@@ -281,3 +282,21 @@ export function decodeSlug(raw: string): string {
     return raw;
   }
 }
+
+export interface RelatedQualifications {
+  /** 같은 줄기의 등급들 (자기 포함, 낮은 등급부터). 없으면 빈 배열 */
+  ladder: Qualification[];
+  /** 같은 직무분야에서 응시자 많은 종목 */
+  popular: Qualification[];
+}
+
+/** 종목 페이지의 "다음 자격증·같은 분야 종목" */
+export function getRelatedQualifications(target: Qualification): RelatedQualifications {
+  const all = getQualifications();
+  const examinees = new Map((getRanking()?.entries ?? []).map((entry) => [entry.jmCd, entry.examinees]));
+  return {
+    ladder: gradeLadderOf(target, all),
+    popular: sameFieldPopular(target, all, (jmCd) => examinees.get(jmCd) ?? 0),
+  };
+}
+
