@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { disableAppAlerts, enableAppAlerts, isAndroid, isAppAlertSupported, isInstalledApp, isIos, type EnableResult } from "@/lib/alerts/appAlerts";
+import { enableAppAlerts, isAndroid, isAppAlertSupported, isInstalledApp, isIos, type EnableResult } from "@/lib/alerts/appAlerts";
 import { alertSummaryOf } from "@/lib/alerts/alertSummary";
 import { useAlertSubscriptions } from "@/lib/alerts/useAlertSubscriptions";
 import { feedPathOf } from "@/lib/calendar/feeds";
@@ -111,10 +111,7 @@ function AppAlertToggle({ subscription }: { subscription: { slug: string; name: 
     setFailure(null);
     subscribe(subscription);
   };
-  const turnOff = () => {
-    unsubscribe(subscription.slug);
-    if (subscriptions.length <= 1) disableAppAlerts();
-  };
+  const turnOff = () => unsubscribe(subscription.slug);
 
   return (
     <>
