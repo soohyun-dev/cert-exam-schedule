@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { normalizeRounds, parseScheduleJson } from "../data/schedule";
 import { readFixture } from "@/test/fixtures";
-import { renderWidgetHtml, widgetEmbedCode, widgetRounds, WIDGET_ROUND_LIMIT } from "./widget";
+import { renderWidgetHtml, widgetEmbedCode, widgetEstimate, widgetRounds, WIDGET_ROUND_LIMIT } from "./widget";
 
 const rounds = normalizeRounds(parseScheduleJson(readFixture("schd-2026-T-jm1150.json")).items);
 
@@ -31,6 +31,21 @@ describe("renderWidgetHtml", () => {
     expect(html).toContain("&lt;b&gt;시험&lt;/b&gt;");
     expect(html).toContain("남은 회차가 없어요");
     expect(html).toContain('target="_blank"');
+  });
+
+  it("남은 회차가 없고 다음 해가 공고 전이면 작년 기준 예상 시기를 참고·예상 안내와 함께", () => {
+    const estimate = widgetEstimate(rounds, 2027);
+    expect(estimate?.rounds[0].title).toContain("2027");
+    expect(estimate!.rounds.length).toBeLessThanOrEqual(WIDGET_ROUND_LIMIT);
+    const html = renderWidgetHtml({ name: "정보처리기사", slug: "정보처리기사", rounds: [], estimate, today: "2026-12-12" });
+    expect(html).toContain("2027년 일정은 아직 공고 전");
+    expect(html).toContain("참고·예상");
+    expect(html).toMatch(/\d+월 (초|중순|말)/);
+    expect(html).not.toContain("남은 회차가 없어요");
+  });
+
+  it("직전 해 회차가 없으면 예상도 없다", () => {
+    expect(widgetEstimate([], 2027)).toBeNull();
   });
 
   it("iframe 코드는 위젯 주소를 가리킨다", () => {
