@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { FreshnessPill } from "@/components/freshness/FreshnessPill";
 import { QualificationSearch } from "@/components/search/QualificationSearch";
 import { toSlug } from "@/lib/data/qualifications";
@@ -36,13 +36,14 @@ export function HomeHero({
       className="relative min-w-0 rounded-card bg-gradient-to-br from-brand-soft via-white to-white p-6 sm:p-8"
       aria-labelledby="home-title"
     >
-      <FreshnessPill checkedAt={checkedAt} />
+      {/* 모바일은 제목 줄 오른쪽 위에 작게 (첫 화면 세로 공간 절약) */}
+      <FreshnessPill checkedAt={checkedAt} isCompactOnMobile className="absolute top-5 right-5 sm:static" />
       <p className="mt-5 hidden text-[13px] font-semibold text-brand-strong sm:block">
         원서접수부터 합격발표까지
       </p>
       <h1
         id="home-title"
-        className="mt-4 text-[24px] leading-tight font-bold tracking-tight sm:mt-1 sm:text-[32px]"
+        className="text-[24px] leading-tight font-bold tracking-tight sm:mt-1 sm:text-[32px]"
       >
         국가자격 시험일정
       </h1>

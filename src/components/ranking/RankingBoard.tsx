@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useState } from "react";
 import { GradeFilter } from "@/components/calendar/GradeFilter";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { SectionHeader } from "@/components/ui/headers";
 import type { IsoDate } from "@/lib/data/types";
 import type { FavoriteItem } from "@/lib/favorites/favorites";

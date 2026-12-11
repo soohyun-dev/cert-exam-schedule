@@ -71,3 +71,16 @@ test("검색 결과와 응시 현황에 작년 합격률 구간(낮음·보통·
   await search.fill("전기기사");
   await expect(page.getByRole("option").filter({ hasText: "전기기사" }).first()).toContainText(/합격률 (낮음|보통|높음)/);
 });
+
+test("모바일: 머리 버튼이 지나가면 아래 행동 바, 캘린더에 추가는 캘린더 칸으로", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "모바일 전용");
+  await page.goto(ELECTRICAL_ENGINEER);
+  const bar = page.getByRole("toolbar", { name: "종목 바로 하기" });
+  await expect(bar).toHaveCount(0);
+
+  await page.getByRole("heading", { name: /회차별 일정/ }).first().scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 800);
+  await expect(bar).toBeVisible();
+  await bar.getByRole("link", { name: "캘린더에 추가" }).click();
+  await expect(page.getByRole("heading", { name: "캘린더에 추가" })).toBeInViewport();
+});

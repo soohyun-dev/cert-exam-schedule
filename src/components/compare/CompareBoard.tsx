@@ -1,7 +1,7 @@
 "use client";
 
 import { PassRateBandPill } from "@/components/common/PassRateBandPill";
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { QualificationSearch } from "@/components/search/QualificationSearch";

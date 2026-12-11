@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { getSeasonYears } from "@/lib/data/repository";
 import type { Grade } from "@/lib/data/types";
 import { gradeTitleOf, seasonPagePath } from "@/lib/schedule/season";

@@ -4,9 +4,10 @@ import { AdSlot } from "@/components/ads/AdSlot";
 import { JsonLd } from "@/components/common/JsonLd";
 import { LastUpdated } from "@/components/common/LastUpdated";
 import { BadgeEmbed } from "@/components/exam/BadgeEmbed";
-import { CalendarActions } from "@/components/exam/CalendarActions";
+import { CALENDAR_ACTIONS_ID, CalendarActions } from "@/components/exam/CalendarActions";
+import { ExamActionBar } from "@/components/exam/ExamActionBar";
 import { ExamFaq } from "@/components/exam/ExamFaq";
-import { ExamHeader } from "@/components/exam/ExamHeader";
+import { EXAM_ACTIONS_ID, ExamHeader } from "@/components/exam/ExamHeader";
 import { NextEventCard } from "@/components/exam/NextEventCard";
 import { StatsSection } from "@/components/exam/StatsSection";
 import { ExamPlanner } from "@/components/planner/ExamPlanner";
@@ -27,7 +28,7 @@ import {
   type ExamSchedule,
   type YearSchedule,
 } from "@/lib/data/repository";
-import type { IsoDate } from "@/lib/data/types";
+import { PROFESSIONAL_GRADE, type Grade, type IsoDate } from "@/lib/data/types";
 import { seoulYear, toSeoulDate } from "@/lib/schedule/date";
 import { gradeTitleOf, seasonPagePath } from "@/lib/schedule/season";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -36,6 +37,7 @@ import { aliasesOf, nameWithAlias } from "@/lib/data/aliases";
 import { estimateRounds } from "@/lib/schedule/estimate";
 import { headlineOf } from "@/lib/schedule/headline";
 import { breadcrumbJsonLd, examEventsJsonLd, faqPageJsonLd } from "@/lib/seo/jsonLd";
+import { searchYearLabel, searchYearOf, type SearchYear } from "@/lib/seo/searchYear";
 import { SITE } from "@/lib/site";
 
 // 전 종목을 스냅샷으로 빌드 때 모두 생성한다. 목록에 없는 slug는 404.
@@ -57,6 +59,18 @@ function estimateOf(jmCd: string, { year, rounds, isUnavailable }: YearSchedule)
   return rounds.length === 0 && !isUnavailable ? estimateRounds(getYearRounds(jmCd, year - 1)) : [];
 }
 
+/** 설명문 앞머리: 앞세운 해의 회차 수, 공고 전이면 예상 시기 안내 */
+function scheduleSummaryOf(years: YearSchedule[], { year, baseYear, isEstimate }: SearchYear): string {
+  if (isEstimate) return `${year}년 일정은 공고 전이라 ${baseYear}년 일정 기준 예상 시기(참고)를 함께 보여 드려요. `;
+  const roundCount = years.find((y) => y.year === year)?.rounds.length ?? 0;
+  return roundCount > 0 ? `${year}년 총 ${roundCount}회 시행. ` : "";
+}
+
+/** 국가전문자격은 필기·실기가 아니라 1차·2차로 부른다 */
+function stageWordsOf(grade: Grade): string {
+  return grade === PROFESSIONAL_GRADE ? "1차·2차" : "필기·실기";
+}
+
 /** 설명문용: "정보처리기사(정처기·…)" */
 function describedName(name: string): string {
   const aliases = aliasesOf(name);
@@ -72,12 +86,13 @@ export async function generateMetadata({ params }: PageProps<"/exam/[slug]">): P
   const qualification = await findQualification(params);
   if (!qualification) return {};
 
-  const year = seoulYear(new Date());
-  const roundCount = getExamSchedule(qualification.jmCd, year).years.find((y) => y.year === year)?.rounds.length ?? 0;
-  const roundSummary = roundCount > 0 ? `${year}년 총 ${roundCount}회 시행. ` : "";
+  const now = new Date();
+  const year = seoulYear(now);
+  const { years } = getExamSchedule(qualification.jmCd, year);
+  const searchYear = searchYearOf(years, year, toSeoulDate(now));
   return pageMetadata({
-    title: `${nameWithAlias(qualification.name)} 시험일정 ${year} | 원서접수·시험일·합격발표`,
-    description: `${roundSummary}${describedName(qualification.name)} 회차별 필기·실기 원서접수, 시험일, 합격자 발표일과 D-day를 한눈에 확인하고 캘린더에 추가하세요.`,
+    title: `${nameWithAlias(qualification.name)} 시험일정 ${searchYearLabel(searchYear)} | 원서접수·시험일·합격발표`,
+    description: `${scheduleSummaryOf(years, searchYear)}${describedName(qualification.name)} 회차별 ${stageWordsOf(qualification.grade)} 원서접수, 시험일, 합격자 발표일과 D-day를 한눈에 확인하고 캘린더에 추가하세요.`,
     path: examPagePath(qualification.slug),
   });
 }
@@ -97,7 +112,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
   const faqs = examFaqs(qualification.name, schedule.years, stats, aliasesOf(qualification.name));
 
   return (
-    <article className="animate-rise space-y-8">
+    <article className="animate-rise space-y-8 pb-16 lg:pb-0">
       <JsonLd
         data={[
           ...examEventsJsonLd(qualification, rounds, pageUrl, renderedOn),
@@ -109,7 +124,11 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
           faqPageJsonLd(faqs),
         ]}
       />
-      <ExamHeader qualification={qualification} year={year} shareSummary={shareSummaryOf(schedule, renderedOn)} />
+      <ExamHeader
+        qualification={qualification}
+        year={year}
+        titleYear={searchYearLabel(searchYearOf(schedule.years, year, renderedOn))}
+        shareSummary={shareSummaryOf(schedule, renderedOn)} />
       {/*
        * 모바일: 다음 일정 → 회차표·통계 → 캘린더·안내 순서.
        * lg~xl: 다음 일정·캘린더를 위에 나란히, 회차표는 아래 전체 너비(표가 잘리지 않게), 안내는 맨 아래.
@@ -148,6 +167,13 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
           </div>
         </aside>
       </div>
+      <ExamActionBar
+        item={{ slug: qualification.slug, name: qualification.name }}
+        shareTitle={`${qualification.name} 시험일정 ${year}`}
+        shareText={`${qualification.name} 원서접수·시험일·합격발표 일정`}
+        watchId={EXAM_ACTIONS_ID}
+        calendarAnchorId={CALENDAR_ACTIONS_ID}
+      />
       <LastUpdated at={schedule.fetchedAt} />
     </article>
   );

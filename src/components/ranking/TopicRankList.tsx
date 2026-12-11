@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { examPagePath } from "@/lib/data/repository";
 import { formatCount, formatRate } from "@/lib/stats/format";
 import type { RankingEntry } from "@/lib/stats/ranking";

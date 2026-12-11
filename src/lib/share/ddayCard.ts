@@ -1,5 +1,5 @@
 /*
- * "나는 전기기사 필기시험 D-30" 공유 카드 이미지. 브라우저 캔버스로 그려 서버를 거치지 않는다.
+ * "전기기사 · 필기시험 D-30" 공유 카드 이미지. 브라우저 캔버스로 그려 서버를 거치지 않는다.
  * 인스타 스토리·카톡에서 잘리지 않게 4:5 세로 비율. 색은 사이트 디자인 토큰(CSS 변수)을 읽어 쓴다.
  */
 export const CARD_WIDTH = 1080;
@@ -9,6 +9,8 @@ const FONT = '"Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic
 const NAME_MAX_SIZE = 112;
 const NAME_MIN_SIZE = 64;
 const DDAY_SIZE = 260;
+/** 종목명 글자 아랫선 (위 여백은 바깥 여백보다 넉넉하게) */
+const NAME_BASELINE = 340;
 
 export interface DdayCardContent {
   qualificationName: string;
@@ -61,10 +63,6 @@ export async function drawDdayCard(content: DdayCardContent): Promise<Blob> {
   context.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
   context.textBaseline = "alphabetic";
 
-  context.fillStyle = palette.brandStrong;
-  context.font = font(48);
-  context.fillText("나는", PADDING, 260);
-
   context.fillStyle = palette.ink;
   const nameSize = fittingFontSize(
     (size) => {
@@ -76,7 +74,7 @@ export async function drawDdayCard(content: DdayCardContent): Promise<Blob> {
     NAME_MIN_SIZE,
   );
   context.font = font(nameSize, 800);
-  context.fillText(content.qualificationName, PADDING, 260 + nameSize + 24, maxWidth);
+  context.fillText(content.qualificationName, PADDING, NAME_BASELINE, maxWidth);
 
   context.fillStyle = palette.sub;
   context.font = font(56);

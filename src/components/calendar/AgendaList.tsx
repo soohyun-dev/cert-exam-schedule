@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { PeriodText } from "@/components/common/DateText";
 import type { AgendaItem } from "@/lib/schedule/calendarView";
 import { CATEGORY_LABELS, CATEGORY_TAG } from "./categoryStyles";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { PeriodText } from "@/components/common/DateText";
 import type { Period } from "@/lib/data/types";
 import type { RoundGroup } from "@/lib/schedule/roundGroups";

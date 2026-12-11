@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { readFixture } from "@/test/fixtures";
 import { normalizeProfessionalRounds, normalizeRounds, parseScheduleJson } from "../data/schedule";
-import type { Qualification } from "../data/types";
-import { buildRoundGroups, roundGroupMembersOf } from "./roundGroups";
+import type { ExamRound, Qualification } from "../data/types";
+import { buildRoundGroups, groupsStillShown, roundGroupMembersOf, type RoundGroup } from "./roundGroups";
 
 const roundsOf = (fixture: string) => normalizeRounds(parseScheduleJson(readFixture(fixture)).items);
 const qualification = (name: string, grade: Qualification["grade"]): Qualification => ({
@@ -97,3 +97,23 @@ describe("roundGroupMembersOf", () => {
   });
 });
 
+
+describe("groupsStillShown", () => {
+  it("이번 달 1일 전에 끝난 회차 묶음은 뺀다 (이번 달에 끝난 건 남김)", () => {
+    const emptyRound: ExamRound = {
+      year: 2026,
+      round: 1,
+      description: "",
+      writtenReg: null,
+      writtenRegExtra: null,
+      writtenExam: null,
+      writtenPass: null,
+      practicalReg: null,
+      practicalExam: null,
+      finalPass: null,
+    };
+    const group = (finalPass: string) => ({ round: { ...emptyRound, finalPass } }) as RoundGroup;
+    const groups = [group("2026-11-30"), group("2026-12-01"), group("2027-03-01")];
+    expect(groupsStillShown(groups, "2026-12-11").map((g) => g.round.finalPass)).toEqual(["2026-12-01", "2027-03-01"]);
+  });
+});

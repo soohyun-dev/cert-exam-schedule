@@ -1,4 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { daysBetween, formatDday } from "../src/lib/schedule/date";
+import { roundNameOf, roundTitleOf } from "../src/lib/schedule/roundName";
+import { engineerRoundsOnHome } from "./homeData";
 
 async function openHomeAt(page: Page, seoulTime: string) {
   await page.clock.setFixedTime(new Date(`${seoulTime}+09:00`));
@@ -7,13 +10,15 @@ async function openHomeAt(page: Page, seoulTime: string) {
 
 test.describe("메인", () => {
   test("접수 중인 시험을 마감 D-day와 함께 보여준다", async ({ page }) => {
-    // 기사 1회 필기 원서접수 01.12~01.15
-    await openHomeAt(page, "2026-01-13T10:00:00");
+    const round = engineerRoundsOnHome().find((r) => r.writtenReg);
+    test.skip(!round, "홈에 남은 기사 회차가 없음 (내년 일정 공고 전)");
+    const { start, end } = round!.writtenReg!;
+    await openHomeAt(page, `${start}T10:00:00`);
 
     const openSection = page.getByRole("region", { name: "지금 원서접수 중" });
-    const engineerCard = openSection.getByTestId("round-group").filter({ hasText: "기사·산업기사 2026년 제1회" });
+    const engineerCard = openSection.getByTestId("round-group").filter({ hasText: `기사·산업기사 ${roundTitleOf(round!.year, round!.round)}` });
     await expect(engineerCard).toContainText("필기 원서접수");
-    await expect(engineerCard).toContainText("마감 D-2");
+    await expect(engineerCard).toContainText(`마감 ${formatDday(daysBetween(start, end))}`);
     await expect(engineerCard.getByRole("link", { name: "정보처리기사" })).toBeVisible();
   });
 
@@ -73,10 +78,11 @@ test.describe("메인", () => {
 });
 
 test("합격발표 당일에는 홈 맨 위에 발표 배너", async ({ page }) => {
-  // 기사 1회 최종 합격발표 06.05
-  await openHomeAt(page, "2026-06-05T10:00:00");
+  const round = engineerRoundsOnHome().find((r) => r.finalPass);
+  test.skip(!round, "홈에 남은 기사 회차가 없음 (내년 일정 공고 전)");
+  await openHomeAt(page, `${round!.finalPass}T10:00:00`);
   const banner = page.getByRole("region", { name: "오늘 합격발표" });
-  await expect(banner).toContainText("기사·산업기사 제1회 최종 합격발표");
+  await expect(banner).toContainText(`기사·산업기사 ${roundNameOf(round!.round)} 최종 합격발표`);
   await expect(banner.getByRole("link", { name: /큐넷에서 확인/ })).toHaveAttribute("href", /q-net\.or\.kr/);
 });
 
@@ -93,7 +99,9 @@ test.describe("모바일 탭바", () => {
 });
 
 test("회차 카드의 '외 N개 종목 보기'를 누르면 나머지 종목이 펼쳐진다", async ({ page }) => {
-  await openHomeAt(page, "2026-01-05T10:00:00");
+  const round = engineerRoundsOnHome().find((r) => r.writtenReg);
+  test.skip(!round, "홈에 남은 기사 회차가 없음 (내년 일정 공고 전)");
+  await openHomeAt(page, `${round!.writtenReg!.start}T10:00:00`);
   // 펼치면 버튼이 사라지므로, 버튼이 있는 카드를 순서(nth)로 고정해 둔다
   const cards = page.locator("[data-testid=round-group]");
   const index = await cards.evaluateAll((elements) => elements.findIndex((element) => /외 \d+개 종목 보기/.test(element.textContent ?? "")));

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { useState } from "react";
 import { useStaticJson } from "@/lib/http/useStaticJson";
 import type { RoundGroupMembers } from "@/lib/schedule/roundGroups";

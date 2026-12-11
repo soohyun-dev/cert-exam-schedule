@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/common/JsonLd";
 import { LastUpdated } from "@/components/common/LastUpdated";
@@ -41,7 +41,8 @@ export async function generateMetadata({ params }: PageProps<"/schedule/[year]/m
   const { year, current } = found;
   const groupNames = [...new Set(current.rows.map((row) => row.groupLabel))].slice(0, 4).join("·");
   return pageMetadata({
-    title: `${year}년 ${current.month}월 자격증 원서접수 일정 | ${groupNames} 접수 기간`,
+    // 묶음 이름은 여러 종목이 붙어 길어지므로(호텔관리사·호텔경영사…) 제목엔 건수만, 이름은 설명에
+    title: `${year}년 ${current.month}월 자격증 원서접수 일정 | ${current.rows.length}건 접수 기간 한눈에`,
     description: `${year}년 ${current.month}월에 원서접수가 시작하는 국가기술자격·국가전문자격 ${current.rows.length}건(${groupNames} 등)의 접수 기간을 한 페이지에 모았습니다.`,
     path: monthPagePath(year, current.month),
   });

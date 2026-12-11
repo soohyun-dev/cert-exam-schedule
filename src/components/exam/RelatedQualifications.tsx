@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { SectionHeader } from "@/components/ui/headers";
 import { examPagePath, type RelatedQualifications as Related } from "@/lib/data/repository";
 import type { Qualification } from "@/lib/data/types";

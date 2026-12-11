@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { CompareTray } from "@/components/compare/CompareTray";

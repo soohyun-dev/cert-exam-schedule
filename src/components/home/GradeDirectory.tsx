@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { SectionHeader } from "@/components/ui/headers";
 import { GRADES, type Qualification } from "@/lib/data/types";
 
@@ -36,15 +35,11 @@ export function GradeDirectory({
                   ⌄
                 </span>
               </summary>
-              <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 text-sm">
+              {/* 600여 개라 링크마다 클래스·Link 컴포넌트를 붙이지 않고 부모에서 스타일을 준다 (HTML·RSC 무게) */}
+              <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 text-sm [&_a:hover]:underline">
                 {items.map((q) => (
                   <li key={q.slug}>
-                    <Link
-                      href={`/exam/${q.slug}`}
-                      className="text-ink hover:underline"
-                    >
-                      {q.name}
-                    </Link>
+                    <a href={`/exam/${q.slug}`}>{q.name}</a>
                   </li>
                 ))}
               </ul>

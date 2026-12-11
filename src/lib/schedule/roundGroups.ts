@@ -1,4 +1,6 @@
-import { GRADES, PROFESSIONAL_GRADE, type ExamRound, type Grade, type Qualification } from "../data/types";
+import { GRADES, PROFESSIONAL_GRADE, type ExamRound, type Grade, type IsoDate, type Qualification } from "../data/types";
+import { monthRangeOf } from "./date";
+import { lastDateOf } from "./round";
 import { roundTitleOf } from "./roundName";
 
 export interface QualificationLink {
@@ -100,4 +102,16 @@ function hashOf(text: string): string {
   let hash = 5381;
   for (let i = 0; i < text.length; i++) hash = ((hash << 5) + hash + text.charCodeAt(i)) >>> 0;
   return hash.toString(36);
+}
+
+/**
+ * 홈은 이번 달 이후 일정만 보여 준다(접수 중·다가오는 접수·이번 달 시험·오늘 발표).
+ * 이번 달 1일 전에 모두 끝난 회차 묶음은 브라우저로 보내지 않는다(홈 데이터의 절반 가까이). 브라우저의 오늘은 빌드 날 이후뿐이라 안전.
+ */
+export function groupsStillShown(groups: RoundGroup[], renderedOn: IsoDate): RoundGroup[] {
+  const monthStart = monthRangeOf(renderedOn).start;
+  return groups.filter((group) => {
+    const last = lastDateOf(group.round);
+    return last !== null && last >= monthStart;
+  });
 }
