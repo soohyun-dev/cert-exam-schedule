@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { FreshnessPill } from "@/components/freshness/FreshnessPill";
 import { QualificationSearch } from "@/components/search/QualificationSearch";
 import { toSlug } from "@/lib/data/qualifications";

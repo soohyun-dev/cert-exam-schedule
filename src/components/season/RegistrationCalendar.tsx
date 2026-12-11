@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import type { IsoDate } from "@/lib/data/types";
 import { monthGrid } from "@/lib/schedule/calendarView";
 import {

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { getSeasonYears } from "@/lib/data/repository";
 import { seasonPagePath } from "@/lib/schedule/season";
 

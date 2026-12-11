@@ -1,6 +1,6 @@
 import { PassRateBandPill } from "@/components/common/PassRateBandPill";
 import { passRateBandNote } from "@/lib/stats/passRateBand";
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import type { QualificationStats } from "@/lib/data/repository";
 import { formatCount, formatRate } from "@/lib/stats/format";
 import { passRate } from "@/lib/stats/ranking";

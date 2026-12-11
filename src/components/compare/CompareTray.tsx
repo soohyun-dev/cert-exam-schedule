@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { usePathname } from "next/navigation";
 import { compareHrefOf } from "@/lib/compare/basket";
 import { MAX_COMPARE } from "@/lib/compare/compare";

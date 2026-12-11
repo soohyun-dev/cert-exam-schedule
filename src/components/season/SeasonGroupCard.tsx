@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { StatusBadge } from "@/components/exam/StatusBadge";
 import { examPagePath } from "@/lib/data/repository";
 import { formatShortDate, formatShortPeriod } from "@/lib/schedule/date";

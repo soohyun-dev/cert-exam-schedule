@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { CompareBasketButton } from "@/components/compare/CompareBasketButton";
 import { KakaoShareButton } from "@/components/common/KakaoShareButton";
 import { ShareButton } from "@/components/common/ShareButton";

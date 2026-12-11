@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { PageHeader } from "@/components/ui/headers";
 import { RankingBoard } from "@/components/ranking/RankingBoard";
 import { LastUpdated } from "@/components/common/LastUpdated";

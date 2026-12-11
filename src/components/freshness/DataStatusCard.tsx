@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import type { DataStatus } from "@/lib/data/repository";
 import { formatSeoulMonthDayTime } from "./format";
 import { FreshnessPill } from "./FreshnessPill";

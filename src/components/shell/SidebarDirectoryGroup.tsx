@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { useState } from "react";
 import type { Grade } from "@/lib/data/types";
 import { useSearchIndex } from "@/lib/search/useSearchIndex";
