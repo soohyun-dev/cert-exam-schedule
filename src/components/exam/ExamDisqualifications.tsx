@@ -1,3 +1,4 @@
+import { EXAM_SECTION_IDS, SECTION_SCROLL_MARGIN } from "@/lib/exam/sections";
 import { SectionHeader } from "@/components/ui/headers";
 import { toSeoulDate } from "@/lib/schedule/date";
 
@@ -9,7 +10,7 @@ export function ExamDisqualifications({ name, reasons: rows, fetchedAt }: { name
   const reasons = rows.filter((row) => !row.startsWith(NOTE_MARK));
   const notes = rows.filter((row) => row.startsWith(NOTE_MARK));
   return (
-    <section className="space-y-4" aria-labelledby="disqualifications-heading">
+    <section id={EXAM_SECTION_IDS.disqualifications} className={`space-y-4 ${SECTION_SCROLL_MARGIN}`} aria-labelledby="disqualifications-heading">
       <SectionHeader id="disqualifications-heading" title={`${name} 결격사유`} description="아래에 해당하면 자격을 받을 수 없어요." />
       <details className="group rounded-card bg-white p-5">
         <summary className="flex items-center justify-between text-sm font-semibold">

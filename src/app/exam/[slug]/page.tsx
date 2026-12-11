@@ -1,3 +1,5 @@
+import { ExamSectionNav } from "@/components/exam/ExamSectionNav";
+import { EXAM_SECTION_IDS, SECTION_SCROLL_MARGIN, type ExamSectionLink } from "@/lib/exam/sections";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdSlot } from "@/components/ads/AdSlot";
@@ -12,7 +14,7 @@ import { NextEventCard } from "@/components/exam/NextEventCard";
 import { StatsSection } from "@/components/exam/StatsSection";
 import { ExamDisqualifications } from "@/components/exam/ExamDisqualifications";
 import { EligibilityLink } from "@/components/eligibility/EligibilityLink";
-import { ExemptionCalculator } from "@/components/exemption/ExemptionCalculator";
+import { EXEMPTION_SECTION_ID, ExemptionCalculator } from "@/components/exemption/ExemptionCalculator";
 import { ExamPlanner } from "@/components/planner/ExamPlanner";
 import { RelatedQualifications } from "@/components/exam/RelatedQualifications";
 import { QnetNotice } from "@/components/exam/QnetNotice";
@@ -103,6 +105,19 @@ export async function generateMetadata({ params }: PageProps<"/exam/[slug]">): P
   });
 }
 
+/** 이 종목 페이지에 있는 섹션만 칩으로 (화면에 없는 섹션 칩은 눌러도 갈 곳이 없음) */
+function sectionLinksOf({ isTechnical, hasStats, hasDisqualifications }: { isTechnical: boolean; hasStats: boolean; hasDisqualifications: boolean }): ExamSectionLink[] {
+  return [
+    { id: EXAM_SECTION_IDS.schedule, label: "회차 일정" },
+    { id: EXAM_ALERT_ID, label: "알림 받기", isPinnedOnWide: true },
+    { id: EXAM_SECTION_IDS.planner, label: "플래너" },
+    ...(isTechnical ? [{ id: EXEMPTION_SECTION_ID, label: "필기 면제" }] : []),
+    ...(hasStats ? [{ id: EXAM_SECTION_IDS.stats, label: "응시 현황" }] : []),
+    ...(hasDisqualifications ? [{ id: EXAM_SECTION_IDS.disqualifications, label: "결격사유" }] : []),
+    { id: EXAM_SECTION_IDS.faq, label: "자주 묻는 질문" },
+  ];
+}
+
 export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
   const qualification = await findQualification(params);
   if (!qualification) notFound();
@@ -118,6 +133,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
   const clientRounds = rounds.map(withoutDescription);
   const stats = getQualificationStats(qualification.jmCd);
   const disqualifications = getDisqualifications(qualification.name);
+  const isTechnical = categoryOf(qualification.grade) === "T";
   const faqs = examFaqs(qualification.name, schedule.years, stats, aliasesOf(qualification.name), categoryOf(qualification.grade));
 
   return (
@@ -138,6 +154,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
         year={year}
         titleYear={searchYearLabel(searchYearOf(schedule.years, year, renderedOn))}
         shareSummary={shareSummaryOf(schedule, renderedOn)} />
+      <ExamSectionNav sections={sectionLinksOf({ isTechnical, hasStats: Boolean(stats), hasDisqualifications: Boolean(disqualifications) })} />
       {/*
        * 모바일: 다음 일정 → 회차표·통계 → 캘린더·안내 순서.
        * lg~xl: 다음 일정·캘린더를 위에 나란히, 회차표는 아래 전체 너비(표가 잘리지 않게), 안내는 맨 아래.
@@ -146,27 +163,29 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
        */}
       <div className="grid grid-cols-1 gap-8 [grid-template-areas:'next'_'main'_'side'] lg:grid-cols-2 lg:gap-4 lg:[grid-template-areas:'next_side'_'main_main'_'more_more'] 2xl:grid-cols-[minmax(0,1fr)_420px] 2xl:grid-rows-[auto_1fr] 2xl:gap-x-8 2xl:[grid-template-areas:'main_next'_'main_side']">
         <div className="[grid-area:next] lg:*:h-full">
-          <NextEventCard rounds={clientRounds} nextYear={year + 1} qualificationName={qualification.name} isTechnical={categoryOf(qualification.grade) === "T"} />
+          <NextEventCard rounds={clientRounds} nextYear={year + 1} qualificationName={qualification.name} isTechnical={isTechnical} />
         </div>
         <div className="min-w-0 space-y-10 [grid-area:main] lg:mt-6 2xl:mt-0">
-          {schedule.years.map((yearSchedule) => (
-            <YearSection
-              key={yearSchedule.year}
-              schedule={yearSchedule}
-              qualificationName={qualification.name}
-              renderedOn={renderedOn}
-              estimate={estimateOf(qualification.jmCd, yearSchedule)}
-            />
-          ))}
+          <div id={EXAM_SECTION_IDS.schedule} className={`space-y-10 ${SECTION_SCROLL_MARGIN}`}>
+            {schedule.years.map((yearSchedule) => (
+              <YearSection
+                key={yearSchedule.year}
+                schedule={yearSchedule}
+                qualificationName={qualification.name}
+                renderedOn={renderedOn}
+                estimate={estimateOf(qualification.jmCd, yearSchedule)}
+              />
+            ))}
+          </div>
           <ExamPlanner slug={qualification.slug} qualificationName={qualification.name} rounds={clientRounds} />
-          {categoryOf(qualification.grade) === "T" && <ExemptionCalculator qualificationName={qualification.name} rounds={clientRounds} />}
+          {isTechnical && <ExemptionCalculator qualificationName={qualification.name} rounds={clientRounds} />}
           {stats && <StatsSection name={qualification.name} stats={stats} />}
           {disqualifications && <ExamDisqualifications name={qualification.name} {...disqualifications} />}
           <RelatedQualifications current={qualification} related={getRelatedQualifications(qualification)} />
           <ExamFaq name={qualification.name} faqs={faqs} />
         </div>
         {/* lg~xl에서는 aside를 풀어(contents) 캘린더와 안내를 각자의 칸에 둔다 */}
-        <aside className="space-y-4 [grid-area:side] lg:contents 2xl:sticky 2xl:top-8 2xl:block 2xl:self-start" aria-label="캘린더와 안내">
+        <aside className="space-y-4 [grid-area:side] lg:contents 2xl:sticky 2xl:top-20 2xl:block 2xl:self-start" aria-label="캘린더와 안내">
           <div className="lg:[grid-area:side]">
             <ExamAlerts slug={qualification.slug} qualificationName={qualification.name} rounds={clientRounds} events={calendarEvents} renderedOn={renderedOn} />
           </div>
