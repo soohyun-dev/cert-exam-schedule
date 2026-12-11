@@ -7,6 +7,7 @@ import { usePlans } from "@/lib/planner/usePlans";
 import { formatDday, formatShortDate } from "@/lib/schedule/date";
 import { roundTitleOf } from "@/lib/schedule/roundName";
 import { useSeoulToday } from "@/lib/schedule/useSeoulToday";
+import { StudyCalculator } from "./StudyCalculator";
 
 interface ExamPlannerProps {
   slug: string;
@@ -91,6 +92,8 @@ function PlannerBody({ plan, rounds, today, qualificationName, onChoose, onCheck
       ) : (
         <p className="text-sm text-sub">이 회차 일정이 모두 끝났어요.</p>
       )}
+
+      <StudyCalculator round={target} today={today} />
 
       <fieldset>
         <legend className="text-sm font-semibold text-sub">체크리스트</legend>
