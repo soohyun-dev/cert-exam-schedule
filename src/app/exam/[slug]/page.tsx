@@ -28,7 +28,7 @@ import {
   type ExamSchedule,
   type YearSchedule,
 } from "@/lib/data/repository";
-import { PROFESSIONAL_GRADE, type Grade, type IsoDate } from "@/lib/data/types";
+import { categoryOf, PROFESSIONAL_GRADE, type ExamRound, type Grade, type IsoDate } from "@/lib/data/types";
 import { seoulYear, toSeoulDate } from "@/lib/schedule/date";
 import { gradeTitleOf, seasonPagePath } from "@/lib/schedule/season";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -55,6 +55,8 @@ function shareSummaryOf({ years }: ExamSchedule, today: IsoDate): string {
 }
 
 /** 공고 전인 해만 직전 해 일정으로 예상 시기를 만든다 */
+const withoutDescription = (round: ExamRound): ExamRound => ({ ...round, description: "" });
+
 function estimateOf(jmCd: string, { year, rounds, isUnavailable }: YearSchedule) {
   return rounds.length === 0 && !isUnavailable ? estimateRounds(getYearRounds(jmCd, year - 1)) : [];
 }
@@ -108,8 +110,10 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
   const calendarEvents = getCalendarEvents(qualification, year);
   const pageUrl = `${SITE.url}${examPagePath(qualification.slug)}`;
   const rounds = schedule.years.flatMap((y) => y.rounds);
+  // 브라우저 컴포넌트로 보내는 회차엔 API 설명 원문을 뺀다 (구조화 데이터에만 쓰고, 상시 시험은 회차 40여 개라 페이지가 수 KB 커짐)
+  const clientRounds = rounds.map(withoutDescription);
   const stats = getQualificationStats(qualification.jmCd);
-  const faqs = examFaqs(qualification.name, schedule.years, stats, aliasesOf(qualification.name));
+  const faqs = examFaqs(qualification.name, schedule.years, stats, aliasesOf(qualification.name), categoryOf(qualification.grade));
 
   return (
     <article className="animate-rise space-y-8 pb-16 lg:pb-0">
@@ -137,7 +141,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
        */}
       <div className="grid grid-cols-1 gap-8 [grid-template-areas:'next'_'main'_'side'] lg:grid-cols-2 lg:gap-4 lg:[grid-template-areas:'next_side'_'main_main'_'more_more'] 2xl:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-rows-[auto_1fr] 2xl:gap-x-8 2xl:[grid-template-areas:'main_next'_'main_side']">
         <div className="[grid-area:next] lg:*:h-full">
-          <NextEventCard rounds={rounds} nextYear={year + 1} qualificationName={qualification.name} />
+          <NextEventCard rounds={clientRounds} nextYear={year + 1} qualificationName={qualification.name} />
         </div>
         <div className="min-w-0 space-y-10 [grid-area:main] lg:mt-6 2xl:mt-0">
           {schedule.years.map((yearSchedule) => (
@@ -149,7 +153,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
               estimate={estimateOf(qualification.jmCd, yearSchedule)}
             />
           ))}
-          <ExamPlanner slug={qualification.slug} qualificationName={qualification.name} rounds={rounds} />
+          <ExamPlanner slug={qualification.slug} qualificationName={qualification.name} rounds={clientRounds} />
           {stats && <StatsSection name={qualification.name} stats={stats} />}
           <RelatedQualifications current={qualification} related={getRelatedQualifications(qualification)} />
           <ExamFaq name={qualification.name} faqs={faqs} />
@@ -157,7 +161,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
         {/* lg~xl에서는 aside를 풀어(contents) 캘린더와 안내를 각자의 칸에 둔다 */}
         <aside className="space-y-4 [grid-area:side] lg:contents 2xl:sticky 2xl:top-8 2xl:block 2xl:self-start" aria-label="캘린더와 안내">
           <div className="lg:[grid-area:side]">
-            <ExamAlerts slug={qualification.slug} qualificationName={qualification.name} rounds={rounds} events={calendarEvents} renderedOn={renderedOn} />
+            <ExamAlerts slug={qualification.slug} qualificationName={qualification.name} rounds={clientRounds} events={calendarEvents} renderedOn={renderedOn} />
           </div>
           <div className="space-y-4 lg:mt-6 lg:[grid-area:more] 2xl:mt-0">
             <GradeSeasonLinks grade={qualification.grade} year={year} />

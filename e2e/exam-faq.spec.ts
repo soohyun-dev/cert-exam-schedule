@@ -5,7 +5,7 @@ test("종목 페이지: 자주 묻는 질문을 펼치면 일정 답이 보이�
   const faq = page.locator("section[aria-labelledby=faq-heading]");
   await expect(faq.getByRole("heading", { name: "세무사 자주 묻는 질문" })).toBeVisible();
 
-  const registration = faq.locator("details", { hasText: "원서접수 기간은 언제인가요?" });
+  const registration = faq.locator("details", { hasText: "1차 원서접수 기간은 언제인가요?" });
   await registration.locator("summary").click();
   await expect(registration.getByText(/1차 원서접수: \d+\.\d+/)).toBeVisible();
 

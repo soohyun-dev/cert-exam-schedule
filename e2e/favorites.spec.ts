@@ -48,3 +48,28 @@ test("휴대폰 알림 받는 시험은 내 종목에서 보고 끌 수 있다",
   await page.reload();
   await expect(page.getByRole("region", { name: /휴대폰 알림 받는 시험/ })).toHaveCount(0);
 });
+
+test("연간 응시 계획표: 내 종목의 한 해 일정을 한 장으로, 인쇄할 땐 메뉴를 숨긴다", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-03-01T10:00:00+09:00"));
+  await page.goto(`/exam/${encodeURIComponent("전기기사")}`);
+  await page.getByRole("button", { name: "즐겨찾기" }).click();
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "계획표 인쇄·PDF" }).click();
+  await expect(page).toHaveURL(/\/my\/plan$/);
+  const sheet = page.getByRole("article");
+  await expect(sheet.getByRole("heading", { name: "2026년 내 응시 계획표" })).toBeVisible();
+  const electrical = sheet.getByRole("region", { name: "전기기사" }).or(sheet.locator("section", { hasText: "전기기사" }));
+  await expect(electrical.getByRole("row", { name: /제1회 필기/ })).toContainText("1.12");
+  await expect(page.getByRole("button", { name: "인쇄 · PDF 저장" })).toBeVisible();
+
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("button", { name: "인쇄 · PDF 저장" })).toBeHidden();
+  await expect(page.getByRole("navigation", { name: "주 메뉴" }).first()).toBeHidden();
+  await expect(sheet).toBeVisible();
+});
+
+test("계획표 페이지는 검색 결과에 내보내지 않는다", async ({ page }) => {
+  await page.goto("/my/plan");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+});

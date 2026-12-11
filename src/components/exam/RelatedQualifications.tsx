@@ -9,6 +9,8 @@ const CHIP = "press inline-flex items-center gap-1.5 rounded-full bg-canvas px-3
 export function RelatedQualifications({ current, related }: { current: Qualification; related: Related }) {
   const { ladder, popular } = related;
   if (ladder.length === 0 && popular.length === 0) return null;
+  // 바로 위 등급: 이 종목을 딴 사람이 이어서 많이 보는 다음 단계
+  const nextStep = ladder[ladder.findIndex((q) => q.jmCd === current.jmCd) + 1] ?? null;
 
   return (
     <section className="space-y-4" aria-labelledby="related-heading">
@@ -28,11 +30,13 @@ export function RelatedQualifications({ current, related }: { current: Qualifica
                   ) : (
                     <Link href={examPagePath(q.slug)} className={CHIP}>
                       {q.name}
+                      {q.jmCd === nextStep?.jmCd && <span className="rounded-full bg-brand px-1.5 py-0.5 text-[11px] font-bold text-white">다음 단계</span>}
                     </Link>
                   )}
                 </li>
               ))}
             </ol>
+            {nextStep && <p className="mt-2 text-xs text-sub">등급마다 응시자격(학력·경력)이 달라요. 응시 가능 여부는 큐넷에서 확인하세요.</p>}
           </div>
         )}
         {popular.length > 0 && (

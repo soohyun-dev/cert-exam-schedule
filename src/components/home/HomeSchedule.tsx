@@ -7,11 +7,12 @@ import {
   openRegistrations,
   passAnnouncementsOn,
   splitExamsByState,
+  splitOpenByWeek,
   UPCOMING_REGISTRATION_DAYS,
   upcomingRegistrations,
   type GroupWindow,
 } from "@/lib/schedule/home";
-import type { ExamKind } from "@/lib/schedule/windows";
+import type { ExamKind, RegistrationKind } from "@/lib/schedule/windows";
 import { categoryOf, type IsoDate, type QualificationCategory } from "@/lib/data/types";
 import type { RoundGroup } from "@/lib/schedule/roundGroups";
 import { useSeoulToday } from "@/lib/schedule/useSeoulToday";
@@ -60,6 +61,28 @@ function examCards(
       tone={tone}
     />
   ));
+}
+
+function openCards(items: GroupWindow<RegistrationKind>[]) {
+  return items.map(({ group, window, days }) => (
+    <RoundGroupCard
+      key={`${group.key}-${window.kind}`}
+      group={group}
+      kind={window.kind}
+      period={window.period}
+      highlight={days === 0 ? "오늘 마감" : `마감 ${formatDday(days)}`}
+      tone={days <= URGENT_DAYS ? "urgent" : "live"}
+    />
+  ));
+}
+
+/** 접수 중: 이번 주(일요일까지) 마감을 먼저 따로 묶는다 */
+function openSubgroups(items: GroupWindow<RegistrationKind>[], today: IsoDate): HomeSubgroup[] {
+  const { thisWeek, later } = splitOpenByWeek(items, today);
+  return [
+    { key: "this-week", label: "이번 주 마감", dotClass: "bg-bad", items: openCards(thisWeek) },
+    { key: "later", label: "다음 주 이후 마감", dotClass: "bg-brand", items: openCards(later) },
+  ];
 }
 
 /** 이번 달 시험: 진행 중 → 예정 → 끝난 시험(접어 둠) 순서로 나눠 한눈에 구분되게 */
@@ -113,13 +136,14 @@ export function HomeSchedule({ groups: allGroups, hero, renderedOn }: HomeSchedu
     ? { open: openRegistrations(allGroups, today).length, upcoming: upcomingRegistrations(allGroups, today).length, exams: examsThisMonth(allGroups, today).length }
     : null;
   const month = today ? Number(today.slice(5, 7)) : null;
+  const closingThisWeek = today ? splitOpenByWeek(openRegistrations(allGroups, today), today).thisWeek.length : 0;
 
   const tiles: SummaryTile[] = [
     {
       targetId: SECTION_IDS.open,
       label: "지금 원서접수 중",
       count: totals?.open ?? null,
-      caption: "마감 전에 접수하세요",
+      caption: closingThisWeek > 0 ? `이번 주 마감 ${closingThisWeek}건` : "마감 전에 접수하세요",
     },
     {
       targetId: SECTION_IDS.upcoming,
@@ -157,18 +181,7 @@ export function HomeSchedule({ groups: allGroups, hero, renderedOn }: HomeSchedu
             title="지금 원서접수 중"
             description="마감이 가까운 순입니다."
             emptyMessage="지금 원서접수 중인 시험이 없습니다."
-            items={open.map(({ group, window, days }) => (
-              <RoundGroupCard
-                key={`${group.key}-${window.kind}`}
-                group={group}
-                kind={window.kind}
-                period={window.period}
-                highlight={
-                  days === 0 ? "오늘 마감" : `마감 ${formatDday(days)}`
-                }
-                tone={days <= URGENT_DAYS ? "urgent" : "live"}
-              />
-            ))}
+            subgroups={openSubgroups(open, today)}
           />
           <HomeSection
             id={SECTION_IDS.upcoming}

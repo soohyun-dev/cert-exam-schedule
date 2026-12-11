@@ -103,6 +103,50 @@ export function registrationsByMonth(groups: RoundGroup[], year: number): Regist
   return [...months.entries()].map(([month, monthRows]) => ({ month, rows: monthRows }));
 }
 
+/** 그달의 시험·합격발표 한 줄 (월별 페이지: "12월 자격증 시험", "합격자 발표 일정" 검색용) */
+export interface MonthEventRow {
+  key: string;
+  groupLabel: string;
+  /** 예: "제3회 실기시험", "제3회 최종 합격발표" */
+  title: string;
+  /** 시험은 기간, 발표는 하루 */
+  period: Period;
+  href: string;
+}
+
+/** 같은 이름의 묶음이 여럿이면(급수별 등) 같은 내용의 줄이 겹치므로 하나만 남긴다 */
+function uniqueRows(rows: MonthEventRow[]): MonthEventRow[] {
+  const seen = new Set<string>();
+  return rows.filter((row) => {
+    const identity = `${row.groupLabel}|${row.title}|${row.period.start}|${row.period.end}`;
+    if (seen.has(identity)) return false;
+    seen.add(identity);
+    return true;
+  });
+}
+
+const byStart = (a: MonthEventRow, b: MonthEventRow) => a.period.start.localeCompare(b.period.start) || a.groupLabel.localeCompare(b.groupLabel, "ko");
+
+/** 시험 시작일·합격발표일이 그달에 있는 정기 시험 회차 */
+export function examEventsInMonth(groups: RoundGroup[], year: number, month: number): { exams: MonthEventRow[]; passes: MonthEventRow[] } {
+  const prefix = `${year}-${String(month).padStart(2, "0")}-`;
+  const rowsOf = (pick: (stage: ReturnType<typeof stagesOf>[number]) => { title: string; period: Period; key: string } | null) =>
+    groups
+      .flatMap((group) =>
+        stagesOf(group.round).flatMap((stage) => {
+          const picked = pick(stage);
+          if (!picked || !picked.period.start.startsWith(prefix)) return [];
+          return [{ key: `${group.key}-${picked.key}`, groupLabel: group.label, title: `${roundNameOf(group.round.round)} ${picked.title}`, period: picked.period, href: seasonPagePath(year, group.grades[0]) }];
+        }),
+      )
+      .sort(byStart);
+  const rowsOfUnique = (pick: Parameters<typeof rowsOf>[0]) => uniqueRows(rowsOf(pick));
+  return {
+    exams: rowsOfUnique((stage) => (stage.exam ? { title: stage.examLabel, period: stage.exam, key: stage.examUidKey } : null)),
+    passes: rowsOfUnique((stage) => (stage.pass ? { title: stage.passLabel, period: { start: stage.pass, end: stage.pass }, key: stage.passUidKey } : null)),
+  };
+}
+
 export type RegistrationState = { kind: "open"; daysLeft: number } | { kind: "upcoming"; daysUntil: number } | { kind: "closed" };
 
 /** 오늘 기준 접수 상태. 시작·마감 당일은 접수 중 */
@@ -169,12 +213,23 @@ export function registrationBarsOf(rows: RegistrationRow[]): RegistrationBar[] {
 }
 
 /** 월별 페이지의 이전·다음 달 (접수가 있는 달만, 없으면 null) */
-export function adjacentMonths(months: RegistrationMonth[], month: number): { previous: number | null; next: number | null } {
-  const withRows = months.filter((m) => m.rows.length > 0).map((m) => m.month);
+export function adjacentMonths(pageMonths: number[], month: number): { previous: number | null; next: number | null } {
   return {
-    previous: withRows.filter((m) => m < month).at(-1) ?? null,
-    next: withRows.find((m) => m > month) ?? null,
+    previous: pageMonths.filter((m) => m < month).at(-1) ?? null,
+    next: pageMonths.find((m) => m > month) ?? null,
   };
+}
+
+const MONTHS_IN_YEAR = 12;
+
+/** 월별 페이지를 만드는 달: 정기 시험의 원서접수·시험·합격발표 중 하나라도 있는 달 (빈 달 페이지는 검색에 도움이 안 됨) */
+export function monthPagesOf(groups: RoundGroup[], year: number): number[] {
+  const registrationMonths = new Set(registrationsByMonth(groups, year).map((m) => m.month));
+  return Array.from({ length: MONTHS_IN_YEAR }, (_, i) => i + 1).filter((month) => {
+    if (registrationMonths.has(month)) return true;
+    const { exams, passes } = examEventsInMonth(groups, year, month);
+    return exams.length > 0 || passes.length > 0;
+  });
 }
 
 /** 월별 원서접수 페이지. 예: /schedule/2027/month/1 ("1월 자격증 원서접수" 검색용) */

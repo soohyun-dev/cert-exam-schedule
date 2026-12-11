@@ -69,3 +69,13 @@ export function addDays(date: IsoDate, days: number): IsoDate {
   const [y, m, d] = date.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }
+
+/** 일요일 = 0 … 토요일 = 6 */
+const SUNDAY = 0;
+const DAYS_IN_WEEK = 7;
+
+/** 이번 주 마지막 날(일요일). 한국 달력 관습대로 월요일에 시작해 일요일에 끝나는 주 */
+export function endOfWeek(date: IsoDate): IsoDate {
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return addDays(date, (SUNDAY - weekday + DAYS_IN_WEEK) % DAYS_IN_WEEK);
+}
