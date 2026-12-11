@@ -1,6 +1,6 @@
 import type { ExamRound } from "@/lib/data/types";
 import { scheduleColumnsFor } from "./scheduleColumns";
-import { roundStatusTimeline } from "@/lib/schedule/statusTimeline";
+import { compactTimeline, roundStatusTimeline } from "@/lib/schedule/statusTimeline";
 import { StatusBadge } from "./StatusBadge";
 import { roundNameOf } from "@/lib/schedule/roundName";
 
@@ -47,7 +47,7 @@ export function RoundTable({ rounds }: { rounds: ExamRound[] }) {
               ))}
               {/* 모바일 카드에선 맨 위 오른쪽(회차 이름 옆) */}
               <td className="py-3 pl-3 max-md:col-start-2 max-md:row-start-1 max-md:mb-1.5 max-md:justify-self-end max-md:p-0">
-                <StatusBadge timeline={roundStatusTimeline(round)} />
+                <StatusBadge timeline={compactTimeline(roundStatusTimeline(round))} />
               </td>
             </tr>
           ))}

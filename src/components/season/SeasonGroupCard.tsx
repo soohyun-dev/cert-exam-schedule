@@ -4,7 +4,7 @@ import { examPagePath } from "@/lib/data/repository";
 import { formatShortDate, formatShortPeriod } from "@/lib/schedule/date";
 import type { RoundGroup } from "@/lib/schedule/roundGroups";
 import { stagesOf } from "@/lib/schedule/stages";
-import { roundStatusTimeline } from "@/lib/schedule/statusTimeline";
+import { compactTimeline, roundStatusTimeline } from "@/lib/schedule/statusTimeline";
 
 /** 연도·등급 페이지의 회차 묶음 하나: 단계별 원서접수·시험·발표와 해당 종목 */
 export function SeasonGroupCard({ group, showStatus = true }: { group: RoundGroup; showStatus?: boolean }) {
@@ -12,7 +12,7 @@ export function SeasonGroupCard({ group, showStatus = true }: { group: RoundGrou
     <article className="space-y-3 rounded-card bg-white p-5">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-bold">{group.title}</h3>
-        {showStatus && <StatusBadge timeline={roundStatusTimeline(group.round)} />}
+        {showStatus && <StatusBadge timeline={compactTimeline(roundStatusTimeline(group.round))} />}
       </header>
       <table className="w-full text-sm">
         <thead className="sr-only">

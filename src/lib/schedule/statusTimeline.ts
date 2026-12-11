@@ -28,6 +28,18 @@ export function roundStatusTimeline(round: ExamRound): StatusStep[] {
   return steps;
 }
 
+/**
+ * 브라우저로 보내는 짧은 꼴: [시작일, 배지, 단계, 추가 접수면 1]. 상시 시험 종목은 구간이 260여 개라
+ * 키 이름(from·status·badge·stage)만으로 페이지가 1KB 가까이 커져 튜플로 보낸다.
+ */
+export type CompactStatusStep = [from: IsoDate, badge: RoundStatus["badge"], stage: RoundStatus["stage"], extra?: 1];
+
+export const compactTimeline = (timeline: StatusStep[]): CompactStatusStep[] =>
+  timeline.map(({ from, status }) => (status.extra ? [from, status.badge, status.stage, 1] : [from, status.badge, status.stage]));
+
+export const expandTimeline = (compact: CompactStatusStep[]): StatusStep[] =>
+  compact.map(([from, badge, stage, extra]) => ({ from, status: extra ? { badge, stage, extra: true } : { badge, stage } }));
+
 /** 오늘의 상태: 시작일이 오늘 이전인 마지막 구간 */
 export function statusOn(timeline: StatusStep[], today: IsoDate): RoundStatus {
   return timeline.filter((step) => step.from <= today).at(-1)!.status;
