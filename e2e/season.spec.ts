@@ -72,6 +72,9 @@ test("분야별 자격증: 전체 종목 → 분야 목록 → 분야 페이지(
   await page.getByRole("link", { name: /분야별로 보기/ }).click();
   await page.getByRole("link", { name: /^전기·전자/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^전기·전자 자격증 \d+개$/);
+  const summary = page.getByRole("region", { name: /전기·전자 분야 \d+년 요약/ });
+  await expect(summary).toContainText("분야 전체 응시자");
+  await expect(summary.getByRole("link", { name: /합격률 가장 높은/ })).toBeVisible();
   const ladder = page.getByRole("navigation", { name: "등급 바로가기" });
   await expect(ladder.getByRole("link").first()).toHaveText(/^기능사/);
   await page.getByRole("region", { name: "전기·전자 기사" }).getByRole("link", { name: /^전기기사/ }).click();
