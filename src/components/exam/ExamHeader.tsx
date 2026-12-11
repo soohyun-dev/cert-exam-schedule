@@ -39,7 +39,12 @@ export function ExamHeader({ qualification, year, titleYear, shareSummary }: Exa
         </Link>
       </nav>
       <PageHeader
-        title={`${name} 시험일정 ${titleYear}`}
+        title={
+          <>
+            {/* 모바일에서 "2027 예상·2026"이 가운데서 끊기지 않게 연도는 한 덩어리로 */}
+            {name} 시험일정 <span className="whitespace-nowrap">{titleYear}</span>
+          </>
+        }
         description={
           <span className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[13px] font-semibold text-brand-strong">{grade}</span>

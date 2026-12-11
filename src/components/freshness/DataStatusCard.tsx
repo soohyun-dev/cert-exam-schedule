@@ -19,7 +19,12 @@ export function DataStatusCard({
     },
     {
       label: "담고 있는 일정",
-      value: `${status.years.join("·")}년 · ${status.qualificationCount}개 종목`,
+      value: (
+        <>
+          <span className="whitespace-nowrap">{status.years.join("·")}년</span> ·{" "}
+          <span className="whitespace-nowrap">{status.qualificationCount}개 종목</span>
+        </>
+      ),
     },
     { label: "출처", value: "한국산업인력공단 공식 API" },
   ];
