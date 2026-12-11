@@ -1,4 +1,6 @@
-import { decodeSlug, getExamSchedule, getQualificationBySlug, getQualifications } from "@/lib/data/repository";
+import { searchYearOf } from "@/lib/seo/searchYear";
+import type { IsoDate } from "@/lib/data/types";
+import { decodeSlug, getExamSchedule, getQualificationBySlug, getQualifications, type YearSchedule } from "@/lib/data/repository";
 import { seoulYear, toSeoulDate } from "@/lib/schedule/date";
 import { headlineOf } from "@/lib/schedule/headline";
 import { OG_CONTENT_TYPE, OG_SIZE, renderOgCard } from "@/lib/seo/ogImage";
@@ -25,16 +27,20 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const now = new Date();
   const year = seoulYear(now);
   const { years } = getExamSchedule(qualification.jmCd, year);
-  const headline = headlineOf(years.flatMap((y) => y.rounds), toSeoulDate(now));
-  const roundCount = years.find((y) => y.year === year)?.rounds.length ?? 0;
+  const today = toSeoulDate(now);
+  const headline = headlineOf(years.flatMap((y) => y.rounds), today);
   return renderOgCard({
     eyebrow: qualification.grade,
     title: qualification.name,
-    subtitle: headline
-      ? `${headline.roundTitle} ${headline.label}`
-      : roundCount > 0
-        ? `${year}년 시험일정 · 총 ${roundCount}회`
-        : `${year}년 시험일정`,
+    subtitle: headline ? `${headline.roundTitle} ${headline.label}` : scheduleSubtitleOf(years, year, today),
     badge: headline?.dday,
   });
+}
+
+/** 다가오는 일정이 없을 때: 올해 회차 수, 올해가 끝났고 내년이 공고 전이면 그렇다고 */
+function scheduleSubtitleOf(years: YearSchedule[], year: number, today: IsoDate): string {
+  const searchYear = searchYearOf(years, year, today);
+  if (searchYear.isEstimate) return `${searchYear.year}년 일정 공고 전 · 예상 시기 참고`;
+  const roundCount = years.find((y) => y.year === searchYear.year)?.rounds.length ?? 0;
+  return roundCount > 0 ? `${searchYear.year}년 시험일정 · 총 ${roundCount}회` : `${searchYear.year}년 시험일정`;
 }

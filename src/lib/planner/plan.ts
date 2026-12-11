@@ -1,5 +1,6 @@
 import type { ExamRound, IsoDate } from "../data/types";
 import { daysBetween } from "../schedule/date";
+import { lastDateOf } from "../schedule/round";
 import { stagesOf } from "../schedule/stages";
 
 /*
@@ -72,12 +73,6 @@ export interface Milestone {
   label: string;
   date: IsoDate;
   days: number;
-}
-
-/** 회차의 마지막 날짜 (최종 합격발표가 없으면 마지막 시험일) */
-function lastDateOf(round: ExamRound): IsoDate | null {
-  const dates = stagesOf(round).flatMap((stage) => [stage.pass, stage.exam?.end, ...stage.registrations.map((r) => r.period.end)]);
-  return dates.filter((date): date is IsoDate => Boolean(date)).sort().at(-1) ?? null;
 }
 
 /** 목표로 고를 수 있는 회차: 아직 끝나지 않은 회차 */
