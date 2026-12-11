@@ -159,3 +159,15 @@ test("큰 글씨 보기: 켜면 본문이 커지고 새로고침해도 유지된
   await expect(page.locator("html")).toHaveAttribute("data-text-size", "large");
   expect(await page.evaluate(() => getComputedStyle(document.querySelector("main")!).zoom)).toBe("1.15");
 });
+
+test("국가전문자격 종목 페이지에 결격사유 (공식 데이터, 접어 둠)", async ({ page }) => {
+  await page.goto(`/exam/${encodeURIComponent("공인노무사")}`);
+  const section = page.getByRole("region", { name: "공인노무사 결격사유" });
+  await section.getByText(/결격사유 \d+가지 보기/).click();
+  await expect(section.getByRole("listitem").first()).toHaveText("미성년자");
+});
+
+test("결격사유 데이터가 없는 종목(국가기술자격)에는 칸이 없다", async ({ page }) => {
+  await page.goto(`/exam/${encodeURIComponent("전기기사")}`);
+  await expect(page.getByRole("heading", { name: /결격사유/ })).toHaveCount(0);
+});

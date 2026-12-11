@@ -10,6 +10,7 @@ import { ExamFaq } from "@/components/exam/ExamFaq";
 import { EXAM_ACTIONS_ID, ExamHeader } from "@/components/exam/ExamHeader";
 import { NextEventCard } from "@/components/exam/NextEventCard";
 import { StatsSection } from "@/components/exam/StatsSection";
+import { ExamDisqualifications } from "@/components/exam/ExamDisqualifications";
 import { ExemptionCalculator } from "@/components/exemption/ExemptionCalculator";
 import { ExamPlanner } from "@/components/planner/ExamPlanner";
 import { RelatedQualifications } from "@/components/exam/RelatedQualifications";
@@ -20,6 +21,7 @@ import {
   decodeSlug,
   examPagePath,
   getCalendarEvents,
+  getDisqualifications,
   getExamSchedule,
   getQualificationStats,
   getQualificationBySlug,
@@ -114,6 +116,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
   // 브라우저 컴포넌트로 보내는 회차엔 API 설명 원문을 뺀다 (구조화 데이터에만 쓰고, 상시 시험은 회차 40여 개라 페이지가 수 KB 커짐)
   const clientRounds = rounds.map(withoutDescription);
   const stats = getQualificationStats(qualification.jmCd);
+  const disqualifications = getDisqualifications(qualification.name);
   const faqs = examFaqs(qualification.name, schedule.years, stats, aliasesOf(qualification.name), categoryOf(qualification.grade));
 
   return (
@@ -157,6 +160,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
           <ExamPlanner slug={qualification.slug} qualificationName={qualification.name} rounds={clientRounds} />
           {categoryOf(qualification.grade) === "T" && <ExemptionCalculator qualificationName={qualification.name} rounds={clientRounds} />}
           {stats && <StatsSection name={qualification.name} stats={stats} />}
+          {disqualifications && <ExamDisqualifications name={qualification.name} {...disqualifications} />}
           <RelatedQualifications current={qualification} related={getRelatedQualifications(qualification)} />
           <ExamFaq name={qualification.name} faqs={faqs} />
         </div>

@@ -1,3 +1,4 @@
+import { parseDisqualificationsSnapshot, type DisqualificationsSnapshot } from "./disqualifications";
 import { existsSync, readFileSync } from "node:fs";
 import { difficultyRankOf } from "../stats/topics";
 import path from "node:path";
@@ -213,6 +214,20 @@ export function examPagePath(slug: string): string {
 export function getCalendarEvents(qualification: Qualification, thisYear: number): CalendarEvent[] {
   const rounds = getExamSchedule(qualification.jmCd, thisYear).years.flatMap((y) => y.rounds);
   return toCalendarEvents(qualification, rounds, { pageUrl: `${SITE.url}${examPagePath(qualification.slug)}` });
+}
+
+const DISQUALIFICATIONS_PATH = path.join(process.cwd(), "data", "disqualifications.json");
+
+// 결격사유는 별도 파일(국가전문자격만). 아직 받기 전이면 없을 수 있다.
+const loadDisqualifications = cache((): DisqualificationsSnapshot | null =>
+  existsSync(DISQUALIFICATIONS_PATH) ? parseDisqualificationsSnapshot(readFileSync(DISQUALIFICATIONS_PATH, "utf8")) : null,
+);
+
+/** 종목의 결격사유와 받은 시각. API가 종목코드 없이 이름으로만 주므로 이름으로 찾는다 */
+export function getDisqualifications(qualificationName: string): { reasons: string[]; fetchedAt: string } | null {
+  const snapshot = loadDisqualifications();
+  const reasons = snapshot?.items[qualificationName];
+  return snapshot && reasons?.length ? { reasons, fetchedAt: snapshot.fetchedAt } : null;
 }
 
 const STATS_PATH = path.join(process.cwd(), "data", "stats.json");
