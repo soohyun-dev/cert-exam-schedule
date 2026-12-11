@@ -1,4 +1,5 @@
 import type { ExamRound, IsoDate, Period, Qualification } from "../data/types";
+import { addDays } from "../schedule/date";
 import { stagesOf } from "../schedule/stages";
 import { roundLabelOf } from "./feeds";
 import { roundTitleOf } from "../schedule/roundName";
@@ -37,6 +38,15 @@ type EventKind = "registration" | "exam" | "pass";
 const DAY_BEFORE_9AM = "-PT15H";
 /** 당일 오전 9시 */
 const SAME_DAY_9AM = "PT9H";
+
+/**
+ * 알림이 울리는 날(서울 날짜). 종료 기준은 마지막 날 다음 날 0시이고, 트리거는 하루 안쪽이라
+ * 음수(전날 오전 9시)면 기준일 하루 전, 양수(당일 오전 9시)면 기준일.
+ */
+export function alarmDateOf(event: Pick<CalendarEvent, "start" | "end">, alarm: CalendarAlarm): IsoDate {
+  const base = alarm.related === "END" ? addDays(event.end, 1) : event.start;
+  return alarm.trigger.startsWith("-") ? addDays(base, -1) : base;
+}
 
 /** 접수는 시작 전날·마감 당일, 시험은 전날, 발표는 당일 아침에 알린다 */
 function alarmsOf(kind: EventKind, label: string): CalendarAlarm[] {
