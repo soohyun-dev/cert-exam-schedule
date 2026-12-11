@@ -84,6 +84,7 @@ docs/API.md         API 실제 동작 기록
 - 합격발표 배너 두 갈래(`PassBanner`): 큐넷 확인 아래에 "필기 붙었어요 → 면제 기간 보기"(국가기술자격 필기 발표가 있는 날만, `/tools/written-exemption`에서 종목을 고르면 `/exam/[slug]#written-exemption`)와 "다음 회차 알림 받기"(`/finder`).
 - 종목 머리 버튼: 즐겨찾기(주 버튼) → 공유 메뉴(카카오톡·다른 앱/링크 복사, `ExamShareMenu`) → 더보기 메뉴(비교에 담기, `ExamMoreMenu`). 메뉴는 `common/Popover`.
 - 통계 리포트(`/report/[year]`, 이미지 `/report/[year]/card.png`, `lib/stats/report.ts`): `displayYear` 한 해만. 전체 합계(전년 대비), 응시자 증감 TOP 10(전년 응시 1,000명 이상), 결시율 TOP 10(접수 1,000명 이상, (접수−응시)÷접수). 인원 기준은 응시자 순위와 같음(필기, 없으면 실기). 순위 페이지에서 연결.
+- 기관 키트(`/kit`)와 종목 위젯(`/embed/[slug]`, `lib/embed/widget.ts`): 위젯은 스크립트 없는 정적 HTML(iframe), 빌드 날짜 기준 끝나지 않은 회차 최대 4개. 확장자가 없어 형식은 `public/_headers`. 전 종목이라 파일 613개가 늘어남(빌드 전체 약 12,000개, 무료 한도 20,000개는 `check:free-tier`가 검사). 기관 안내 메일은 보내지 않음(문안만 사용자에게).
 - 큰 글씨 보기(상단 바·사이드바 '가' 버튼, `lib/ui/textSize`): 본문 `main`만 `zoom: 1.15`(글자 크기가 px 값이 많아 루트 글꼴 크기로는 안 커짐). 저장값은 layout `<head>` 인라인 스크립트가 첫 화면 전에 html `data-text-size`로 적용(html에 suppressHydrationWarning).
 - 연간 응시 계획표(`/my/plan`): 내 종목 일정 표 한 장, 브라우저 인쇄로 PDF. 인쇄할 땐 틀(사이드바·탭바 등)을 `print:hidden`으로 숨김. 개인 페이지라 noindex.
 - 데이터 확인 시각: 스냅샷 `checkedAt`(변경 없어도 매일 확인 성공 시 갱신) → 메인 배지·데이터 상태 카드. 기록이 없으면 `refreshedAt`.

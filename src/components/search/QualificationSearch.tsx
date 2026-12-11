@@ -27,6 +27,11 @@ const VARIANTS = {
     placeholder: "필기 합격한 종목 (예: 전기기사, 정처기)",
     input: "rounded-2xl px-4 py-3.5 text-base",
   },
+  kit: {
+    label: "위젯 종목",
+    placeholder: "위젯에 넣을 종목 (예: 전기기사, 정처기)",
+    input: "rounded-2xl px-4 py-3 text-[15px]",
+  },
   compare: {
     label: "비교할 종목 추가",
     placeholder: "비교할 종목 검색 (초성 가능)",
