@@ -1,3 +1,4 @@
+import { parseDisqualificationXml, type Disqualifications } from "./disqualifications";
 import { fetchText, type FetchLike } from "../http/fetchText";
 import { createRateLimiter, type RateLimiter } from "../http/rateLimiter";
 import { parseStatXml } from "../stats/parse";
@@ -9,6 +10,7 @@ import type { ExamRound, Qualification, QualificationCategory } from "./types";
 
 const SCHEDULE_URL = "https://apis.data.go.kr/B490007/qualExamSchd/getQualExamSchdList";
 const QUALIFICATION_LIST_URL = "http://openapi.q-net.or.kr/api/service/rest/InquiryListNationalQualifcationSVC/getList";
+const DISQUALIFICATION_URL = "http://openapi.q-net.or.kr/api/service/rest/InquiryJmcdInfoSVC/getDisqList";
 const STAT_URLS: Record<ExamKind, string> = {
   written: "http://openapi.q-net.or.kr/api/service/rest/InquiryStatSVC/getEventYearPiList",
   practical: "http://openapi.q-net.or.kr/api/service/rest/InquiryStatSVC/getEventYearSiList",
@@ -127,6 +129,13 @@ export async function fetchExamStats(
   });
   const { text } = await get(`${STAT_URLS[params.kind]}?${query}`, options);
   return parseStatXml(text, params.baseYear);
+}
+
+/** 국가자격 종목 결격사유 전체 (요청 한 번에 전 종목이 온다: 페이지 크기를 무시함, docs/API.md) */
+export async function fetchDisqualifications(options: ApiOptions = {}): Promise<Fetched<Disqualifications>> {
+  const query = new URLSearchParams({ serviceKey: resolveApiKey(options.apiKey) });
+  const { text, fetchedAt } = await get(`${DISQUALIFICATION_URL}?${query}`, options);
+  return { data: parseDisqualificationXml(text), fetchedAt };
 }
 
 export function oldest(isoTimes: string[]): string {

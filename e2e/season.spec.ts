@@ -25,6 +25,8 @@ test.describe("연도별 시험일정", () => {
 
   test("기능사 페이지는 상시 시험 종목을 따로 모아 종목 페이지로 연결한다", async ({ page }) => {
     await (await seasonLinkFromHome(page)).click();
+    // 홈에도 "기능사 N개 종목" 카드가 있어, 연도 페이지에 도착한 뒤에 누른다
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/자격증 시험일정$/);
     await page.getByRole("link", { name: /^기능사/ }).first().click();
     const continuous = page.getByRole("region", { name: /상시 시험/ });
     await expect(continuous.getByRole("link", { name: /제빵기능사/ })).toHaveAttribute("href", `/exam/${encodeURIComponent("제빵기능사")}`);

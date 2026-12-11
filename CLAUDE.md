@@ -110,6 +110,7 @@ docs/API.md         API 실제 동작 기록
 - 종목 목록의 `seriesnm`은 산업기사도 "기사"로 줌 → 종목명으로 구분.
 - 국가전문자격은 일정 description에 종목명이 없고(`jmCd`로 걸러 받음), 한 행이 한 단계(1차·2차·면접…). `ExamRound.stages`에 담고, 화면·일정 계산은 항상 `schedule/stages.ts`의 `stagesOf`로 읽음(필기/실기 필드를 직접 읽지 말 것).
 - 응시자 통계·순위는 국가기술자격만(통계 API가 국가전문자격을 다루지 않음).
+- 결격사유(`data/disqualifications.json`, `npm run disqualifications`, 같은 Actions에서 매일 1회): 국가전문자격만, 종목코드 없이 종목명으로 맞춤. 내용이 바뀔 때만 커밋. 종목 페이지에 원문 그대로 접어서 보여 주고 "※" 행은 덧붙임으로 따로.
 
 ## 클린코드 컨벤션
 
