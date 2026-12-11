@@ -15,6 +15,7 @@ import { gradeSeason, regularGroups, type GradeSeason } from "../schedule/season
 import { SITE } from "../site";
 import { buildRanking, countsFor, rankOf, type RankingEntry } from "../stats/ranking";
 import { parseStatsSnapshot } from "../stats/refresh";
+import { buildStatsReport, type StatsReport } from "../stats/report";
 import type { StatsSnapshot, YearCounts } from "../stats/types";
 import { POPULAR_QUALIFICATIONS } from "./popular";
 import { GRADES, type ExamRound, type Qualification } from "./types";
@@ -232,6 +233,13 @@ export const getRanking = cache((): Ranking | null => {
   const stats = loadStats();
   if (!stats?.displayYear) return null;
   return { year: stats.displayYear, entries: buildRanking(getQualifications(), stats, stats.displayYear), refreshedAt: stats.refreshedAt };
+});
+
+/** 통계 리포트. 전 종목 수집을 마친 해(displayYear)만 */
+export const getStatsReport = cache((): StatsReport | null => {
+  const stats = loadStats();
+  if (!stats?.displayYear) return null;
+  return buildStatsReport(getQualifications(), stats, stats.displayYear);
 });
 
 export interface CompareStat {

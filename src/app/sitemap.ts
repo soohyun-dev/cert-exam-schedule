@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
-import { examPagePath, getQualifications, getRefreshedAt, getSeasonYears, getYearSeason } from "@/lib/data/repository";
+import { examPagePath, getQualifications, getStatsReport, getRefreshedAt, getSeasonYears, getYearSeason } from "@/lib/data/repository";
 import { posterPagePath } from "@/lib/poster/poster";
 import { monthPagePath, monthPagesOf, seasonPagePath } from "@/lib/schedule/season";
 import { GRADES } from "@/lib/data/types";
 import { SITE } from "@/lib/site";
+import { reportPagePath } from "@/lib/stats/report";
 import { RANKING_TOPICS } from "@/lib/stats/topics";
 
 // 정적 내보내기(output: "export")에서 빌드 때 파일로 만든다
@@ -21,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
     { url: SITE.url, lastModified, changeFrequency: "daily", priority: 1 },
     { url: `${SITE.url}/ranking`, lastModified, changeFrequency: "monthly", priority: 0.8 },
+    ...[getStatsReport()].flatMap((report) => (report ? [{ url: `${SITE.url}${reportPagePath(report.year)}`, lastModified, changeFrequency: "yearly" as const, priority: 0.7 }] : [])),
     ...RANKING_TOPICS.map((topic) => ({ url: `${SITE.url}/ranking/${topic.slug}`, lastModified, changeFrequency: "monthly" as const, priority: 0.8 })),
     { url: `${SITE.url}/exams`, lastModified, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE.url}/tools/written-exemption`, lastModified, changeFrequency: "monthly", priority: 0.6 },
