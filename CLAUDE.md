@@ -85,6 +85,9 @@ docs/API.md         API 실제 동작 기록
 - 종목 머리 버튼: 즐겨찾기(주 버튼) → 공유 메뉴(카카오톡·다른 앱/링크 복사, `ExamShareMenu`) → 더보기 메뉴(비교에 담기, `ExamMoreMenu`). 메뉴는 `common/Popover`.
 - 통계 리포트(`/report/[year]`, 이미지 `/report/[year]/card.png`, `lib/stats/report.ts`): `displayYear` 한 해만. 전체 합계(전년 대비), 응시자 증감 TOP 10(전년 응시 1,000명 이상), 결시율 TOP 10(접수 1,000명 이상, (접수−응시)÷접수). 인원 기준은 응시자 순위와 같음(필기, 없으면 실기). 순위 페이지에서 연결.
 - 기관 키트(`/kit`)와 종목 위젯(`/embed/[slug]`, `lib/embed/widget.ts`): 위젯은 스크립트 없는 정적 HTML(iframe), 빌드 날짜 기준 끝나지 않은 회차 최대 4개. 확장자가 없어 형식은 `public/_headers`. 전 종목이라 파일 613개가 늘어남(빌드 전체 약 12,000개, 무료 한도 20,000개는 `check:free-tier`가 검사). 기관 안내 메일은 보내지 않음(문안만 사용자에게).
+- 응시자격 자가진단(`/tools/eligibility`, `lib/eligibility`): 「국가기술자격법 시행령」 별표 4의2 <2022.2.17 개정> 조항을 그대로 옮김(사용자 승인 2026-12-11). "동일 및 유사 직무분야"·"관련학과"는 판정하지 않고 "큐넷에서 확인할 것"으로 넘김. 결과는 응시 가능(확인할 것 없는 조항) / 조건부 / 해당 조항 없음(가장 가까운 길: 경력·자격만 제안) 세 가지, 불가라고 단정하지 않음. 별표가 개정되면 `rules.ts`와 기준 문구를 고칠 것. 종목 페이지(산업기사 이상)에서 `?grade=`로 연결.
+- 내 자격증 기록(`/my/certificates`, `lib/certificates`, noindex): 딴 자격증(종목·연도)을 localStorage(`cert-exam-schedule:certificates:v1`)에만 저장. 다음 단계는 응시자격 규칙표(`eligibility/rules.ts`)에서 가진 최고 등급을 직접 드는 조항만 보여 줌. 공유 카드는 브라우저 캔버스(`share/canvas.ts` 공통, 대화상자는 `common/CardImageButton`).
+- 시험 전날 체크리스트(`/tools/exam-checklist`, `lib/checklist/examDay.ts`): 국가기술자격 공통 규정만(신분증·허용 공학용계산기·검은색 필기구·입실 시간·작업형 시험장 위치, 큐넷 시행계획 공고 근거). 종목별 준비물은 공식 안내가 있을 때만. 체크 상태는 저장하지 않음. 국가기술자격 종목 페이지 다음 일정이 7일 안의 시험이면 카드에서 연결(`ScheduleEvent.kind`).
 - 큰 글씨 보기(상단 바·사이드바 '가' 버튼, `lib/ui/textSize`): 본문 `main`만 `zoom: 1.15`(글자 크기가 px 값이 많아 루트 글꼴 크기로는 안 커짐). 저장값은 layout `<head>` 인라인 스크립트가 첫 화면 전에 html `data-text-size`로 적용(html에 suppressHydrationWarning).
 - 연간 응시 계획표(`/my/plan`): 내 종목 일정 표 한 장, 브라우저 인쇄로 PDF. 인쇄할 땐 틀(사이드바·탭바 등)을 `print:hidden`으로 숨김. 개인 페이지라 noindex.
 - 데이터 확인 시각: 스냅샷 `checkedAt`(변경 없어도 매일 확인 성공 시 갱신) → 메인 배지·데이터 상태 카드. 기록이 없으면 `refreshedAt`.

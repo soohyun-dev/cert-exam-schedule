@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fittingFontSize } from "./ddayCard";
+import { fittingFontSize } from "./canvas";
 
 describe("공유 카드 글자 크기", () => {
   const measure = (characters: number) => (size: number) => size * characters;
