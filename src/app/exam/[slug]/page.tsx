@@ -27,6 +27,7 @@ import {
   examPagePath,
   getCalendarEvents,
   getDisqualifications,
+  getRegionCounts,
   getExamSchedule,
   getQualificationStats,
   getQualificationBySlug,
@@ -189,7 +190,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
           </div>
           <ExamPlanner slug={qualification.slug} qualificationName={qualification.name} rounds={clientRounds} />
           {isTechnical && <ExemptionCalculator qualificationName={qualification.name} rounds={clientRounds} />}
-          {stats && <StatsSection name={qualification.name} stats={stats} />}
+          {stats && <StatsSection name={qualification.name} stats={stats} regions={getRegionCounts(qualification.jmCd, stats.year)} />}
           {disqualifications && <ExamDisqualifications name={qualification.name} {...disqualifications} />}
           <RelatedQualifications current={qualification} related={getRelatedQualifications(qualification)} />
           <ExamFaq name={qualification.name} faqs={faqs} />

@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "snapshot": "tsx --env-file-if-exists=.env.local scripts/refresh-snapshot.ts",
     "stats": "tsx --env-file-if-exists=.env.local scripts/refresh-stats.ts",
+    "regions": "tsx --env-file-if-exists=.env.local scripts/refresh-regions.ts",
     "disqualifications": "tsx --env-file-if-exists=.env.local scripts/refresh-disqualifications.ts",
     "check:free-tier": "tsx scripts/check-cloudflare-limits.ts"
   },

@@ -1,3 +1,4 @@
+import { parseRegionsSnapshot, type RegionCounts, type RegionsSnapshot } from "../regions/regions";
 import { registrationOpenings, type RegistrationOpening } from "../registration/opening";
 import { parseDisqualificationsSnapshot, type DisqualificationsSnapshot } from "./disqualifications";
 import { existsSync, readFileSync } from "node:fs";
@@ -229,6 +230,16 @@ const DISQUALIFICATIONS_PATH = path.join(process.cwd(), "data", "disqualificatio
 const loadDisqualifications = cache((): DisqualificationsSnapshot | null =>
   existsSync(DISQUALIFICATIONS_PATH) ? parseDisqualificationsSnapshot(readFileSync(DISQUALIFICATIONS_PATH, "utf8")) : null,
 );
+
+const REGIONS_PATH = path.join(process.cwd(), "data", "regions.json");
+const loadRegions = cache((): RegionsSnapshot | null => (existsSync(REGIONS_PATH) ? parseRegionsSnapshot(readFileSync(REGIONS_PATH, "utf8")) : null));
+
+/** 종목의 거주지별 접수자 (응시자 통계와 같은 해일 때만: 해가 다르면 화면에서 섞여 보이므로 숨김) */
+export function getRegionCounts(jmCd: string, statsYear: number): { year: number; counts: RegionCounts } | null {
+  const snapshot = loadRegions();
+  const counts = snapshot?.items[jmCd];
+  return snapshot && counts && snapshot.year === statsYear ? { year: snapshot.year, counts } : null;
+}
 
 /** 종목의 결격사유와 받은 시각. API가 종목코드 없이 이름으로만 주므로 이름으로 찾는다 */
 export function getDisqualifications(qualificationName: string): { reasons: string[]; fetchedAt: string } | null {

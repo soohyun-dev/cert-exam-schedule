@@ -1,3 +1,4 @@
+import { parseResidenceXml } from "../regions/regions";
 import { parseDisqualificationXml, type Disqualifications } from "./disqualifications";
 import { fetchText, type FetchLike } from "../http/fetchText";
 import { createRateLimiter, type RateLimiter } from "../http/rateLimiter";
@@ -11,6 +12,9 @@ import type { ExamRound, Qualification, QualificationCategory } from "./types";
 const SCHEDULE_URL = "https://apis.data.go.kr/B490007/qualExamSchd/getQualExamSchdList";
 const QUALIFICATION_LIST_URL = "http://openapi.q-net.or.kr/api/service/rest/InquiryListNationalQualifcationSVC/getList";
 const DISQUALIFICATION_URL = "http://openapi.q-net.or.kr/api/service/rest/InquiryJmcdInfoSVC/getDisqList";
+const RESIDENCE_URL = "http://openapi.q-net.or.kr/api/service/rest/InquiryExameeAbdSVC/getList";
+/** 거주지별 접수 API가 받는 한 페이지 최대 행 수 (실측 1,000행까지 옴) */
+export const RESIDENCE_PAGE_SIZE = 1000;
 const STAT_URLS: Record<ExamKind, string> = {
   written: "http://openapi.q-net.or.kr/api/service/rest/InquiryStatSVC/getEventYearPiList",
   practical: "http://openapi.q-net.or.kr/api/service/rest/InquiryStatSVC/getEventYearSiList",
@@ -136,6 +140,19 @@ export async function fetchDisqualifications(options: ApiOptions = {}): Promise<
   const query = new URLSearchParams({ serviceKey: resolveApiKey(options.apiKey) });
   const { text, fetchedAt } = await get(`${DISQUALIFICATION_URL}?${query}`, options);
   return { data: parseDisqualificationXml(text), fetchedAt };
+}
+
+/** 거주지별 접수자 한 페이지 (기준년도·등급코드) */
+export async function fetchResidencePage(params: { baseYear: number; gradeCode: string; pageNo: number }, options: ApiOptions = {}) {
+  const query = new URLSearchParams({
+    serviceKey: resolveApiKey(options.apiKey),
+    baseYY: String(params.baseYear),
+    grdCd: params.gradeCode,
+    numOfRows: String(RESIDENCE_PAGE_SIZE),
+    pageNo: String(params.pageNo),
+  });
+  const { text } = await get(`${RESIDENCE_URL}?${query}`, options);
+  return parseResidenceXml(text);
 }
 
 export function oldest(isoTimes: string[]): string {

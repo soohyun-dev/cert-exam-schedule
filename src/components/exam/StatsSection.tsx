@@ -9,9 +9,11 @@ import type { YearCounts } from "@/lib/stats/types";
 import { ChangeText } from "@/components/ranking/ChangeText";
 import { buildTrend } from "@/lib/stats/trend";
 import { TrendCharts } from "./TrendCharts";
+import { RegionCountsCard } from "./RegionCountsCard";
+import type { RegionCounts } from "@/lib/regions/regions";
 
 /** 종목 상세: 작년 응시 현황, 응시자 순위, 최근 5년 추이 */
-export function StatsSection({ name, stats }: { name: string; stats: QualificationStats }) {
+export function StatsSection({ name, stats, regions }: { name: string; stats: QualificationStats; regions: { year: number; counts: RegionCounts } | null }) {
   const previous = stats.history.find((h) => h.year === stats.year - 1);
   return (
     <section id={EXAM_SECTION_IDS.stats} className={`space-y-4 ${SECTION_SCROLL_MARGIN}`} aria-labelledby="stats-heading">
@@ -39,6 +41,8 @@ export function StatsSection({ name, stats }: { name: string; stats: Qualificati
         <StatCard label="필기" counts={stats.written} previous={previous?.written ?? null} />
         <StatCard label="실기" counts={stats.practical} previous={previous?.practical ?? null} />
       </div>
+
+      {regions && <RegionCountsCard year={regions.year} counts={regions.counts} />}
 
       {stats.history.length > 1 && (
         <>

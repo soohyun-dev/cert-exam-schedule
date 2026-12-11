@@ -193,3 +193,10 @@ test("섹션 칩은 그 종목에 있는 섹션만 (국가전문자격은 필기
   await expect(nav.getByRole("link", { name: "필기 면제" })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "응시 현황" })).toHaveCount(0);
 });
+
+test("응시 현황에 작년 거주지별 접수자 상위 지역", async ({ page }) => {
+  await page.goto(ELECTRICAL_ENGINEER);
+  const card = page.getByRole("heading", { name: /거주지별 접수자/ });
+  await expect(card).toBeVisible();
+  await expect(page.getByRole("region", { name: /응시 현황/ }).getByRole("listitem").filter({ hasText: /서울|경기/ }).first()).toBeVisible();
+});
