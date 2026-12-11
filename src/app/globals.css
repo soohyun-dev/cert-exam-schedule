@@ -46,6 +46,9 @@
   --animate-draw: draw 0.6s cubic-bezier(0.65, 0, 0.35, 1) both;
   --animate-ring: ring 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
   --animate-orbit: orbit 1.4s linear infinite;
+  /* 페이지 이동 막대: 처음엔 빠르게, 끝에 가까울수록 느리게(끝나지 않은 채 90% 근처에서 기다림) */
+  --animate-nav-progress: nav-progress 8s cubic-bezier(0.08, 0.82, 0.17, 1) both;
+  --animate-nav-finish: nav-finish 0.3s ease-out both;
   --animate-menu-in: menu-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-sheet-in: sheet-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-sheet-out: sheet-out 0.2s ease-in both;
@@ -115,6 +118,30 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+
+  @keyframes nav-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(0.92);
+    }
+  }
+
+  @keyframes nav-finish {
+    from {
+      transform: scaleX(0.92);
+      opacity: 1;
+    }
+    60% {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+    to {
+      transform: scaleX(1);
+      opacity: 0;
     }
   }
 

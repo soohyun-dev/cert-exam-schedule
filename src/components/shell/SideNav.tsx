@@ -4,6 +4,7 @@ import Link from "@/components/common/Link";
 import { usePathname } from "next/navigation";
 import { useFavorites } from "@/lib/favorites/useFavorites";
 import { NavIcon } from "./NavIcon";
+import { NavPendingHint } from "./NavPendingHint";
 import { SIDEBAR_ID } from "./sidebarId";
 import { useMobileSidebar } from "./useMobileSidebar";
 import { isActiveNav, NAV_ITEMS } from "./navItems";
@@ -24,7 +25,10 @@ export function SideNav() {
                 isActive ? "bg-brand-soft text-brand-strong" : "text-sub hover:bg-canvas hover:text-ink"
               }`}
             >
-              <NavIcon name={item.icon} />
+              <span className="relative flex">
+                <NavIcon name={item.icon} />
+                <NavPendingHint />
+              </span>
               {item.label}
             </Link>
           </li>
@@ -55,7 +59,10 @@ export function BottomTabBar() {
           return (
             <li key={item.href} className="flex-1">
               <Link href={item.href} aria-current={isActive ? "page" : undefined} className={`${TAB} ${isActive ? "text-brand-strong" : "text-sub"}`}>
-                <NavIcon name={item.icon} className="h-6 w-6" />
+                <span className="relative flex">
+                  <NavIcon name={item.icon} className="h-6 w-6" />
+                  <NavPendingHint />
+                </span>
                 {item.shortLabel}
               </Link>
             </li>
