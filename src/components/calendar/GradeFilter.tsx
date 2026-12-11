@@ -13,11 +13,13 @@ export function GradeFilter({ value, onChange, grades = GRADES }: GradeFilterPro
     ...grades.map((g) => ({ label: g, grade: g })),
   ];
   return (
-    // 모바일은 한 줄 가로 스크롤(본문 여백까지 끝까지 밀어 잘린 느낌을 줄임), sm 이상은 줄바꿈
+    // 모바일은 한 줄 가로 스크롤(본문 여백까지 끝까지 밀어 잘린 느낌을 줄임), sm 이상은 줄바꿈.
+    // 가로 스크롤 영역은 세로로도 잘라내므로 칩 테두리(그림자)가 잘리지 않게 위아래 여백을 두고 같은 만큼 바깥 여백을 당겨 높이는 그대로
+
     <div
       role="group"
       aria-label="등급 필터"
-      className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+      className="-mx-5 -my-1 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
     >
       {options.map(({ label, grade }) => {
         const isSelected = value === grade;
