@@ -14,7 +14,8 @@ export function StatsSection({ name, stats }: { name: string; stats: Qualificati
   const previous = stats.history.find((h) => h.year === stats.year - 1);
   return (
     <section className="space-y-4" aria-labelledby="stats-heading">
-      <div className="flex items-baseline justify-between gap-2">
+      {/* 좁은 화면은 제목 아래로 순위 링크를 내려 제목이 두 줄로 찌그러지지 않게 */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
         <h2 id="stats-heading" className="text-lg font-bold">
           {stats.year}년 응시 현황
         </h2>

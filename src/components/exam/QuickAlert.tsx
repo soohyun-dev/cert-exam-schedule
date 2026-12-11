@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { disableAppAlerts, enableAppAlerts, isAndroid, isAppAlertSupported, isInstalledApp, isIos, type EnableResult } from "@/lib/alerts/appAlerts";
+import { enableAppAlerts, isAndroid, isAppAlertSupported, isInstalledApp, isIos, type EnableResult } from "@/lib/alerts/appAlerts";
+import { alertSummaryOf } from "@/lib/alerts/alertSummary";
 import { useAlertSubscriptions } from "@/lib/alerts/useAlertSubscriptions";
 import { feedPathOf } from "@/lib/calendar/feeds";
 import type { ExamRound } from "@/lib/data/types";
@@ -57,7 +58,7 @@ export function QuickAlert({ slug, qualificationName, rounds }: QuickAlertProps)
     <div className="space-y-3">
       <p className="text-sm text-sub">
         {target
-          ? `${roundTitleOf(target.year, target.round)} 원서접수 시작·마감, 시험 전날, 합격발표 날 아침에 알려 드려요.`
+          ? `${roundTitleOf(target.year, target.round)} ${alertSummaryOf(target, today)}`
           : "다음 일정이 공고되면 자동으로 들어와요. 미리 받아 두세요."}
       </p>
       {device === "ios" && <IosActions feedPath={feedPath} />}
@@ -110,10 +111,7 @@ function AppAlertToggle({ subscription }: { subscription: { slug: string; name: 
     setFailure(null);
     subscribe(subscription);
   };
-  const turnOff = () => {
-    unsubscribe(subscription.slug);
-    if (subscriptions.length <= 1) disableAppAlerts();
-  };
+  const turnOff = () => unsubscribe(subscription.slug);
 
   return (
     <>

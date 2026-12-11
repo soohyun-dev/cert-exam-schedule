@@ -12,6 +12,7 @@ import { useFavorites } from "@/lib/favorites/useFavorites";
 import { formatDday, formatShortDate } from "@/lib/schedule/date";
 import { getNextEvent } from "@/lib/schedule/status";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
+import { AlertSubscriptionList } from "./AlertSubscriptionList";
 import { FavoritesCalendarButton } from "./FavoritesCalendarButton";
 import { StarIcon } from "./StarIcon";
 
@@ -61,6 +62,7 @@ export function MyExams({ today }: { today: IsoDate }) {
           ))}
         </ul>
       )}
+      <AlertSubscriptionList />
       {favorites.length > 0 && <InstallPrompt />}
     </section>
   );

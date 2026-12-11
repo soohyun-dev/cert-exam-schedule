@@ -122,8 +122,8 @@ function RankingRow({ rank, entry, barRatio }: { rank: number; entry: RankingEnt
           {entry.grade}
           <span className="lg:hidden">
             {" "}
-            · 필기 합격률 {formatRate(entry.writtenPassRate)} · 최종{" "}
-            {formatRate(entry.practicalPassRate)}
+            · <span className="whitespace-nowrap">필기 합격률 {formatRate(entry.writtenPassRate)}</span> ·{" "}
+            <span className="whitespace-nowrap">최종 {formatRate(entry.practicalPassRate)}</span>
           </span>
         </p>
       </div>

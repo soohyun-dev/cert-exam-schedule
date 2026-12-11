@@ -32,3 +32,19 @@ test.describe("즐겨찾기 (내 종목)", () => {
     await expect(page.getByRole("main").getByRole("region", { name: /^내 종목/ })).toBeVisible();
   });
 });
+
+test("휴대폰 알림 받는 시험은 내 종목에서 보고 끌 수 있다", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    localStorage.setItem("cert-exam-schedule:alerts:v1", JSON.stringify([{ slug: "전기기사", name: "전기기사", roundKey: "2026-2" }]));
+  });
+  await page.goto("/");
+  const list = page.getByRole("region", { name: /휴대폰 알림 받는 시험/ });
+  await expect(list.getByRole("link", { name: /전기기사 · 2026년 제2회/ })).toBeVisible();
+
+  await list.getByRole("button", { name: "끄기" }).click();
+  await expect(list).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("region", { name: /휴대폰 알림 받는 시험/ })).toHaveCount(0);
+});
