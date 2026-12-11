@@ -1,3 +1,4 @@
+import { PRACTICAL_ONLY_ROUND } from "../schedule/roundName";
 import { toArray } from "../utils/array";
 import { ApiError, throwIfGatewayError, throwIfNotOk } from "./errors";
 import type { ExamRound, ExamStage, QualificationCategory } from "./types";
@@ -160,10 +161,15 @@ function toProfessionalRound(rows: RawScheduleItem[]): ExamRound {
   };
 }
 
-/** 연도 → 첫 일정 날짜 → 회차 순 */
-function compareRounds(a: ExamRound, b: ExamRound): number {
-  return a.year - b.year || firstDateOf(a).localeCompare(firstDateOf(b)) || a.round - b.round;
+/**
+ * 연도 → 정기 회차 먼저(실기 단독 회차는 맨 뒤) → 첫 일정 날짜 → 회차 순.
+ * 실기 단독 회차는 일부 수험생만 보므로 정기 회차 사이에 끼우지 않는다(사용자 결정 2026-12-11).
+ */
+export function compareRounds(a: ExamRound, b: ExamRound): number {
+  return a.year - b.year || Number(isPracticalOnly(a)) - Number(isPracticalOnly(b)) || firstDateOf(a).localeCompare(firstDateOf(b)) || a.round - b.round;
 }
+
+const isPracticalOnly = (round: ExamRound) => round.round === PRACTICAL_ONLY_ROUND;
 
 function firstDateOf(r: ExamRound): string {
   return r.writtenReg?.start ?? r.writtenExam?.start ?? r.practicalReg?.start ?? r.practicalExam?.start ?? NO_DATE;

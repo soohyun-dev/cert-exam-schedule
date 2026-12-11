@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import Link from "@/components/common/Link";
 import { QuickAlert } from "@/components/exam/QuickAlert";
 import type { ExamRound, IsoDate, Period } from "@/lib/data/types";
@@ -9,6 +10,12 @@ import { formatDday, formatShortDate, formatShortPeriod } from "@/lib/schedule/d
 import { roundTitleOf } from "@/lib/schedule/roundName";
 import type { SearchItem } from "@/lib/search/searchQualifications";
 import { SITE } from "@/lib/site";
+
+/** 결과 조각이 순서대로 올라오게 (globals.css의 .stagger) */
+const staggerStyle = (index: number) => ({ "--i": index }) as CSSProperties;
+/** 타임라인 점은 선이 그어지는 속도에 맞춰 하나씩 */
+const DOT_DELAY_MS = 140;
+const TIMELINE_START_MS = 260;
 
 interface FinderResultProps {
   item: SearchItem;
@@ -28,7 +35,8 @@ export function FinderResult({ item, rounds, today, answers, onRestart }: Finder
 
   return (
     <section className="space-y-4">
-      <div className="mb-2">
+      <div className="stagger mb-2" style={staggerStyle(0)}>
+        {pick && <SuccessMark />}
         <p className="text-[13px] font-semibold text-brand-strong">{item.name}</p>
         <h2 className="mt-1 text-[24px] leading-snug font-bold tracking-tight">{pick ? "이 회차를 추천해요" : "준비 기간 안에 볼 회차가 없어요"}</h2>
         <p className="mt-2 text-[15px] text-sub">
@@ -36,10 +44,12 @@ export function FinderResult({ item, rounds, today, answers, onRestart }: Finder
         </p>
       </div>
 
-      {pick ? <PickCard item={item} rounds={rounds} pick={pick} /> : <NoPick examPath={examPath} hasAlternatives={alternatives.length > 0} />}
+      <div className="stagger" style={staggerStyle(1)}>
+        {pick ? <PickCard item={item} rounds={rounds} pick={pick} /> : <NoPick examPath={examPath} hasAlternatives={alternatives.length > 0} />}
+      </div>
 
       {alternatives.length > 0 && (
-        <div className="rounded-card bg-white p-5">
+        <div className="stagger rounded-card bg-white p-5" style={staggerStyle(4)}>
           <p className="mb-2 text-[13px] font-semibold text-sub">{pick ? "이 회차가 어렵다면" : "가장 늦게 볼 수 있는 회차"}</p>
           <ul className="divide-y divide-line">
             {alternatives.map((alternative) => (
@@ -52,7 +62,7 @@ export function FinderResult({ item, rounds, today, answers, onRestart }: Finder
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-3 px-1 pt-2 text-sm">
+      <div className="stagger flex items-center justify-between gap-3 px-1 pt-2 text-sm" style={staggerStyle(5)}>
         <button type="button" onClick={onRestart} className="press rounded-full px-3 py-2 font-semibold text-sub hover:bg-white hover:text-ink">
           처음부터 다시
         </button>
@@ -76,11 +86,12 @@ function PickCard({ item, rounds, pick }: { item: SearchItem; rounds: ExamRound[
         <StatusPill pick={pick} />
       </div>
 
-      <ol className="relative space-y-4 border-l-2 border-line pl-5">
-        <TimelineItem label={`${pick.stage.label} 원서접수`} period={pick.registration} isHighlighted={isOpen} />
-        <TimelineItem label={pick.stage.examLabel} period={pick.exam} isHighlighted={!isOpen} />
-        {pick.stage.pass && <TimelineItem label={pick.stage.passLabel} period={{ start: pick.stage.pass, end: pick.stage.pass }} />}
-        {pick.laterStages.map((stage) => stage.exam && <TimelineItem key={stage.label} label={stage.examLabel} period={stage.exam} />)}
+      <ol className="relative space-y-4 pl-5">
+        {/* 위에서 아래로 그어지는 선 */}
+        <span aria-hidden className="absolute top-1 bottom-1 left-0 w-0.5 origin-top animate-grow-down rounded-full bg-line" style={{ animationDelay: `${TIMELINE_START_MS}ms` }} />
+        {timelineOf(pick).map((entry, index) => (
+          <TimelineItem key={entry.label} {...entry} order={index} />
+        ))}
       </ol>
 
       {isOpen ? (
@@ -106,19 +117,57 @@ function PickCard({ item, rounds, pick }: { item: SearchItem; rounds: ExamRound[
 }
 
 function StatusPill({ pick }: { pick: RoundPick }) {
+  const POP = "num relative shrink-0 animate-pop rounded-full px-3 py-1 text-[13px] font-bold";
   if (pick.status.kind === "open") {
-    return <span className="num shrink-0 rounded-full bg-brand-soft px-3 py-1 text-[13px] font-bold text-brand-strong">접수 중 · 마감 {formatDday(pick.status.daysLeft)}</span>;
+    return (
+      <span className={`${POP} bg-brand-soft text-brand-strong`}>
+        {/* 접수 중일 땐 살아 있는 점이 깜빡인다 */}
+        <span className="live-dot mr-1.5 align-middle" aria-hidden />
+        접수 중 · 마감 {formatDday(pick.status.daysLeft)}
+      </span>
+    );
   }
-  return <span className="num shrink-0 rounded-full bg-info-soft px-3 py-1 text-[13px] font-bold text-info">접수 {formatDday(pick.status.daysUntil)}</span>;
+  return <span className={`${POP} bg-info-soft text-info`}>접수 {formatDday(pick.status.daysUntil)}</span>;
 }
 
-function TimelineItem({ label, period, isHighlighted = false }: { label: string; period: Period; isHighlighted?: boolean }) {
+interface TimelineEntry {
+  label: string;
+  period: Period;
+  isHighlighted?: boolean;
+}
+
+function timelineOf(pick: RoundPick): TimelineEntry[] {
+  const isOpen = pick.status.kind === "open";
+  return [
+    { label: `${pick.stage.label} 원서접수`, period: pick.registration, isHighlighted: isOpen },
+    { label: pick.stage.examLabel, period: pick.exam, isHighlighted: !isOpen },
+    ...(pick.stage.pass ? [{ label: pick.stage.passLabel, period: { start: pick.stage.pass, end: pick.stage.pass } }] : []),
+    ...pick.laterStages.flatMap((stage) => (stage.exam ? [{ label: stage.examLabel, period: stage.exam }] : [])),
+  ];
+}
+
+function TimelineItem({ label, period, isHighlighted = false, order }: TimelineEntry & { order: number }) {
+  const delay = TIMELINE_START_MS + order * DOT_DELAY_MS;
   return (
-    <li className="relative">
-      <span className={`absolute top-1.5 -left-[27px] h-3 w-3 rounded-full ring-4 ring-white ${isHighlighted ? "bg-brand" : "bg-line"}`} aria-hidden />
+    <li className="relative animate-fade-up" style={{ animationDelay: `${delay}ms` }}>
+      <span className="absolute top-1.5 -left-[25px] flex h-3 w-3 items-center justify-center" aria-hidden>
+        {isHighlighted && <span className="absolute inset-0 animate-ring rounded-full bg-brand/40" style={{ animationDelay: `${delay + 300}ms` }} />}
+        <span className={`relative h-3 w-3 animate-pop rounded-full ring-4 ring-white ${isHighlighted ? "bg-brand" : "bg-line"}`} style={{ animationDelay: `${delay}ms` }} />
+      </span>
       <p className={`text-[13px] ${isHighlighted ? "font-semibold text-brand-strong" : "text-sub"}`}>{label}</p>
       <p className="num font-semibold">{formatShortPeriod(period)}</p>
     </li>
+  );
+}
+
+/** 찾았다는 표시: 원이 튀어나오고 체크가 그어진다 */
+function SuccessMark() {
+  return (
+    <span className="mb-3 flex h-11 w-11 animate-pop items-center justify-center rounded-full bg-brand text-white shadow-[0_8px_24px_rgba(13,138,95,0.35)]" aria-hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 [--dash:24] [stroke-dasharray:24] animate-draw [animation-delay:0.2s]">
+        <path d="m5 12.5 4.5 4.5L19 7.5" />
+      </svg>
+    </span>
   );
 }
 
