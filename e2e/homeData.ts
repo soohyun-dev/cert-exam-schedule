@@ -10,6 +10,7 @@ import { lastDateOf } from "../src/lib/schedule/round";
 const INFORMATION_ENGINEER = "1320";
 
 interface Snapshot {
+  qualifications: { jmCd: string; name: string; slug: string }[];
   schedules: Record<string, Record<string, { rounds: ExamRound[] }>>;
 }
 
@@ -27,4 +28,20 @@ export async function firstUpcomingOpening() {
   const now = new Date();
   const today = toSeoulDate(now);
   return getRegistrationOpenings(now.getFullYear(), today).find((opening) => opening.start > today) ?? null;
+}
+
+/**
+ * 빌드 날 기준 아직 끝나지 않은 일정이 있는 종목 (종목 페이지의 '구글 캘린더에 하나씩 추가'는 그런 일정만 보여 줌).
+ * 전기기사를 먼저 보고, 연말처럼 다 끝났으면 다른 종목. 없으면 null
+ */
+export function examWithUpcomingSchedule(preferredJmCd = "1150"): { name: string; slug: string } | null {
+  const snapshot: Snapshot = JSON.parse(readFileSync("data/snapshot.json", "utf8"));
+  const today = toSeoulDate(new Date());
+  const hasUpcoming = (jmCd: string) =>
+    Object.values(snapshot.schedules[jmCd] ?? {})
+      .flatMap((entry) => entry.rounds)
+      .some((round) => (lastDateOf(round) ?? "") >= today);
+  const preferred = snapshot.qualifications.find((q) => q.jmCd === preferredJmCd);
+  if (preferred && hasUpcoming(preferred.jmCd)) return preferred;
+  return snapshot.qualifications.find((q) => hasUpcoming(q.jmCd)) ?? null;
 }
