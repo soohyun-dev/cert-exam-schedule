@@ -36,6 +36,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: applyTextSizeScript }} />
         <FontStylesheet />
+        {/* 검색엔진이 찾는 기본 아이콘(app/favicon.ico/route.ts). 파일 기반 /icon 링크는 그대로 두고 하나 더 단다 */}
+        <link rel="icon" href="/favicon.ico" sizes="any" />
       </head>
       <body>
         <AppShell>{children}</AppShell>
