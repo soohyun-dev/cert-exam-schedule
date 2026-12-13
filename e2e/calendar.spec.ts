@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { examWithUpcomingSchedule } from "./homeData";
 
 const SLUG = encodeURIComponent("전기기사");
 
@@ -73,16 +74,19 @@ test.describe("회차·시험 직접 골라 구독 – 전기기사", () => {
       expect(response.headers()["content-type"]).toContain("text/calendar");
     }
   });
+});
 
-  test("구글 캘린더 하나씩 추가: 링크가 일정 템플릿을 연다", async ({ page }) => {
-    await page.getByText("구글 캘린더에 하나씩 추가").click();
-    const first = page.getByRole("link", { name: "+ 추가" }).first();
-    const href = await first.getAttribute("href");
-    const url = new URL(href!);
-    expect(url.hostname).toBe("calendar.google.com");
-    expect(url.searchParams.get("action")).toBe("TEMPLATE");
-    expect(url.searchParams.get("text")).toContain("[전기기사]");
-  });
+// 빌드 날 이후 일정만 보여 주므로 날짜를 하드코딩하지 않고 스냅샷에서 남은 일정이 있는 종목을 고른다
+test("구글 캘린더 하나씩 추가: 링크가 일정 템플릿을 연다", async ({ page }) => {
+  const exam = examWithUpcomingSchedule();
+  test.skip(!exam, "빌드 날 이후 일정이 있는 종목이 없음");
+  await page.goto(`/exam/${encodeURIComponent(exam!.slug)}`);
+  await page.getByText("구글 캘린더에 하나씩 추가").click();
+  const href = await page.getByRole("link", { name: "+ 추가" }).first().getAttribute("href");
+  const url = new URL(href!);
+  expect(url.hostname).toBe("calendar.google.com");
+  expect(url.searchParams.get("action")).toBe("TEMPLATE");
+  expect(url.searchParams.get("text")).toContain(`[${exam!.name}]`);
 });
 
 test("고를 회차가 없으면 공고되면 들어오는 종목 전체 구독을 안내한다", async ({ page }) => {

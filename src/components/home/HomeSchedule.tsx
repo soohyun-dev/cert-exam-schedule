@@ -87,12 +87,12 @@ function openCards(items: GroupWindow<RegistrationKind>[]) {
   ));
 }
 
-/** 접수 중: 이번 주(일요일까지) 마감을 먼저 따로 묶는다 */
+/** 접수 중: 이번 주(일요일까지) 마감을 먼저 따로 묶고, 나머지는 "마감까지 여유"("다음 주 이후"는 다음 주쯤 마감으로 읽혀 바꿈) */
 function openSubgroups(items: GroupWindow<RegistrationKind>[], today: IsoDate): HomeSubgroup[] {
   const { thisWeek, later } = splitOpenByWeek(items, today);
   return [
     { key: "this-week", label: "이번 주 마감", dotClass: "bg-bad", items: openCards(thisWeek) },
-    { key: "later", label: "다음 주 이후 마감", dotClass: "bg-brand", items: openCards(later) },
+    { key: "later", label: "마감까지 여유", dotClass: "bg-brand", items: openCards(later) },
   ];
 }
 

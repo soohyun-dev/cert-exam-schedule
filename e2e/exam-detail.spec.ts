@@ -17,8 +17,9 @@ test.describe("종목 상세 – 전기기사", () => {
   test("실제 데이터로 2026년 회차별 일정을 보여준다", async ({ page }) => {
     await openAt(page, ELECTRICAL_ENGINEER, "2026-12-08T12:00:00");
 
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("전기기사 시험일정 2026");
-    await expect(page).toHaveTitle(/전기기사 시험일정 2026/);
+    // 제목 연도는 빌드 날 기준(seo/searchYear): 2026 회차가 다 끝나면 "2027 예상·2026"
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^전기기사 시험일정 (2026|2027 예상·2026)$/);
+    await expect(page).toHaveTitle(/전기기사 시험일정 (2026|2027 예상·2026)/);
     await expect(page.getByText("1.12(월) ~ 1.15(목)").filter({ visible: true }).first()).toBeVisible();
     await expect(page.getByText("마지막 갱신:")).toBeVisible();
     await expect(page.getByRole("link", { name: /큐넷에서 공고 원문 보기/ })).toBeVisible();
