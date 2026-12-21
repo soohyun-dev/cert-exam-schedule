@@ -69,7 +69,7 @@ describe("국가전문자격 일정 계산 (공인노무사 2026 제35회)", () 
     const events = toCalendarEvents({ jmCd: "9500", name: "공인노무사" }, [labor], { pageUrl: "https://example.com" });
     expect(events[0]).toMatchObject({
       uid: "9500-2026-35-stage1-reg@cert-exam-schedule",
-      title: "[공인노무사] 2026년 제35회 1차 원서접수",
+      title: "[공인노무사] 2026년 제35회 1차 원서접수 시작",
     });
   });
 });

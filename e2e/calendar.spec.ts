@@ -66,7 +66,7 @@ test.describe("회차·시험 직접 골라 구독 – 전기기사", () => {
     expect(download.suggestedFilename()).toBe("전기기사-2026년 제1회-시험일정.ics");
     const ics = await textOf(download);
     expect(ics).toContain("BEGIN:VCALENDAR");
-    expect(ics.match(/BEGIN:VEVENT/g)?.length).toBe(7);
+    expect(ics.match(/BEGIN:VEVENT/g)?.length).toBe(12); // 기간 일정 5개는 시작·마지막 날 2건씩 + 발표 2건
     expect(ics).toContain("X-EXAMMOA-STAGE:필기");
     expect(ics).toContain("X-EXAMMOA-STAGE:실기");
   });

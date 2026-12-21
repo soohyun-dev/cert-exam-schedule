@@ -13,7 +13,7 @@ describe("앱 알림 목록", () => {
     const items = alertItemsOf(events, "2026-01-01").filter((item) => item.roundKey === "2026-1");
     const dated = items.map(({ date, message }) => `${date} ${message}`);
     expect(dated.slice(0, 2)).toEqual(["2026-01-11 내일 전기기사 필기 원서접수 시작", "2026-01-15 오늘 전기기사 필기 원서접수 마감"]);
-    expect(dated).toContain("2026-01-29 내일 전기기사 필기시험");
+    expect(dated).toContain("2026-01-29 내일 전기기사 필기시험 시작");
   });
 
   it("기준일 전 알림은 뺀다", () => {

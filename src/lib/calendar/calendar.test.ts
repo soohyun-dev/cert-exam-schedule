@@ -13,17 +13,20 @@ const events = toCalendarEvents(ELECTRICAL, rounds, { pageUrl: "https://example.
 const GENERATED_AT = "2026-12-08T11:57:20.658Z";
 
 describe("toCalendarEvents", () => {
-  it("회차마다 접수·추가접수·시험·발표 7건 (전기기사 3회 → 21건)", () => {
-    expect(events).toHaveLength(21);
+  it("기간 일정은 시작일·마지막 날 두 건 (회차마다 접수·추가접수·필기·실기 접수·실기 각 2건 + 발표 2건 = 12건)", () => {
+    expect(events).toHaveLength(36);
   });
 
-  it("제목·기간·고정 UID", () => {
-    expect(events[0]).toMatchObject({
-      uid: "1150-2026-1-written-reg@cert-exam-schedule",
-      title: "[전기기사] 2026년 제1회 필기 원서접수",
-      start: "2026-01-12",
-      end: "2026-01-15",
-    });
+  it("모든 일정은 하루짜리라 달력에 막대로 깔리지 않는다", () => {
+    expect(events.every((event) => event.start === event.end)).toBe(true);
+  });
+
+  it("시작일은 예전 기간 일정 UID를 그대로, 마지막 날은 -end", () => {
+    expect(events.slice(0, 2)).toMatchObject([
+      { uid: "1150-2026-1-written-reg@cert-exam-schedule", title: "[전기기사] 2026년 제1회 필기 원서접수 시작", start: "2026-01-12" },
+      { uid: "1150-2026-1-written-reg-end@cert-exam-schedule", title: "[전기기사] 2026년 제1회 필기 원서접수 마감", start: "2026-01-15" },
+    ]);
+    expect(events.find((e) => e.uid.startsWith("1150-2026-1-practical-exam-end"))).toMatchObject({ title: "[전기기사] 2026년 제1회 실기시험 마지막 날" });
   });
 
   it("발표일은 하루짜리", () => {
@@ -66,8 +69,8 @@ describe("buildIcs", () => {
     expect(ics.replace(/\r\n/g, "")).not.toContain("\n");
   });
 
-  it("종일 일정: DTEND는 마지막 날 다음 날", () => {
-    expect(unfolded).toContain("DTSTART;VALUE=DATE:20260112\r\nDTEND;VALUE=DATE:20260116");
+  it("종일 일정: DTEND는 그날 다음 날", () => {
+    expect(unfolded).toContain("DTSTART;VALUE=DATE:20260112\r\nDTEND;VALUE=DATE:20260113");
   });
 
   it("같은 데이터면 같은 파일 (DTSTAMP = 데이터 갱신 시각)", () => {
@@ -76,7 +79,7 @@ describe("buildIcs", () => {
   });
 
   it("이벤트 수만큼 VEVENT", () => {
-    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(21);
+    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(36);
   });
 
   it("모든 줄이 75옥텟 이하", () => {
@@ -85,9 +88,9 @@ describe("buildIcs", () => {
   });
 
   it("알림: 접수는 시작 전날 9시·마감일 9시, 발표는 당일 9시", () => {
-    const registration = unfolded.split("BEGIN:VEVENT")[1];
-    expect(registration).toContain("BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT15H\r\nDESCRIPTION:내일 전기기사 필기 원서접수 시작\r\nEND:VALARM");
-    expect(registration).toContain("TRIGGER;RELATED=END:-PT15H\r\nDESCRIPTION:오늘 전기기사 필기 원서접수 마감");
+    const [, registrationStart, registrationEnd] = unfolded.split("BEGIN:VEVENT");
+    expect(registrationStart).toContain("BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT15H\r\nDESCRIPTION:내일 전기기사 필기 원서접수 시작\r\nEND:VALARM");
+    expect(registrationEnd).toContain("TRIGGER:PT9H\r\nDESCRIPTION:오늘 전기기사 필기 원서접수 마감");
     expect(unfolded).toContain("TRIGGER:PT9H\r\nDESCRIPTION:오늘 전기기사 최종 합격발표");
   });
 
@@ -122,8 +125,8 @@ describe("googleCalendarUrl", () => {
     const url = new URL(googleCalendarUrl(events[0]));
     expect(url.origin + url.pathname).toBe("https://calendar.google.com/calendar/render");
     expect(url.searchParams.get("action")).toBe("TEMPLATE");
-    expect(url.searchParams.get("text")).toBe("[전기기사] 2026년 제1회 필기 원서접수");
-    expect(url.searchParams.get("dates")).toBe("20260112/20260116");
+    expect(url.searchParams.get("text")).toBe("[전기기사] 2026년 제1회 필기 원서접수 시작");
+    expect(url.searchParams.get("dates")).toBe("20260112/20260113");
     expect(url.searchParams.get("ctz")).toBe("Asia/Seoul");
   });
 });
@@ -136,10 +139,10 @@ describe("외부 파서 호환 (ical.js, Mozilla)", () => {
     const calendar = new ICAL.Component(ICAL.parse(ics));
     const vevents = calendar.getAllSubcomponents("vevent").map((c) => new ICAL.Event(c));
 
-    expect(vevents).toHaveLength(21);
-    expect(vevents[0].summary).toBe("[전기기사] 2026년 제1회 필기 원서접수");
+    expect(vevents).toHaveLength(36);
+    expect(vevents[0].summary).toBe("[전기기사] 2026년 제1회 필기 원서접수 시작");
     expect(vevents[0].startDate.toString()).toBe("2026-01-12");
-    expect(vevents[0].endDate.toString()).toBe("2026-01-16");
+    expect(vevents[0].endDate.toString()).toBe("2026-01-13");
     expect(vevents[0].startDate.isDate).toBe(true);
     expect(vevents[0].description).toContain("큐넷 공고 기준, 참고용");
   });
@@ -164,7 +167,7 @@ describe("구독 범위 피드", () => {
     const picked = eventsInScope(events, { roundKey: "2026-2", stage: "실기" });
     expect(picked.length).toBeGreaterThan(0);
     expect(picked.every((e) => e.roundKey === "2026-2" && e.stage === "실기")).toBe(true);
-    expect(eventsInScope(events, { roundKey: null, stage: null })).toHaveLength(21);
+    expect(eventsInScope(events, { roundKey: null, stage: null })).toHaveLength(36);
   });
 
   it("roundFeedScopes: 회차마다 전체 + 단계별, 회차가 하나여도 만든다", () => {
