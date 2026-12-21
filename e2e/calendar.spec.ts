@@ -3,8 +3,11 @@ import { examWithUpcomingSchedule } from "./homeData";
 
 const SLUG = encodeURIComponent("전기기사");
 
+/** 내년 회차도 공고돼 있으면 회차 이름에 연도가 붙는다("2026년 제1회") */
+const roundOf2026 = (round: string) => new RegExp(`^(2026년 )?${round}$`);
+
 async function pickScope(page: Page, round: string, stage: string) {
-  await page.getByRole("radiogroup", { name: "회차" }).getByRole("radio", { name: round, exact: true }).click();
+  await page.getByRole("radiogroup", { name: "회차" }).getByRole("radio", { name: roundOf2026(round) }).click();
   await page.getByRole("radiogroup", { name: "시험" }).getByRole("radio", { name: stage, exact: true }).click();
 }
 
@@ -30,7 +33,8 @@ test.describe("회차·시험 직접 골라 구독 – 전기기사", () => {
 
   test("회차를 먼저 고르게 하고, '전체 회차' 선택지는 없다", async ({ page }) => {
     const rounds = page.getByRole("radiogroup", { name: "회차" });
-    await expect(rounds.getByRole("radio")).toHaveText(["제1회", "제2회", "제3회"]);
+    const roundNames = await rounds.getByRole("radio").allTextContents();
+    expect(roundNames.slice(0, 3)).toEqual(["제1회", "제2회", "제3회"].map((round) => expect.stringMatching(roundOf2026(round))));
     await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
     await expect(page.getByRole("radiogroup", { name: "시험" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "캘린더 구독" })).toBeDisabled();
@@ -82,7 +86,10 @@ test("구글 캘린더 하나씩 추가: 링크가 일정 템플릿을 연다", 
   test.skip(!exam, "빌드 날 이후 일정이 있는 종목이 없음");
   await page.goto(`/exam/${encodeURIComponent(exam!.slug)}`);
   await page.getByText("구글 캘린더에 하나씩 추가").click();
-  const href = await page.getByRole("link", { name: "+ 추가" }).first().getAttribute("href");
+  // 일정이 담긴 주소는 누르는 순간 채운다(페이지 무게). 새 창을 열지 않게 우클릭 메뉴 신호로 채운다
+  const link = page.getByRole("link", { name: "+ 추가" }).first();
+  await link.dispatchEvent("contextmenu");
+  const href = await link.getAttribute("href");
   const url = new URL(href!);
   expect(url.hostname).toBe("calendar.google.com");
   expect(url.searchParams.get("action")).toBe("TEMPLATE");

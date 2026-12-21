@@ -9,6 +9,10 @@ export interface ScheduleEntry {
   fetchedAt?: string;
   /** 조회에 실패했고 예전 데이터도 없을 때 true ("미공고"와 구분) */
   unavailable?: true;
+  /** 읽을 때만: API에 아직 없어 큐넷 시행계획 공고로 채운 해 (파일에는 저장하지 않음, data/announcedPlan.ts) */
+  fromPlan?: true;
+  /** 읽을 때만: 공고에 그해 "미시행"으로 나온 종목 */
+  notHeld?: true;
 }
 
 /**

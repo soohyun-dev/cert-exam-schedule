@@ -1,13 +1,21 @@
 import { SECTION_SCROLL_MARGIN } from "@/lib/exam/sections";
-import { formatShortDate } from "@/lib/schedule/date";
 import { roundsOfEvents, type CalendarEvent } from "@/lib/calendar/events";
-import { googleCalendarUrl } from "@/lib/calendar/google";
 import type { ExamRound, IsoDate } from "@/lib/data/types";
 import { QuickAlert } from "./QuickAlert";
 import { SubscribeOptions } from "./SubscribeOptions";
+import { GoogleCalendarList } from "./GoogleCalendarList";
 
-/** '구글 캘린더에 하나씩 추가'에 보여줄 최대 일정 수 */
-const MAX_GOOGLE_EVENTS = 12;
+/**
+ * '구글 캘린더에 하나씩 추가'에 보여줄 최대 일정 수 (가까운 일정부터, 기사 기준 약 한 회차).
+ * 연말엔 내년 회차가 모두 공고돼 12개를 다 넣으면 인기 종목 페이지가 무게 상한(30KB)을 넘는다.
+ * 더 먼 일정은 위의 구독으로 받는다.
+ */
+const MAX_GOOGLE_EVENTS = 6;
+
+/** 일정 설명은 첫 줄(일정 이름)만 다르고 나머지(큐넷 확인 안내·페이지 주소)는 같다. 이름은 구글 일정 제목에 이미 있다 */
+function sharedDetailsOf(event: CalendarEvent): string {
+  return event.description.split("\n").slice(1).join("\n");
+}
 
 /** 모바일 행동 바의 "알림 받기"가 내려오는 자리 */
 export const EXAM_ALERT_ID = "alerts";
@@ -61,27 +69,10 @@ export function ExamAlerts({ slug, qualificationName, rounds, events, renderedOn
       {upcoming.length > 0 && (
         <details>
           <summary className="text-sm font-medium">구글 캘린더에 하나씩 추가</summary>
-          <ul className="mt-3 divide-y divide-line text-sm">
-            {upcoming.map((event) => (
-              <li key={event.uid} className="flex items-center justify-between gap-3 py-2">
-                <span className="min-w-0">
-                  <span className="block truncate">{event.title.replace(`[${qualificationName}] `, "")}</span>
-                  <span className="text-xs text-sub">
-                    {formatShortDate(event.start)}
-                    {event.end !== event.start && ` ~ ${formatShortDate(event.end)}`}
-                  </span>
-                </span>
-                <a
-                  href={googleCalendarUrl(event)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="shrink-0 font-semibold text-brand-strong hover:underline"
-                >
-                  + 추가
-                </a>
-              </li>
-            ))}
-          </ul>
+          <GoogleCalendarList
+            items={upcoming.map((event) => ({ uid: event.uid, title: event.title, label: event.title.replace(`[${qualificationName}] `, ""), start: event.start, end: event.end }))}
+            details={sharedDetailsOf(upcoming[0])}
+          />
         </details>
       )}
     </section>

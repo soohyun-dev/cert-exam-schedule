@@ -4,6 +4,8 @@ import type { EstimatedRound } from "@/lib/schedule/estimate";
 import { SectionHeader } from "@/components/ui/headers";
 import { RoundSchedule } from "./RoundSchedule";
 import { roundNameOf } from "@/lib/schedule/roundName";
+import { formatShortDate } from "@/lib/schedule/date";
+import type { PlanAnnouncement } from "@/lib/data/announcedPlan";
 
 interface YearSectionProps {
   schedule: YearSchedule;
@@ -16,18 +18,24 @@ interface YearSectionProps {
 const NOTICE = "rounded-card bg-white p-5 text-sm text-sub";
 
 export function YearSection({ schedule, qualificationName, renderedOn, estimate }: YearSectionProps) {
-  const { year, rounds, isUnavailable } = schedule;
+  const { year, rounds, isUnavailable, announcement } = schedule;
   const headingId = `year-${year}`;
   return (
     <section className="space-y-4" aria-labelledby={headingId}>
       <SectionHeader id={headingId} title={`${year}년 회차별 일정`} />
       {rounds.length > 0 && <RoundSchedule rounds={rounds} renderedOn={renderedOn} />}
+      {announcement && rounds.length > 0 && <PlanNote announcement={announcement} />}
+      {announcement?.notHeld && rounds.length === 0 && (
+        <p className={NOTICE} data-testid="not-held">
+          {year}년에는 {qualificationName} 정기시험이 없습니다({announcementSourceOf(announcement)}).
+        </p>
+      )}
       {rounds.length === 0 && isUnavailable && (
         <p className={NOTICE} data-testid="unavailable">
           {year}년 일정을 잠시 불러오지 못했습니다. 다음 갱신 때 다시 시도합니다.
         </p>
       )}
-      {rounds.length === 0 && !isUnavailable && estimate.length === 0 && (
+      {rounds.length === 0 && !isUnavailable && !announcement && estimate.length === 0 && (
         <p className={NOTICE} data-testid="not-announced">
           {year}년 {qualificationName} 일정이 아직 공고되지 않았습니다. 공고되면 자동으로 반영됩니다.
         </p>
@@ -36,6 +44,28 @@ export function YearSection({ schedule, qualificationName, renderedOn, estimate 
         <EstimatedSchedule year={year} qualificationName={qualificationName} estimate={estimate} />
       )}
     </section>
+  );
+}
+
+function announcementSourceOf({ source }: PlanAnnouncement): string {
+  const [year, month, day] = source.announcedOn.split("-").map(Number);
+  return `큐넷 ${source.title} 공고(${year}.${month}.${day}.) 기준`;
+}
+
+/** 시험일정 API에 들어오기 전, 시행계획 공고로 채운 해: 출처와 공고에만 있는 실기 2차 발표일 */
+function PlanNote({ announcement }: { announcement: PlanAnnouncement }) {
+  const { secondPasses } = announcement;
+  return (
+    <p className={NOTICE} data-testid="plan-note">
+      {announcementSourceOf(announcement)}이며, 종목별 시험일은 원서접수 때 확인할 수 있어요.
+      {secondPasses.length > 0 && (
+        <>
+          {" "}
+          실기 합격발표는 1차(현지채점) 날짜이고, 중앙채점 종목은 2차{" "}
+          <span className="num">{secondPasses.map(({ round, date }) => `${roundNameOf(round)} ${formatShortDate(date)}`).join(" · ")}</span>에 발표해요.
+        </>
+      )}
+    </p>
   );
 }
 

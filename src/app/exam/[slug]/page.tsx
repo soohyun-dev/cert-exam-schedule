@@ -70,8 +70,9 @@ function shareSummaryOf({ years }: ExamSchedule, today: IsoDate): string {
 /** 공고 전인 해만 직전 해 일정으로 예상 시기를 만든다 */
 const withoutDescription = (round: ExamRound): ExamRound => ({ ...round, description: "" });
 
-function estimateOf(jmCd: string, { year, rounds, isUnavailable }: YearSchedule) {
-  return rounds.length === 0 && !isUnavailable ? estimateRounds(getYearRounds(jmCd, year - 1)) : [];
+function estimateOf(jmCd: string, { year, rounds, isUnavailable, announcement }: YearSchedule) {
+  const isAwaitingAnnouncement = rounds.length === 0 && !isUnavailable && !announcement?.notHeld;
+  return isAwaitingAnnouncement ? estimateRounds(getYearRounds(jmCd, year - 1)) : [];
 }
 
 /** 설명문 앞머리: 앞세운 해의 회차 수, 공고 전이면 예상 시기 안내 */

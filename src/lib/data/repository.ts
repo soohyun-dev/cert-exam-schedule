@@ -11,6 +11,7 @@ import { cache } from "react";
 import { oldest } from "./api";
 import { compareRounds } from "./schedule";
 import { getEntry, lastCheckedAt, parseSnapshot, type Snapshot } from "./snapshot";
+import { parseAnnouncedPlan, planAnnouncementOf, withAnnouncedPlan, type AnnouncedPlan, type PlanAnnouncement } from "./announcedPlan";
 import type { SearchItem } from "../search/searchQualifications";
 import { aliasesOf } from "./aliases";
 import { toCalendarEvents, type CalendarEvent } from "../calendar/events";
@@ -32,7 +33,16 @@ import { GRADES, type ExamRound, type IsoDate, type Qualification } from "./type
  */
 const SNAPSHOT_PATH = path.join(process.cwd(), "data", "snapshot.json");
 
-const loadSnapshot = cache((): Snapshot => inDisplayOrder(parseSnapshot(readFileSync(SNAPSHOT_PATH, "utf8"))));
+const ANNOUNCED_PLAN_PATH = path.join(process.cwd(), "data", "announced-plan.json");
+
+/** 큐넷 시행계획 공고를 옮긴 파일. 시험일정 API에 그해 회차가 들어오기 전까지만 쓰인다 */
+const loadAnnouncedPlan = cache((): AnnouncedPlan | null =>
+  existsSync(ANNOUNCED_PLAN_PATH) ? parseAnnouncedPlan(readFileSync(ANNOUNCED_PLAN_PATH, "utf8")) : null,
+);
+
+const loadSnapshot = cache((): Snapshot =>
+  inDisplayOrder(withAnnouncedPlan(parseSnapshot(readFileSync(SNAPSHOT_PATH, "utf8")), loadAnnouncedPlan())),
+);
 
 /** 예전 규칙으로 정렬해 저장된 스냅샷도 지금 화면 순서(실기 단독 회차는 맨 뒤)로 읽는다 */
 function inDisplayOrder(snapshot: Snapshot): Snapshot {
@@ -80,6 +90,8 @@ export interface YearSchedule {
   rounds: ExamRound[];
   /** 조회에 실패했고 예전 데이터도 없음 ("미공고"와 구분) */
   isUnavailable: boolean;
+  /** API에 아직 없어 큐넷 시행계획 공고로 채운 해면 그 공고 안내 */
+  announcement?: PlanAnnouncement | null;
 }
 
 export interface ExamSchedule {
@@ -91,17 +103,20 @@ export interface ExamSchedule {
 /** 올해와 내년 일정 */
 export function getExamSchedule(jmCd: string, thisYear: number): ExamSchedule {
   const snapshot = loadSnapshot();
+  const plan = loadAnnouncedPlan();
+  const qualification = snapshot.qualifications.find((candidate) => candidate.jmCd === jmCd);
   const years = [thisYear, thisYear + 1].map((year) => {
     const entry = getEntry(snapshot, jmCd, year);
     return {
       year,
       rounds: entry?.rounds ?? [],
       isUnavailable: entry?.unavailable === true,
+      announcement: entry?.fromPlan && plan && qualification ? planAnnouncementOf(plan, qualification) : null,
       fetchedAt: entry?.fetchedAt ?? snapshot.refreshedAt,
     };
   });
   return {
-    years: years.map(({ year, rounds, isUnavailable }) => ({ year, rounds, isUnavailable })),
+    years: years.map(({ year, rounds, isUnavailable, announcement }) => ({ year, rounds, isUnavailable, announcement })),
     fetchedAt: oldest(years.map((y) => y.fetchedAt)),
   };
 }
