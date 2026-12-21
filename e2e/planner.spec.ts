@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { examAwaitingNextYear } from "./homeData";
 
 test("플래너: 목표 회차를 정하면 가까운 할 일 D-day, 체크리스트는 새로고침해도 남는다", async ({ page }) => {
   // 2026-01-13: 기사 1회 필기 원서접수 01.12~01.15 진행 중
@@ -38,13 +39,16 @@ test("준비 기간 계산: 내 공부 속도로 시험까지 공부할 수 있�
 });
 
 test("플래너: 올해 시험이 끝나면 내년 회차를 예상으로 목표에 둘 수 있다", async ({ page }) => {
-  // 2026-12-11: 전기기사 2026 시험은 모두 끝남(발표만 남음), 2027은 공고 전
-  await page.clock.setFixedTime(new Date("2026-12-11T10:00:00+09:00"));
-  await page.goto(`/exam/${encodeURIComponent("전기기사")}`);
+  // 내년 공고 여부는 데이터에 따라 바뀌므로, 올해가 끝났고 내년은 공고 전인 종목을 스냅샷에서 고른다
+  const exam = examAwaitingNextYear();
+  test.skip(!exam, "내년 공고를 기다리는 종목이 없음");
+  await page.clock.setFixedTime(new Date(`${exam!.dayAfterYear}T10:00:00+09:00`));
+  await page.goto(`/exam/${encodeURIComponent(exam!.slug)}`);
   const planner = page.getByRole("region", { name: "나의 시험 플래너" });
 
-  await expect(planner.getByRole("button", { name: "2026년 제3회" })).toHaveCount(0);
-  await planner.getByRole("button", { name: "2027년 제1회 (예상)" }).click();
-  await expect(planner.getByText("목표: 2027년 제1회")).toBeVisible();
+  const estimated = planner.getByRole("button", { name: /\(예상\)$/ }).first();
+  const target = (await estimated.textContent())!.replace(" (예상)", "");
+  await estimated.click();
+  await expect(planner.getByText(`목표: ${target}`)).toBeVisible();
   await expect(planner.getByText("공고되면 날짜와 D-day가 자동으로 나와요")).toBeVisible();
 });

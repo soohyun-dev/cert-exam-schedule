@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { examAwaitingNextYear } from "./homeData";
 
 const ELECTRICAL_ENGINEER = `/exam/${encodeURIComponent("전기기사")}`;
 
@@ -17,9 +18,9 @@ test.describe("종목 상세 – 전기기사", () => {
   test("실제 데이터로 2026년 회차별 일정을 보여준다", async ({ page }) => {
     await openAt(page, ELECTRICAL_ENGINEER, "2026-12-08T12:00:00");
 
-    // 제목 연도는 빌드 날 기준(seo/searchYear): 2026 회차가 다 끝나면 "2027 예상·2026"
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^전기기사 시험일정 (2026|2027 예상·2026)$/);
-    await expect(page).toHaveTitle(/전기기사 시험일정 (2026|2027 예상·2026)/);
+    // 제목 연도는 빌드 날 기준(seo/searchYear): 2026 회차가 다 끝나면 2027(공고 전이면 "2027 예상·2026")
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^전기기사 시험일정 (2026|2027|2027 예상·2026)$/);
+    await expect(page).toHaveTitle(/전기기사 시험일정 (2026|2027|2027 예상·2026)/);
     await expect(page.getByText("1.12(월) ~ 1.15(목)").filter({ visible: true }).first()).toBeVisible();
     await expect(page.getByText("마지막 갱신:")).toBeVisible();
     await expect(page.getByRole("link", { name: /큐넷에서 공고 원문 보기/ })).toBeVisible();
@@ -42,7 +43,8 @@ test.describe("종목 상세 – 전기기사", () => {
   });
 
   test("남은 일정이 없으면 안내 문구를 보여준다", async ({ page }) => {
-    await openAt(page, ELECTRICAL_ENGINEER, "2026-12-20T09:00:00");
+    // 스냅샷에 담긴 어느 해보다 먼 날 (내년 공고 여부와 상관없이 남은 일정이 없음)
+    await openAt(page, ELECTRICAL_ENGINEER, "2030-01-01T09:00:00");
 
     await expect(page.getByTestId("next-event")).toContainText("남은 일정이 없습니다");
   });
@@ -142,13 +144,23 @@ test("알림·캘린더 구독은 카드 하나: 바로 받는 버튼 하나, �
   await expect(page.getByRole("button", { name: "캘린더 구독" })).toBeHidden();
 });
 
-test("필기 면제 기간: 합격 회차를 고르면 면제 끝나는 날과 그 안의 실기 회차(공고 전은 예상)", async ({ page }) => {
+test("필기 면제 기간: 합격 회차를 고르면 면제 끝나는 날과 그 안의 실기 회차", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-11T10:00:00+09:00"));
   await page.goto(`/exam/${encodeURIComponent("전기기사")}`);
   const section = page.locator("#written-exemption");
   await section.getByRole("button", { name: /2026년 제3회/ }).click();
   await expect(section.getByText("2028년 9.9(토) 무렵")).toBeVisible();
-  await expect(section.getByRole("listitem").filter({ hasText: "2027년 제1회" })).toContainText("예상");
+  await expect(section.getByRole("listitem").filter({ hasText: "2027년 제1회" })).toContainText("실기 접수");
+});
+
+test("필기 면제 기간: 내년이 공고 전이면 내년 실기 회차는 예상", async ({ page }) => {
+  const exam = examAwaitingNextYear({ technicalOnly: true });
+  test.skip(!exam, "내년 공고를 기다리는 국가기술자격 종목이 없음");
+  await page.clock.setFixedTime(new Date(`${exam!.dayAfterYear}T10:00:00+09:00`));
+  await page.goto(`/exam/${encodeURIComponent(exam!.slug)}`);
+  const section = page.locator("#written-exemption");
+  await section.getByRole("button").first().click();
+  await expect(section.getByRole("listitem").filter({ hasText: "예상" }).first()).toBeVisible();
 });
 
 test("필기 면제 기간 계산은 국가기술자격에만", async ({ page }) => {

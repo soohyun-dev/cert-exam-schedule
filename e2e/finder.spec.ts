@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { examAwaitingNextYear } from "./homeData";
 
 // 정보처리기사 2026 일정 기준: 3월 1일이면 2회(필기 접수 4.20~)가 남아 있고, 12월엔 올해 회차가 모두 끝남
 const BEFORE_ROUND_2 = new Date("2026-03-01T10:00:00+09:00");
@@ -71,9 +72,12 @@ test("일정 찾기: 종목 → 시기 → 준비 기간 → 추천 회차", asy
 });
 
 test("남은 회차가 없으면 내년 예상 시기와 알림 받기", async ({ page }) => {
-  await page.clock.setFixedTime(AFTER_ALL_ROUNDS);
-  await page.goto("/finder?exam=" + encodeURIComponent("정보처리기사"));
-  await expect(page.getByText("2027년 일정은 아직 공고 전이에요")).toBeVisible();
+  // 내년 공고 여부는 데이터에 따라 바뀌므로, 올해가 끝났고 내년은 공고 전인 종목을 스냅샷에서 고른다
+  const exam = examAwaitingNextYear();
+  test.skip(!exam, "내년 공고를 기다리는 종목이 없음");
+  await page.clock.setFixedTime(new Date(`${exam!.dayAfterYear}T10:00:00+09:00`));
+  await page.goto("/finder?exam=" + encodeURIComponent(exam!.slug));
+  await expect(page.getByText(/\d{4}년 일정은 아직 공고 전이에요/)).toBeVisible();
   await expect(page.getByText("참고·예상 (공고 전)")).toBeVisible();
   await expect(page.getByRole("link", { name: "공고되면 알림 받기" })).toBeVisible();
 });
