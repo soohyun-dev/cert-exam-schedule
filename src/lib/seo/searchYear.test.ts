@@ -25,6 +25,11 @@ describe("검색 제목에 앞세울 해", () => {
     expect(searchYearLabel(searchYearOf(years, 2026, "2026-12-31"))).toBe("2027");
   });
 
+  it("내년에 시험이 없다고 공고된 종목은 올해가 끝나도 올해", () => {
+    const years = [{ year: 2026, rounds: rounds2026 }, { year: 2027, rounds: [], announcement: { notHeld: true } }];
+    expect(searchYearOf(years, 2026, "2026-12-31")).toEqual({ year: 2026, baseYear: 2026, isEstimate: false });
+  });
+
   it("올해 일정이 없으면(미공고·없는 종목) 올해 그대로", () => {
     expect(searchYearOf([{ year: 2026, rounds: [] }], 2026, "2026-12-31").year).toBe(2026);
   });

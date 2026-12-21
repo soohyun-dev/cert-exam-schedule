@@ -17,6 +17,8 @@ export interface SearchYear {
 interface YearRounds {
   year: number;
   rounds: ExamRound[];
+  /** 시행계획 공고에 그해 "미시행"으로 나온 종목이면 notHeld */
+  announcement?: { notHeld: boolean } | null;
 }
 
 function isYearOver(rounds: ExamRound[], today: IsoDate): boolean {
@@ -29,7 +31,9 @@ function isYearOver(rounds: ExamRound[], today: IsoDate): boolean {
 export function searchYearOf(years: YearRounds[], baseYear: number, today: IsoDate): SearchYear {
   const base = years.find((y) => y.year === baseYear);
   const next = years.find((y) => y.year === baseYear + 1);
-  const shouldLeadNextYear = base !== undefined && base.rounds.length > 0 && isYearOver(base.rounds, today);
+  // 내년에 시험이 없다고 공고된 종목은 내년을 앞세우지 않는다(예상 시기도 없음)
+  const isNextYearNotHeld = next?.announcement?.notHeld === true && next.rounds.length === 0;
+  const shouldLeadNextYear = base !== undefined && base.rounds.length > 0 && isYearOver(base.rounds, today) && !isNextYearNotHeld;
   if (!shouldLeadNextYear) return { year: baseYear, baseYear, isEstimate: false };
   return { year: baseYear + 1, baseYear, isEstimate: (next?.rounds.length ?? 0) === 0 };
 }
