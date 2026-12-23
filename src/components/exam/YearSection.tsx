@@ -23,8 +23,9 @@ export function YearSection({ schedule, qualificationName, renderedOn, estimate 
   return (
     <section className="space-y-4" aria-labelledby={headingId}>
       <SectionHeader id={headingId} title={`${year}년 회차별 일정`} />
-      {rounds.length > 0 && <RoundSchedule rounds={rounds} renderedOn={renderedOn} />}
+      {/* 공고 기준 안내는 표보다 먼저 읽히게 제목 바로 밑에 */}
       {announcement && rounds.length > 0 && <PlanNote announcement={announcement} />}
+      {rounds.length > 0 && <RoundSchedule rounds={rounds} renderedOn={renderedOn} />}
       {announcement?.notHeld && rounds.length === 0 && (
         <p className={NOTICE} data-testid="not-held">
           {year}년에는 {qualificationName} 정기시험이 없습니다({announcementSourceOf(announcement)}).
