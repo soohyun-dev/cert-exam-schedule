@@ -61,6 +61,11 @@ export function generateStaticParams() {
 }
 
 /** 카톡 공유 카드 설명: 다음 일정과 D-day, 없으면 일반 안내 */
+/** 제목이 앞세우는 해(올해 시험이 모두 끝났으면 내년)의 회차표를 먼저 보여 준다 */
+function yearsInReadingOrder(years: YearSchedule[], leadYear: number): YearSchedule[] {
+  return [...years].sort((a, b) => Number(b.year === leadYear) - Number(a.year === leadYear));
+}
+
 function shareSummaryOf({ years }: ExamSchedule, today: IsoDate): string {
   const headline = headlineOf(years.flatMap((y) => y.rounds), today);
   const summary = "원서접수·시험일·합격발표 일정을 한눈에";
@@ -169,6 +174,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
   const examInfo = getAcquisitionInfo(qualification.jmCd);
   const disqualifications = getDisqualifications(qualification.name);
   const isTechnical = categoryOf(qualification.grade) === "T";
+  const searchYear = searchYearOf(schedule.years, year, renderedOn);
   const faqs = examFaqs(qualification.name, schedule.years, stats, aliasesOf(qualification.name), categoryOf(qualification.grade), examInfo?.info ?? null);
 
   return (
@@ -187,7 +193,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
       <ExamHeader
         qualification={qualification}
         year={year}
-        titleYear={searchYearLabel(searchYearOf(schedule.years, year, renderedOn))}
+        titleYear={searchYearLabel(searchYear)}
         shareSummary={shareSummaryOf(schedule, renderedOn)}
         fieldHref={fieldHrefOf(qualification.field, qualification.grade)} />
       <ExamSectionNav sections={sectionLinksOf({ isTechnical, hasExamInfo: Boolean(examInfo), hasStats: Boolean(stats), hasDisqualifications: Boolean(disqualifications) })} />
@@ -203,7 +209,7 @@ export default async function ExamPage({ params }: PageProps<"/exam/[slug]">) {
         </div>
         <div className="min-w-0 space-y-10 [grid-area:main] lg:mt-6 2xl:mt-0">
           <div id={EXAM_SECTION_IDS.schedule} className={`space-y-10 ${SECTION_SCROLL_MARGIN}`}>
-            {schedule.years.map((yearSchedule) => (
+            {yearsInReadingOrder(schedule.years, searchYear.year).map((yearSchedule) => (
               <YearSection
                 key={yearSchedule.year}
                 schedule={yearSchedule}

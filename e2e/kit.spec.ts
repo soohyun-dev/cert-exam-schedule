@@ -19,9 +19,10 @@ test("위젯은 스크립트 없는 HTML로 내려온다", async ({ request }) =
 
 test("위젯 '다음 회차만'은 같은 주소에 #next, 회차 하나만 보임", async ({ page }) => {
   await page.goto("/kit");
-  await page.getByRole("combobox", { name: "위젯 종목" }).fill("제빵기능사");
-  await page.getByRole("option").first().click();
-  const title = 'iframe[title="제빵기능사 시험일정 위젯 미리보기"]';
+  // 남은 회차가 여럿인 종목이어야 한다(상시 종목은 연말에 회차가 하나만 남기도 함)
+  await page.getByRole("combobox", { name: "위젯 종목" }).fill("전기기사");
+  await page.getByRole("option", { name: /^전기기사/ }).first().click();
+  const title = 'iframe[title="전기기사 시험일정 위젯 미리보기"]';
   await expect(page.frameLocator(title).getByRole("heading", { level: 2 }).nth(1)).toBeVisible();
   await page.getByText("다음 회차만").click();
   await expect(page.locator("code")).toContainText("#next");

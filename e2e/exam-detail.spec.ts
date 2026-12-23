@@ -9,9 +9,9 @@ async function openAt(page: Page, path: string, seoulTime: string) {
   await page.goto(path);
 }
 
-/** 화면 크기에 따라 보이는 쪽(모바일 카드 / 표)의 첫 회차 상태 배지 */
+/** 2026년 회차표에서 화면 크기에 따라 보이는 쪽(모바일 카드 / 표)의 첫 회차 상태 배지 (올해가 끝나면 내년 표가 먼저 나와서 해를 정해 찾는다) */
 function firstRoundBadge(page: Page) {
-  return page.locator("[data-badge]:visible").nth(1); // 0번은 '다음 일정' 카드의 배지
+  return page.locator('section[aria-labelledby="year-2026"] [data-badge]:visible').first();
 }
 
 test.describe("종목 상세 – 전기기사", () => {
