@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "refreshedAt": "2026-12-24T23:22:35.525Z",
-  "checkedAt": "2026-12-27T22:47:39.077Z",
-  "pairRefreshedAt": {"2026":"2026-12-24T23:22:35.525Z","2027":"2026-12-22T23:42:28.849Z","S:2026":"2026-12-24T23:22:35.525Z","S:2027":"2026-12-24T23:22:35.525Z"},
+  "refreshedAt": "2026-12-29T02:13:33.421Z",
+  "checkedAt": "2026-12-29T02:13:33.421Z",
+  "pairRefreshedAt": {"2026":"2026-12-24T23:22:35.525Z","2027":"2026-12-29T02:13:33.421Z","S:2026":"2026-12-24T23:22:35.525Z","S:2027":"2026-12-24T23:22:35.525Z"},
   "years": [2026,2027],
-  "yearDigests": {"2026":"8bffe2938acedee1","2027":"830fc69eaf1ca653","S:2026":"d785f91353c29ec8","S:2027":"5b4020167bb849f9"},
+  "yearDigests": {"2026":"8bffe2938acedee1","2027":"e3b0c44298fc1c14","S:2026":"d785f91353c29ec8","S:2027":"5b4020167bb849f9"},
   "qualifications": [
     {"jmCd":"0752","name":"가스기술사","slug":"가스기술사","grade":"기술사","field":"안전관리","subField":"안전관리"},
     {"jmCd":"0080","name":"건설기계기술사","slug":"건설기계기술사","grade":"기술사","field":"기계","subField":"기계장비설비.설치"},
@@ -627,7 +627,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0012": {
@@ -636,7 +635,6 @@
         {"year":2026,"round":139,"description":"국가기술자격 기술사 (2026년도 제139회)","writtenReg":{"start":"2026-04-13","end":"2026-04-16"},"writtenRegExtra":{"start":"2026-05-10","end":"2026-05-11"},"writtenExam":{"start":"2026-05-16","end":"2026-05-16"},"writtenPass":"2026-06-24","practicalReg":{"start":"2026-06-08","end":"2026-07-27"},"practicalExam":{"start":"2026-08-01","end":"2026-08-15"},"finalPass":"2026-08-28"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0050": {
@@ -645,7 +643,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0060": {
@@ -653,7 +650,6 @@
         {"year":2026,"round":138,"description":"국가기술자격 기술사 (2026년도 제138회)","writtenReg":{"start":"2026-01-06","end":"2026-01-09"},"writtenRegExtra":{"start":"2026-02-01","end":"2026-02-02"},"writtenExam":{"start":"2026-02-07","end":"2026-02-07"},"writtenPass":"2026-03-25","practicalReg":{"start":"2026-03-03","end":"2026-04-27"},"practicalExam":{"start":"2026-05-02","end":"2026-05-16"},"finalPass":"2026-05-29"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0071": {
@@ -663,7 +659,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0080": {
@@ -672,7 +667,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0094": {
@@ -687,7 +681,6 @@
         {"year":2026,"round":138,"description":"국가기술자격 기술사 (2026년도 제138회)","writtenReg":{"start":"2026-01-06","end":"2026-01-09"},"writtenRegExtra":{"start":"2026-02-01","end":"2026-02-02"},"writtenExam":{"start":"2026-02-07","end":"2026-02-07"},"writtenPass":"2026-03-25","practicalReg":{"start":"2026-03-03","end":"2026-04-27"},"practicalExam":{"start":"2026-05-02","end":"2026-05-16"},"finalPass":"2026-05-29"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0120": {
@@ -695,7 +688,6 @@
         {"year":2026,"round":138,"description":"국가기술자격 기술사 (2026년도 제138회)","writtenReg":{"start":"2026-01-06","end":"2026-01-09"},"writtenRegExtra":{"start":"2026-02-01","end":"2026-02-02"},"writtenExam":{"start":"2026-02-07","end":"2026-02-07"},"writtenPass":"2026-03-25","practicalReg":{"start":"2026-03-03","end":"2026-04-27"},"practicalExam":{"start":"2026-05-02","end":"2026-05-16"},"finalPass":"2026-05-29"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0130": {
@@ -703,7 +695,6 @@
         {"year":2026,"round":138,"description":"국가기술자격 기술사 (2026년도 제138회)","writtenReg":{"start":"2026-01-06","end":"2026-01-09"},"writtenRegExtra":{"start":"2026-02-01","end":"2026-02-02"},"writtenExam":{"start":"2026-02-07","end":"2026-02-07"},"writtenPass":"2026-03-25","practicalReg":{"start":"2026-03-03","end":"2026-04-27"},"practicalExam":{"start":"2026-05-02","end":"2026-05-16"},"finalPass":"2026-05-29"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0210": {
@@ -720,7 +711,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0250": {
@@ -729,7 +719,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0261": {
@@ -738,7 +727,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0270": {
@@ -753,7 +741,6 @@
         {"year":2026,"round":138,"description":"국가기술자격 기술사 (2026년도 제138회)","writtenReg":{"start":"2026-01-06","end":"2026-01-09"},"writtenRegExtra":{"start":"2026-02-01","end":"2026-02-02"},"writtenExam":{"start":"2026-02-07","end":"2026-02-07"},"writtenPass":"2026-03-25","practicalReg":{"start":"2026-03-03","end":"2026-04-27"},"practicalExam":{"start":"2026-05-02","end":"2026-05-16"},"finalPass":"2026-05-29"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0320": {
@@ -784,7 +771,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0400": {
@@ -794,7 +780,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0410": {
@@ -802,7 +787,6 @@
         {"year":2026,"round":138,"description":"국가기술자격 기술사 (2026년도 제138회)","writtenReg":{"start":"2026-01-06","end":"2026-01-09"},"writtenRegExtra":{"start":"2026-02-01","end":"2026-02-02"},"writtenExam":{"start":"2026-02-07","end":"2026-02-07"},"writtenPass":"2026-03-25","practicalReg":{"start":"2026-03-03","end":"2026-04-27"},"practicalExam":{"start":"2026-05-02","end":"2026-05-16"},"finalPass":"2026-05-29"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0420": {
@@ -812,7 +796,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0430": {
@@ -822,7 +805,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0431": {
@@ -847,7 +829,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0460": {
@@ -857,7 +838,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0470": {
@@ -866,7 +846,6 @@
         {"year":2026,"round":139,"description":"국가기술자격 기술사 (2026년도 제139회)","writtenReg":{"start":"2026-04-13","end":"2026-04-16"},"writtenRegExtra":{"start":"2026-05-10","end":"2026-05-11"},"writtenExam":{"start":"2026-05-16","end":"2026-05-16"},"writtenPass":"2026-06-24","practicalReg":{"start":"2026-06-08","end":"2026-07-27"},"practicalExam":{"start":"2026-08-01","end":"2026-08-15"},"finalPass":"2026-08-28"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0480": {
@@ -876,7 +855,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0481": {
@@ -885,7 +863,6 @@
         {"year":2026,"round":139,"description":"국가기술자격 기술사 (2026년도 제139회)","writtenReg":{"start":"2026-04-13","end":"2026-04-16"},"writtenRegExtra":{"start":"2026-05-10","end":"2026-05-11"},"writtenExam":{"start":"2026-05-16","end":"2026-05-16"},"writtenPass":"2026-06-24","practicalReg":{"start":"2026-06-08","end":"2026-07-27"},"practicalExam":{"start":"2026-08-01","end":"2026-08-15"},"finalPass":"2026-08-28"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0490": {
@@ -895,7 +872,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0501": {
@@ -905,7 +881,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0502": {
@@ -915,7 +890,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0510": {
@@ -925,7 +899,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0511": {
@@ -933,7 +906,6 @@
         {"year":2026,"round":138,"description":"국가기술자격 기술사 (2026년도 제138회)","writtenReg":{"start":"2026-01-06","end":"2026-01-09"},"writtenRegExtra":{"start":"2026-02-01","end":"2026-02-02"},"writtenExam":{"start":"2026-02-07","end":"2026-02-07"},"writtenPass":"2026-03-25","practicalReg":{"start":"2026-03-03","end":"2026-04-27"},"practicalExam":{"start":"2026-05-02","end":"2026-05-16"},"finalPass":"2026-05-29"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0551": {
@@ -964,7 +936,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0622": {
@@ -973,7 +944,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0650": {
@@ -983,7 +953,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0670": {
@@ -992,7 +961,6 @@
         {"year":2026,"round":139,"description":"국가기술자격 기술사 (2026년도 제139회)","writtenReg":{"start":"2026-04-13","end":"2026-04-16"},"writtenRegExtra":{"start":"2026-05-10","end":"2026-05-11"},"writtenExam":{"start":"2026-05-16","end":"2026-05-16"},"writtenPass":"2026-06-24","practicalReg":{"start":"2026-06-08","end":"2026-07-27"},"practicalExam":{"start":"2026-08-01","end":"2026-08-15"},"finalPass":"2026-08-28"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0680": {
@@ -1001,7 +969,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0690": {
@@ -1010,7 +977,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0700": {
@@ -1025,7 +991,6 @@
         {"year":2026,"round":138,"description":"국가기술자격 기술사 (2026년도 제138회)","writtenReg":{"start":"2026-01-06","end":"2026-01-09"},"writtenRegExtra":{"start":"2026-02-01","end":"2026-02-02"},"writtenExam":{"start":"2026-02-07","end":"2026-02-07"},"writtenPass":"2026-03-25","practicalReg":{"start":"2026-03-03","end":"2026-04-27"},"practicalExam":{"start":"2026-05-02","end":"2026-05-16"},"finalPass":"2026-05-29"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0702": {
@@ -1033,7 +998,6 @@
         {"year":2026,"round":138,"description":"국가기술자격 기술사 (2026년도 제138회)","writtenReg":{"start":"2026-01-06","end":"2026-01-09"},"writtenRegExtra":{"start":"2026-02-01","end":"2026-02-02"},"writtenExam":{"start":"2026-02-07","end":"2026-02-07"},"writtenPass":"2026-03-25","practicalReg":{"start":"2026-03-03","end":"2026-04-27"},"practicalExam":{"start":"2026-05-02","end":"2026-05-16"},"finalPass":"2026-05-29"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0710": {
@@ -1042,7 +1006,6 @@
         {"year":2026,"round":139,"description":"국가기술자격 기술사 (2026년도 제139회)","writtenReg":{"start":"2026-04-13","end":"2026-04-16"},"writtenRegExtra":{"start":"2026-05-10","end":"2026-05-11"},"writtenExam":{"start":"2026-05-16","end":"2026-05-16"},"writtenPass":"2026-06-24","practicalReg":{"start":"2026-06-08","end":"2026-07-27"},"practicalExam":{"start":"2026-08-01","end":"2026-08-15"},"finalPass":"2026-08-28"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0720": {
@@ -1051,7 +1014,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0730": {
@@ -1060,7 +1022,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0740": {
@@ -1070,7 +1031,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0750": {
@@ -1080,7 +1040,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0751": {
@@ -1089,7 +1048,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0752": {
@@ -1097,7 +1055,6 @@
         {"year":2026,"round":138,"description":"국가기술자격 기술사 (2026년도 제138회)","writtenReg":{"start":"2026-01-06","end":"2026-01-09"},"writtenRegExtra":{"start":"2026-02-01","end":"2026-02-02"},"writtenExam":{"start":"2026-02-07","end":"2026-02-07"},"writtenPass":"2026-03-25","practicalReg":{"start":"2026-03-03","end":"2026-04-27"},"practicalExam":{"start":"2026-05-02","end":"2026-05-16"},"finalPass":"2026-05-29"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0760": {
@@ -1120,7 +1077,6 @@
         {"year":2026,"round":138,"description":"국가기술자격 기술사 (2026년도 제138회)","writtenReg":{"start":"2026-01-06","end":"2026-01-09"},"writtenRegExtra":{"start":"2026-02-01","end":"2026-02-02"},"writtenExam":{"start":"2026-02-07","end":"2026-02-07"},"writtenPass":"2026-03-25","practicalReg":{"start":"2026-03-03","end":"2026-04-27"},"practicalExam":{"start":"2026-05-02","end":"2026-05-16"},"finalPass":"2026-05-29"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0790": {
@@ -1136,7 +1092,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0801": {
@@ -1145,7 +1100,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0802": {
@@ -1153,7 +1107,6 @@
         {"year":2026,"round":138,"description":"국가기술자격 기술사 (2026년도 제138회)","writtenReg":{"start":"2026-01-06","end":"2026-01-09"},"writtenRegExtra":{"start":"2026-02-01","end":"2026-02-02"},"writtenExam":{"start":"2026-02-07","end":"2026-02-07"},"writtenPass":"2026-03-25","practicalReg":{"start":"2026-03-03","end":"2026-04-27"},"practicalExam":{"start":"2026-05-02","end":"2026-05-16"},"finalPass":"2026-05-29"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0810": {
@@ -1169,7 +1122,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0840": {
@@ -1177,7 +1129,6 @@
         {"year":2026,"round":138,"description":"국가기술자격 기술사 (2026년도 제138회)","writtenReg":{"start":"2026-01-06","end":"2026-01-09"},"writtenRegExtra":{"start":"2026-02-01","end":"2026-02-02"},"writtenExam":{"start":"2026-02-07","end":"2026-02-07"},"writtenPass":"2026-03-25","practicalReg":{"start":"2026-03-03","end":"2026-04-27"},"practicalExam":{"start":"2026-05-02","end":"2026-05-16"},"finalPass":"2026-05-29"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0841": {
@@ -1192,7 +1143,6 @@
         {"year":2026,"round":138,"description":"국가기술자격 기술사 (2026년도 제138회)","writtenReg":{"start":"2026-01-06","end":"2026-01-09"},"writtenRegExtra":{"start":"2026-02-01","end":"2026-02-02"},"writtenExam":{"start":"2026-02-07","end":"2026-02-07"},"writtenPass":"2026-03-25","practicalReg":{"start":"2026-03-03","end":"2026-04-27"},"practicalExam":{"start":"2026-05-02","end":"2026-05-16"},"finalPass":"2026-05-29"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0872": {
@@ -1221,7 +1171,6 @@
         {"year":2026,"round":138,"description":"국가기술자격 기술사 (2026년도 제138회)","writtenReg":{"start":"2026-01-06","end":"2026-01-09"},"writtenRegExtra":{"start":"2026-02-01","end":"2026-02-02"},"writtenExam":{"start":"2026-02-07","end":"2026-02-07"},"writtenPass":"2026-03-25","practicalReg":{"start":"2026-03-03","end":"2026-04-27"},"practicalExam":{"start":"2026-05-02","end":"2026-05-16"},"finalPass":"2026-05-29"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0930": {
@@ -1230,7 +1179,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0938": {
@@ -1268,7 +1216,6 @@
         {"year":2026,"round":140,"description":"국가기술자격 기술사 (2026년도 제140회)","writtenReg":{"start":"2026-07-13","end":"2026-07-16"},"writtenRegExtra":{"start":"2026-08-16","end":"2026-08-17"},"writtenExam":{"start":"2026-08-22","end":"2026-08-22"},"writtenPass":"2026-10-07","practicalReg":{"start":"2026-08-31","end":"2026-11-09"},"practicalExam":{"start":"2026-11-14","end":"2026-11-28"},"finalPass":"2026-12-11"}
       ] },
       "2027": { "rounds": [
-        {"year":2027,"round":141,"description":"국가기술자격 기술사 (2027년도 제141회)","writtenReg":{"start":"2027-01-05","end":"2027-01-08"},"writtenRegExtra":{"start":"2027-01-24","end":"2027-01-25"},"writtenExam":{"start":"2027-01-30","end":"2027-01-30"},"writtenPass":"2027-03-17","practicalReg":null,"practicalExam":null,"finalPass":null}
       ] }
     },
     "0960": {
