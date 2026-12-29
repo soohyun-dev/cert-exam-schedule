@@ -50,7 +50,8 @@ export function YearSection({ schedule, qualificationName, renderedOn, estimate 
 
 function announcementSourceOf({ source }: PlanAnnouncement): string {
   const [year, month, day] = source.announcedOn.split("-").map(Number);
-  return `큐넷 ${source.title} 공고(${year}.${month}.${day}.) 기준`;
+  const title = source.title.endsWith("공고") ? source.title : `${source.title} 공고`;
+  return `큐넷 ${title}(${year}.${month}.${day}.) 기준`;
 }
 
 /** 시험일정 API에 들어오기 전, 시행계획 공고로 채운 해: 출처와 공고에만 있는 실기 2차 발표일 */
@@ -58,7 +59,7 @@ function PlanNote({ announcement }: { announcement: PlanAnnouncement }) {
   const { secondPasses } = announcement;
   return (
     <p className={NOTICE} data-testid="plan-note">
-      {announcementSourceOf(announcement)}이며, 종목별 시험일은 원서접수 때 확인할 수 있어요.
+      {announcementSourceOf(announcement)}이며, {announcement.source.caveat ?? "종목별 시험일은 원서접수 때 확인할 수 있어요"}.
       {secondPasses.length > 0 && (
         <>
           {" "}
