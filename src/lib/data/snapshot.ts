@@ -30,6 +30,8 @@ export interface Snapshot {
   checkedAt?: string;
   /** (구분, 연도)별 마지막으로 다시 받은 시각. 키는 yearDigests와 같다. 없으면 refreshedAt */
   pairRefreshedAt?: Record<string, string>;
+  /** 일정이 있던 (구분, 연도)의 목록이 갑자기 비기 시작한 시각. 이 동안은 예전 일정을 유지한다(refresh.ts holdSuddenEmpty) */
+  emptySince?: Record<string, string>;
   years: number[];
   /** (구분, 연도)별 전체 일정 목록의 지문. 매일 이것만 비교해 변경을 감지한다. 키: 국가기술 "2026", 국가전문 "S:2026" */
   yearDigests: Record<string, string>;
@@ -63,6 +65,7 @@ export function serializeSnapshot(snapshot: Snapshot): string {
   push(`  "refreshedAt": ${json(snapshot.refreshedAt)},`);
   if (snapshot.checkedAt) push(`  "checkedAt": ${json(snapshot.checkedAt)},`);
   if (snapshot.pairRefreshedAt) push(`  "pairRefreshedAt": ${json(snapshot.pairRefreshedAt)},`);
+  if (snapshot.emptySince && Object.keys(snapshot.emptySince).length > 0) push(`  "emptySince": ${json(snapshot.emptySince)},`);
   push(`  "years": ${json(snapshot.years)},`);
   push(`  "yearDigests": ${json(snapshot.yearDigests)},`);
   push(`  "qualifications": [`);
