@@ -11,6 +11,7 @@ import { cache } from "react";
 import { oldest } from "./api";
 import { compareRounds } from "./schedule";
 import { getEntry, lastCheckedAt, parseSnapshot, type Snapshot } from "./snapshot";
+import { parseProfessionalPlan, professionalAnnouncementOf, withProfessionalPlan, type ProfessionalPlan } from "./professionalPlan";
 import { parseAnnouncedPlan, planAnnouncementOf, withAnnouncedPlan, type AnnouncedPlan, type PlanAnnouncement } from "./announcedPlan";
 import type { SearchItem } from "../search/searchQualifications";
 import { aliasesOf } from "./aliases";
@@ -40,9 +41,25 @@ const loadAnnouncedPlan = cache((): AnnouncedPlan | null =>
   existsSync(ANNOUNCED_PLAN_PATH) ? parseAnnouncedPlan(readFileSync(ANNOUNCED_PLAN_PATH, "utf8")) : null,
 );
 
-const loadSnapshot = cache((): Snapshot =>
-  inDisplayOrder(withAnnouncedPlan(parseSnapshot(readFileSync(SNAPSHOT_PATH, "utf8")), loadAnnouncedPlan())),
+const PROFESSIONAL_PLAN_PATH = path.join(process.cwd(), "data", "announced-plan-professional.json");
+
+/** 큐넷 국가전문자격시험 시행일정 공고를 옮긴 파일. 쓰임은 위와 같다 */
+const loadProfessionalPlan = cache((): ProfessionalPlan | null =>
+  existsSync(PROFESSIONAL_PLAN_PATH) ? parseProfessionalPlan(readFileSync(PROFESSIONAL_PLAN_PATH, "utf8")) : null,
 );
+
+const loadSnapshot = cache((): Snapshot =>
+  inDisplayOrder(
+    withProfessionalPlan(withAnnouncedPlan(parseSnapshot(readFileSync(SNAPSHOT_PATH, "utf8")), loadAnnouncedPlan()), loadProfessionalPlan()),
+  ),
+);
+
+/** 공고로 채운 해의 출처 안내 (국가기술 → 국가전문 순으로 찾는다) */
+function announcementOf(qualification: Qualification): PlanAnnouncement | null {
+  const technical = loadAnnouncedPlan();
+  const professional = loadProfessionalPlan();
+  return (technical && planAnnouncementOf(technical, qualification)) ?? (professional && professionalAnnouncementOf(professional, qualification)) ?? null;
+}
 
 /** 예전 규칙으로 정렬해 저장된 스냅샷도 지금 화면 순서(실기 단독 회차는 맨 뒤)로 읽는다 */
 function inDisplayOrder(snapshot: Snapshot): Snapshot {
@@ -103,7 +120,6 @@ export interface ExamSchedule {
 /** 올해와 내년 일정 */
 export function getExamSchedule(jmCd: string, thisYear: number): ExamSchedule {
   const snapshot = loadSnapshot();
-  const plan = loadAnnouncedPlan();
   const qualification = snapshot.qualifications.find((candidate) => candidate.jmCd === jmCd);
   const years = [thisYear, thisYear + 1].map((year) => {
     const entry = getEntry(snapshot, jmCd, year);
@@ -111,7 +127,7 @@ export function getExamSchedule(jmCd: string, thisYear: number): ExamSchedule {
       year,
       rounds: entry?.rounds ?? [],
       isUnavailable: entry?.unavailable === true,
-      announcement: entry?.fromPlan && plan && qualification ? planAnnouncementOf(plan, qualification) : null,
+      announcement: entry?.fromPlan && qualification ? announcementOf(qualification) : null,
       fetchedAt: entry?.fetchedAt ?? snapshot.refreshedAt,
     };
   });

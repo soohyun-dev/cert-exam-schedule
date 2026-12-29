@@ -13,6 +13,8 @@ export interface PlanSource {
   /** 예: "공고 제2026-195호" */
   notice: string;
   announcedOn: IsoDate;
+  /** 공고 기준 안내 뒤에 붙이는 말. 없으면 "종목별 시험일은 원서접수 때 확인할 수 있어요" */
+  caveat?: string;
 }
 
 /** 등급·회차별 일정 (산업기사·서비스 분야는 기사 회차를 같이 쓴다) */
