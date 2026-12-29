@@ -23,6 +23,8 @@ export interface YearCheck {
   /** 목록 조회 실패 시 null */
   items: RawScheduleItem[] | null;
   digest: string | null;
+  /** 일정이 있던 목록이 갑자기 비어 예전 일정을 유지하는 중 (digest는 예전 지문) */
+  isHeldEmpty?: true;
 }
 
 /** 스냅샷의 지문·갱신 시각 키. 국가기술자격은 예전 스냅샷과 같은 "2026", 국가전문자격은 "S:2026" */
@@ -54,6 +56,41 @@ export function digestOf(items: RawScheduleItem[]): string {
   return createHash("sha256").update(rows.join("\n")).digest("hex").slice(0, 16);
 }
 
+/**
+ * 일정이 있던 (구분, 연도)의 목록이 갑자기 0건이 되면 이 기간 동안은 지우지 않고 예전 일정을 유지한다.
+ * API가 잠깐 빈 목록을 돌려준 날 회차가 통째로 사라지지 않게 한다(2026-12-29 2027 기술사 141회가 하루 만에 빠진 일).
+ * 이 기간 내내 비어 있으면 그때 실제로 빠진 것으로 보고 반영한다.
+ */
+export const EMPTY_HOLD_DAYS = 3;
+const EMPTY_DIGEST = digestOf([]);
+
+export interface HeldChecks {
+  checks: YearCheck[];
+  /** 스냅샷에 남길 "비기 시작한 시각" (유지 중인 (구분, 연도)만) */
+  emptySince: Record<string, string>;
+}
+
+export function holdSuddenEmpty(previous: Snapshot | null, checks: YearCheck[], now: Date): HeldChecks {
+  const emptySince: Record<string, string> = {};
+  const held = checks.map((check): YearCheck => {
+    const key = keyOf(check);
+    const since = previous?.emptySince?.[key];
+    // 목록 조회 실패: 판단을 미루고 기록만 이어 간다
+    if (check.items === null) {
+      if (since) emptySince[key] = since;
+      return check;
+    }
+    const previousDigest = previous?.yearDigests[key];
+    const wasFilled = previousDigest !== undefined && previousDigest !== EMPTY_DIGEST;
+    if (check.items.length > 0 || !wasFilled) return check;
+    const startedAt = since ?? now.toISOString();
+    if ((now.getTime() - Date.parse(startedAt)) / DAY_MS >= EMPTY_HOLD_DAYS) return check;
+    emptySince[key] = startedAt;
+    return { ...check, digest: previousDigest, isHeldEmpty: true };
+  });
+  return { checks: held, emptySince };
+}
+
 export type RefreshReason = "no-snapshot" | "new" | "schedule-changed" | "incomplete" | "interval-elapsed" | "forced";
 
 /** 다시 받을 (구분, 연도)와 그 이유. 바뀐 곳만 받아 하루 호출 한도를 아낀다 */
@@ -77,6 +114,8 @@ export function refreshPlan(previous: Snapshot | null, checks: YearCheck[], now:
 function pairReason(previous: Snapshot, check: YearCheck, now: Date): RefreshReason | null {
   // 목록 조회에 실패하면 변경 여부를 알 수 없으니 예전 데이터를 그대로 둔다
   if (check.digest === null) return null;
+  // 갑자기 빈 목록: 예전 일정을 그대로 둔다
+  if (check.isHeldEmpty) return null;
   const key = keyOf(check);
   const previousDigest = previous.yearDigests[key];
   if (previousDigest === undefined) return "new";

@@ -5,6 +5,8 @@ import {
   archivedYears,
   checkYears,
   digestOf,
+  EMPTY_HOLD_DAYS,
+  holdSuddenEmpty,
   refreshPlan,
   pairKey,
   isCheckComplete,
@@ -169,6 +171,57 @@ describe("refreshPlan", () => {
   it("pairKey: 국가기술자격은 예전 키 그대로", () => {
     expect(pairKey("T", 2026)).toBe("2026");
     expect(pairKey("S", 2026)).toBe("S:2026");
+  });
+});
+
+describe("holdSuddenEmpty: 일정이 있던 목록이 갑자기 비면", () => {
+  const previous = snapshotOf();
+  const emptied = [check(2026, items2026), check(2027, [])];
+
+  it(`${EMPTY_HOLD_DAYS}일 동안은 예전 지문으로 두고 다시 받지 않는다`, () => {
+    const { checks, emptySince } = holdSuddenEmpty(previous, emptied, NOW);
+    expect(checks[1]).toMatchObject({ isHeldEmpty: true, digest: digestOf(items2027) });
+    expect(emptySince).toEqual({ "2027": NOW.toISOString() });
+    expect(refreshPlan(previous, checks, NOW).has("2027")).toBe(false);
+  });
+
+  it("다음 날에도 비어 있으면 처음 빈 시각을 이어 간다", () => {
+    const since = "2026-12-07T19:00:00.000Z";
+    const { checks, emptySince } = holdSuddenEmpty(snapshotOf({ emptySince: { "2027": since } }), emptied, NOW);
+    expect(checks[1].isHeldEmpty).toBe(true);
+    expect(emptySince).toEqual({ "2027": since });
+  });
+
+  it(`${EMPTY_HOLD_DAYS}일 내내 비어 있으면 실제로 빠진 것으로 보고 반영한다`, () => {
+    const since = new Date(NOW.getTime() - EMPTY_HOLD_DAYS * 86_400_000).toISOString();
+    const { checks, emptySince } = holdSuddenEmpty(snapshotOf({ emptySince: { "2027": since } }), emptied, NOW);
+    expect(checks[1]).toEqual(check(2027, []));
+    expect(emptySince).toEqual({});
+    expect(refreshPlan(previous, checks, NOW).get("2027")).toBe("schedule-changed");
+  });
+
+  it("목록이 다시 들어오면 기록을 지운다", () => {
+    const { checks, emptySince } = holdSuddenEmpty(snapshotOf({ emptySince: { "2027": NOW.toISOString() } }), CHECKS, NOW);
+    expect(checks).toEqual(CHECKS);
+    expect(emptySince).toEqual({});
+  });
+
+  it("원래 비어 있던 해(공고 전)는 그대로 둔다", () => {
+    const { checks } = holdSuddenEmpty(snapshotOf({ yearDigests: { "2026": digestOf(items2026), "2027": digestOf([]) } }), emptied, NOW);
+    expect(checks[1].isHeldEmpty).toBeUndefined();
+  });
+
+  it("유지하는 동안 다른 해를 전체 갱신해도 그 해 일정은 지우지 않는다", async () => {
+    const withRounds = snapshotOf({ schedules: { "0752": { "2027": { rounds: electricalRounds } } } });
+    const { checks } = holdSuddenEmpty(withRounds, [check(2026, items2026), check(2027, [])], NOW);
+    const { snapshot } = await runFullRefresh({ previous: withRounds, checks, plan: new Map([["2026", "forced"]]), fetchers: fakeFetchers(), now: NOW, maxExamCalls: 100 });
+    expect(snapshot.schedules["0752"]["2027"].rounds).toEqual(electricalRounds);
+    expect(snapshot.yearDigests["2027"]).toBe(digestOf(items2027));
+  });
+
+  it("직렬화하면 기록이 남는다", () => {
+    const snapshot = snapshotOf({ emptySince: { "2027": NOW.toISOString() } });
+    expect(parseSnapshot(serializeSnapshot(snapshot)).emptySince).toEqual({ "2027": NOW.toISOString() });
   });
 });
 
