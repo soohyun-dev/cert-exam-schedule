@@ -104,7 +104,7 @@ docs/API.md         API 실제 동작 기록
 - 방문 통계: Cloudflare Web Analytics(쿠키 없음, 개인 식별 없음)만 씀. Cloudflare가 응답에 비콘을 자동으로 넣으므로(대시보드 자동 설정) 코드에 스크립트를 넣지 말 것(중복 집계). GA처럼 쿠키·개인 식별을 쓰는 도구는 소개 페이지 개인정보 안내를 고치기 전에 넣지 않음.
 - 카카오톡 공유: 공식 JS SDK(버전 고정+무결성 해시)를 버튼에 손이 갈 때만 받음(`lib/share/kakao.ts`). JavaScript 키는 공개용(`SITE.kakaoJsKey`). **과금 방지**: 카카오 앱에 비즈월렛·결제 카드를 연결하지 않고 유료 API는 "사용 안 함" 유지 → 일 3만 건 무료 쿼터를 넘으면 실패만 하고 요금 없음(사용자 결정 2026-12-11).
 - 광고: `AdSlot`은 `NEXT_PUBLIC_ADS_ENABLED=true`일 때만 빈 칸을 그린다. 켜기 전에 소개 페이지 개인정보 안내를 고칠 것.
-- 상호 소개 광고: `lib/partner/partnerAd.ts`의 `PARTNER_AD` 한 줄을 화면 맨 아래(`ads/PartnerAdLine`)에 "광고" 표시와 `rel="sponsored"`로 단다. `until`(서울 기준)이 지나면 다음 빌드부터 빠진다.
+- 상호 소개 광고: `lib/partner/partnerAd.ts`의 `PARTNER_AD`(배너·문구·소개 글)를 화면 맨 아래 카드(`ads/PartnerAdCard`)로 "광고" 표시와 `rel="sponsored"`를 달아 보여 준다. 이미지는 `public/partner/`에 두고 지연 로딩. `until`(서울 기준)이 지나면 다음 빌드부터 빠진다.
 - API 실패 시: 실패한 (종목, 연도)는 예전 스냅샷 데이터와 그 받은 시각(`fetchedAt`)을 유지함. 예전 데이터도 없으면 `unavailable`(화면에서 "미공고"와 구분). 불완전한 항목이 있는 (구분, 연도)는 다음 날 다시 받음.
 
 ## API 특이사항 (자세한 건 docs/API.md)
