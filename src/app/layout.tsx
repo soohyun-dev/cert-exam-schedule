@@ -20,6 +20,7 @@ export const metadata: Metadata = {
   verification: siteVerification({
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
     naver: process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION,
+    gradecal: process.env.NEXT_PUBLIC_GRADECAL_SITE_VERIFICATION,
   }),
 };
 
