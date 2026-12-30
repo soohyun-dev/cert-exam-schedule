@@ -54,7 +54,7 @@ docs/API.md         API 실제 동작 기록
 - 데이터 흐름(통계): 같은 Actions에서 `scripts/refresh-stats.ts` → `stats/refresh.ts` → `data/stats.json`. 순위는 `displayYear`(전 종목 수집을 마친 해)만 보여주고, 새 해 수집 중엔 예전 해를 유지함.
 - 데이터 흐름(사이트): `repository.ts`가 스냅샷을 읽음 → 페이지. **사이트 코드에서 API를 직접 부르지 말 것.**
 - 상태 배지·D-day는 **클라이언트에서** 현재 날짜로 계산함(`useSeoulToday`). 페이지는 하루 동안 캐시되므로 서버에서 계산하면 자정 경계가 틀림.
-- **페이지 무게**: 종목 페이지 600여 개를 사람이 열 때마다 받으므로 가볍게 유지함. 전 종목 목록처럼 큰 데이터를 레이아웃·공용 컴포넌트에 넣지 말고 정적 JSON(`/api/search-index` 등)으로 빼서 필요할 때 받음(`useStaticJson`). `e2e/page-weight.spec.ts`가 종목 페이지의 압축 크기 상한(보통 종목 30KB: 정보처리기사·전기기사 등 무거운 인기 종목 기준, 상시 시험 종목 40KB)을 지킴. 회차표는 표 하나만 그리고 모바일은 CSS로 카드 모양(`RoundTable`, 카드·표 두 벌로 그리지 말 것). 원본 크기는 HTML+RSC로 두 배로 보이므로 기준으로 쓰지 않음.
+- **페이지 무게**: 종목 페이지 600여 개를 사람이 열 때마다 받으므로 가볍게 유지함. 전 종목 목록처럼 큰 데이터를 레이아웃·공용 컴포넌트에 넣지 말고 정적 JSON(`/api/search-index` 등)으로 빼서 필요할 때 받음(`useStaticJson`). `e2e/page-weight.spec.ts`가 종목 페이지의 압축 크기 상한(보통 종목 31KB: 정보처리기사·전기기사 등 무거운 인기 종목 기준, 2026-12-30 상호 소개 광고 한 줄로 30KB→31KB, 상시 시험 종목 40KB)을 지킴. 회차표는 표 하나만 그리고 모바일은 CSS로 카드 모양(`RoundTable`, 카드·표 두 벌로 그리지 말 것). 원본 크기는 HTML+RSC로 두 배로 보이므로 기준으로 쓰지 않음.
 - **링크 미리 받기 끔**: 링크는 항상 `@/components/common/Link`(prefetch 기본 false)를 씀. `next/link` 직접 import는 린트가 막음. 켜 두면 페이지 하나 열 때 보이는 링크들의 페이지 데이터를 수백 KB~1MB 더 받음(측정 2026-12-11). 대신 손가락이 닿거나 마우스를 올린·포커스한 링크 하나만 그 순간 미리 받고(`router.prefetch`), 누른 뒤 기다리는 동안은 맨 위 진행 막대(`shell/NavigationProgress`, 80ms 안에 넘어가면 안 보임)와 메뉴·탭 아이콘의 회전 고리(`NavPendingHint`, `useLinkStatus`)로 보여 줌. 기다리는 동안 본문은 카드 모양 로딩 화면(`shell/PageLoading`)으로 바뀜: 정적 내보내기는 `loading.tsx`를 지원하지 않아 직접 그리고, 공용 Link의 `onNavigate`가 보내는 신호(`lib/navigation/navigationStart`)로만 켬(클릭만 보면 onClick에서 이동을 막는 링크에 멈춰 있음). 페이지 HTML엔 넣지 않고 이동 중에만 portal로 그림(무게). 하위 페이지 맨 위 "‹ 상위 페이지"는 `PageHeader`의 `back`(브라우저 기록 말고 상위 주소, 검색으로 바로 들어와도 갈 곳이 있게).
 - 홈 무게(gzip 30KB 상한, `page-weight.spec`): 전 종목 링크 613개는 `/exams`(전체 종목 페이지)에만 두고 홈·사이드바는 그리로 연결(검색엔진 내부 링크 경로 유지). 홈의 "오늘 한눈에" 타일은 아래 목록의 탭이라 고른 목록 하나만 그림(같은 숫자 중복 제거).
 - 홈은 빌드한 달 1일 전에 끝난 회차 묶음을 보내지 않음(`groupsStillShown`). 그래서 홈 E2E는 날짜를 하드코딩하지 말고 `e2e/homeData.ts`로 스냅샷에서 홈에 남는 회차를 골라 시계를 맞춤.
@@ -104,6 +104,7 @@ docs/API.md         API 실제 동작 기록
 - 방문 통계: Cloudflare Web Analytics(쿠키 없음, 개인 식별 없음)만 씀. Cloudflare가 응답에 비콘을 자동으로 넣으므로(대시보드 자동 설정) 코드에 스크립트를 넣지 말 것(중복 집계). GA처럼 쿠키·개인 식별을 쓰는 도구는 소개 페이지 개인정보 안내를 고치기 전에 넣지 않음.
 - 카카오톡 공유: 공식 JS SDK(버전 고정+무결성 해시)를 버튼에 손이 갈 때만 받음(`lib/share/kakao.ts`). JavaScript 키는 공개용(`SITE.kakaoJsKey`). **과금 방지**: 카카오 앱에 비즈월렛·결제 카드를 연결하지 않고 유료 API는 "사용 안 함" 유지 → 일 3만 건 무료 쿼터를 넘으면 실패만 하고 요금 없음(사용자 결정 2026-12-11).
 - 광고: `AdSlot`은 `NEXT_PUBLIC_ADS_ENABLED=true`일 때만 빈 칸을 그린다. 켜기 전에 소개 페이지 개인정보 안내를 고칠 것.
+- 상호 소개 광고: `lib/partner/partnerAd.ts`의 `PARTNER_AD` 한 줄을 화면 맨 아래(`ads/PartnerAdLine`)에 "광고" 표시와 `rel="sponsored"`로 단다. `until`(서울 기준)이 지나면 다음 빌드부터 빠진다.
 - API 실패 시: 실패한 (종목, 연도)는 예전 스냅샷 데이터와 그 받은 시각(`fetchedAt`)을 유지함. 예전 데이터도 없으면 `unavailable`(화면에서 "미공고"와 구분). 불완전한 항목이 있는 (구분, 연도)는 다음 날 다시 받음.
 
 ## API 특이사항 (자세한 건 docs/API.md)
