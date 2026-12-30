@@ -62,7 +62,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* 인쇄할 때는 본문만 (계획표 인쇄·PDF) */}
       <div className="lg:pl-60 print:pl-0">
-        <main className="px-5 pt-6 pb-28 sm:px-8 lg:px-10 lg:pt-10 lg:pb-16 print:p-0">{children}</main>
+        {/* 본문과 하단(광고·출처) 사이는 홈 섹션 간격(space-y-12)과 같게. 하단 탭바 여백은 footer가 진다 */}
+        <main className="px-5 pt-6 pb-12 sm:px-8 lg:px-10 lg:pt-10 print:p-0">{children}</main>
         <footer className="space-y-4 px-5 pb-28 text-center text-xs text-sub sm:px-8 lg:px-10 lg:pb-10 print:hidden">
           <PartnerAdCard />
           {/* 데스크톱은 사이드바 아래에 같은 출처 안내가 있다 */}
