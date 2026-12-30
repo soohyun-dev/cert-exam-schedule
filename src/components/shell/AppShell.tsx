@@ -3,6 +3,7 @@ import Link from "@/components/common/Link";
 import { Suspense, type ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { CompareTray } from "@/components/compare/CompareTray";
+import { PartnerAdLine } from "@/components/ads/PartnerAdLine";
 import { SidebarFavorites } from "@/components/favorites/SidebarFavorites";
 import { QualificationSearch } from "@/components/search/QualificationSearch";
 import { getQualifications } from "@/lib/data/repository";
@@ -62,8 +63,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* 인쇄할 때는 본문만 (계획표 인쇄·PDF) */}
       <div className="lg:pl-60 print:pl-0">
         <main className="px-5 pt-6 pb-28 sm:px-8 lg:px-10 lg:pt-10 lg:pb-16 print:p-0">{children}</main>
-        <footer className="px-5 pb-28 text-center text-xs text-sub sm:px-8 lg:hidden print:hidden">
-          데이터 출처: 공공데이터포털 · 한국산업인력공단. 큐넷 공고 기준이며 참고용입니다.
+        <footer className="space-y-2 px-5 pb-28 text-center text-xs text-sub sm:px-8 lg:px-10 lg:pb-10 print:hidden">
+          {/* 데스크톱은 사이드바 아래에 같은 출처 안내가 있다 */}
+          <p className="lg:hidden">데이터 출처: 공공데이터포털 · 한국산업인력공단. 큐넷 공고 기준이며 참고용입니다.</p>
+          <PartnerAdLine />
         </footer>
       </div>
 
