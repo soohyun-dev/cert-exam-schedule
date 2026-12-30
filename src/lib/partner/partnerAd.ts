@@ -10,7 +10,6 @@ export type PartnerAd = {
   url: string;
   /** public/ 아래 직접 둔 이미지 (외부 이미지를 불러오지 않는다) */
   banner: { src: string; alt: string };
-  icon: string;
   /** 이날(서울 기준)까지 보이고, 다음 날 빌드부터 빠진다 */
   until: IsoDate;
 };
@@ -25,7 +24,6 @@ export const PARTNER_AD: PartnerAd = {
   ],
   url: "https://gradecal.kr/gpa/",
   banner: { src: "/partner/gradecal-banner.webp", alt: "성적계산기 — 성적 계산, 이거면 끝. 수행, 지필, 내신, 학점, 수능 최저까지 한곳에서" },
-  icon: "/partner/gradecal-icon.png",
   until: "2027-03-30",
 };
 
