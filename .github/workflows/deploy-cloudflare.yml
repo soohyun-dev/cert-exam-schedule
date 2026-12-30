@@ -31,6 +31,8 @@ jobs:
       # 검색엔진 소유 확인 코드 (구글 서치콘솔·네이버 서치어드바이저의 HTML 태그 방식, 저장소 Variables)
       NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
       NEXT_PUBLIC_NAVER_SITE_VERIFICATION: ${{ vars.NAVER_SITE_VERIFICATION }}
+      # 성적 계산기(gradecal.kr) 상호 소개 광고 등록 확인 코드
+      NEXT_PUBLIC_GRADECAL_SITE_VERIFICATION: ${{ vars.GRADECAL_SITE_VERIFICATION }}
     steps:
       - name: Check Cloudflare setup
         id: setup

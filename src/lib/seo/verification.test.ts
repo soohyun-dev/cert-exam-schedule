@@ -17,4 +17,10 @@ describe("siteVerification", () => {
   it("있는 것만 넣는다", () => {
     expect(siteVerification({ naver: "n-code" })).toEqual({ other: { "naver-site-verification": "n-code" } });
   });
+
+  it("성적 계산기 확인 코드는 gradecal-verify 메타로 네이버와 함께 넣는다", () => {
+    expect(siteVerification({ naver: "n-code", gradecal: " gc-code " })).toEqual({
+      other: { "naver-site-verification": "n-code", "gradecal-verify": "gc-code" },
+    });
+  });
 });
